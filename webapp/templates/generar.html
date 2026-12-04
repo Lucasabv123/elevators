@@ -270,6 +270,35 @@
   </details>
 </section>
 
+<section class="card" id="doc-card">
+  <h2>Textos y vista previa del documento</h2>
+  <p class="muted">Cambia aquí el texto del Word, sin abrirlo, y mira cómo queda antes de generarlo. Lo que está entre corchetes, como [paradas], se llena solo con los datos de arriba.</p>
+  <div class="doc-editor">
+    <div class="stack">
+      <p class="muted" id="texts-loading">Cargando los textos…</p>
+      <p class="alert alert-error" id="texts-error" role="alert" hidden></p>
+      <div class="stack" id="texts-sections"></div>
+      <p class="muted">Un párrafo que cambies queda con un solo estilo de letra (sin partes en negrita). Tus cambios valen para esta factura.</p>
+      <div class="toolbar">
+        <button class="btn btn-small btn-quiet" type="button" id="texts-reset" hidden>Deshacer mis cambios</button>
+        <button class="btn btn-small" type="button" id="texts-standard">Usar estos textos en todas las facturas nuevas</button>
+      </div>
+      <p class="alert alert-ok" id="texts-note" role="status" hidden></p>
+    </div>
+    <div class="doc-preview" id="preview-panel">
+      <div class="toolbar">
+        <button class="btn" type="button" id="preview-button">Ver vista previa</button>
+        <span class="muted" id="preview-status" role="status"></span>
+      </div>
+      <p class="alert alert-error" id="preview-error" role="alert" hidden></p>
+      <div class="preview-pages" id="preview-pages" aria-live="off">
+        <p class="empty">Pulsa «Ver vista previa» para ver las páginas del documento. Después se actualiza sola cuando cambias algo.</p>
+      </div>
+      <p class="muted">La vista previa es aproximada: en Word las letras pueden verse un poco distintas.</p>
+    </div>
+  </div>
+</section>
+
 <section class="card">
   <h2>Documento Word</h2>
   <div class="field">

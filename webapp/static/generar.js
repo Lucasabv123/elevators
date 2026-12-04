@@ -19,6 +19,9 @@
     photos: [],           // images of this invoice
     categories: cfg.categorias.slice(),
     library: null,
+    textos: {},           // wording changed for this document: paragraph id -> text
+    textSections: null,   // the template's paragraphs, as GET /textos returns them
+    textHydraulic: null,  // which template those belong to
     seq: 0
   };
 
@@ -164,6 +167,7 @@
     renderMotor(q);
     show($("specs-h"), q.hidraulico);
     show($("specs-t"), !q.hidraulico);
+    if (state.textHydraulic !== q.hidraulico) { loadTexts(q.hidraulico); }
     if (!uploadCatTouched) { $("upload-cat").value = q.hidraulico ? "hydraulic" : "normal"; }
     if (!state.edited) {
       state.lines = q.lineas.map(function (l) { return { desc: l.desc, qty: l.qty, costo: l.costo, venta: l.venta }; });
@@ -584,6 +588,7 @@
       imagenes: imagenes,
       conjunto: $("conjunto").value,
       obra_civil: $("obra-civil").checked,
+      textos: state.textos,
       guardar: $("guardar").checked
     }));
     return form;
@@ -645,6 +650,168 @@
     input.addEventListener(input.type === "number" ? "input" : "change", function () { requestQuote(false); });
   });
 
+  // ── Wording of the document and its preview ─────────────────────────────────
+  var textSeq = 0;
+  function loadTexts(hydraulic) {
+    var seq = ++textSeq;
+    state.textHydraulic = hydraulic;
+    show($("texts-loading"), true);
+    message("texts-error", "");
+    return fetch("/textos?hidraulico=" + (hydraulic ? "1" : "0"), { credentials: "same-origin" }).then(function (response) {
+      if (!response.ok) { return failure(response).then(function (text) { throw new Error(text); }); }
+      return response.json();
+    }).then(function (data) {
+      if (seq !== textSeq) { return; }
+      state.textSections = data.secciones;
+      if (!data.vista_previa) {
+        $("preview-button").disabled = true;
+        message("preview-error", "La vista previa no está disponible en este servidor.");
+      }
+      renderTexts();
+    }).catch(function (error) {
+      if (seq !== textSeq) { return; }
+      state.textHydraulic = null;
+      state.textSections = null;
+      clear($("texts-sections"));
+      message("texts-error", (error && error.message) || "No se pudieron cargar los textos del documento.");
+    }).then(function () { if (seq === textSeq) { show($("texts-loading"), false); } });
+  }
+
+  function currentParagraphs() {
+    var all = [];
+    (state.textSections || []).forEach(function (sec) { all = all.concat(sec.parrafos); });
+    return all;
+  }
+
+  function changedCount(paragraphs) {
+    return paragraphs.filter(function (p) { return Object.prototype.hasOwnProperty.call(state.textos, p.id); }).length;
+  }
+
+  function sectionLabel(sec) {
+    var n = changedCount(sec.parrafos);
+    return sec.titulo + (n ? " · " + n + (n === 1 ? " cambio" : " cambios") : "");
+  }
+
+  function textControl(p, sec, summary) {
+    var inRow = p.fila !== null && p.texto.length <= 30;      // long cells get a box that wraps
+    var value = Object.prototype.hasOwnProperty.call(state.textos, p.id) ? state.textos[p.id] : p.texto;
+    var node = el(inRow ? "input" : "textarea", {
+      "aria-label": p.fijo ? "Se llena solo: " + p.texto : "Texto: " + p.texto.slice(0, 60),
+      disabled: p.fijo, maxlength: 3000, "data-text": p.id,
+      title: p.fijo ? "Este dato se llena solo con lo que escribes arriba" : null,
+      class: value !== p.texto ? "changed" : null,
+      oninput: function () {
+        if (node.value.trim() === p.texto) { delete state.textos[p.id]; } else { state.textos[p.id] = node.value; }
+        node.classList.toggle("changed", node.value.trim() !== p.texto);
+        summary.textContent = sectionLabel(sec);
+        show($("texts-reset"), changedCount(currentParagraphs()) > 0);
+        message("texts-note", "");
+      }
+    });
+    if (inRow) { node.type = "text"; } else { node.rows = Math.max(1, Math.ceil(value.length / 80)); }
+    node.value = value;
+    return node;
+  }
+
+  function renderTexts() {
+    var holder = $("texts-sections");
+    var open = Array.prototype.map.call(holder.children, function (d) { return d.open; });
+    clear(holder);
+    (state.textSections || []).forEach(function (sec, index) {
+      var summary = el("summary", { text: sectionLabel(sec) });
+      var body = el("div", { class: "text-list" });
+      var row = null, rowId = null;
+      sec.parrafos.forEach(function (p) {
+        if (p.fila === null) {
+          row = null; rowId = null;
+          body.appendChild(textControl(p, sec, summary));
+          return;
+        }
+        if (row === null || rowId !== p.fila) {
+          row = el("div", { class: "text-row" });
+          rowId = p.fila;
+          body.appendChild(row);
+        }
+        row.appendChild(textControl(p, sec, summary));
+      });
+      var details = el("details", { class: "expander" }, [summary, body]);
+      details.open = !!open[index];
+      holder.appendChild(details);
+    });
+    show($("texts-reset"), changedCount(currentParagraphs()) > 0);
+  }
+
+  $("texts-reset").addEventListener("click", function () {
+    currentParagraphs().forEach(function (p) { delete state.textos[p.id]; });
+    renderTexts();
+    message("texts-note", "");
+    schedulePreview();
+  });
+
+  $("texts-standard").addEventListener("click", function () {
+    if (!state.textSections) { return; }
+    if (!window.confirm("¿Usar estos textos en todas las facturas nuevas de este tipo de ascensor? Las facturas ya guardadas no cambian.")) { return; }
+    var button = this, hydraulic = state.textHydraulic, textos = {};
+    currentParagraphs().forEach(function (p) {
+      if (!p.fijo) { textos[p.id] = Object.prototype.hasOwnProperty.call(state.textos, p.id) ? state.textos[p.id] : p.texto; }
+    });
+    button.disabled = true;
+    message("texts-error", "");
+    post("/admin/textos", { hidraulico: hydraulic, textos: textos }).then(function (response) {
+      if (!response.ok) { return failure(response).then(function (text) { message("texts-error", text); }); }
+      currentParagraphs().forEach(function (p) { delete state.textos[p.id]; });
+      return loadTexts(hydraulic).then(function () {
+        message("texts-note", "Listo: estos textos se usarán en todas las facturas nuevas de este tipo de ascensor.");
+      });
+    }).catch(function () {
+      message("texts-error", "No se pudo guardar. Revisa tu conexión y vuelve a intentar.");
+    }).then(function () { button.disabled = false; });
+  });
+
+  var previewSeq = 0, previewShown = false, previewTimer = null;
+  function refreshPreview() {
+    var seq = ++previewSeq;
+    clearTimeout(previewTimer);
+    message("preview-error", "");
+    $("preview-status").textContent = "Preparando la vista previa…";
+    $("preview-pages").classList.add("loading");
+    fetch("/vista-previa", { method: "POST", body: buildRequest(), credentials: "same-origin" }).then(function (response) {
+      if (!response.ok) {
+        return failure(response).then(function (text) { if (seq === previewSeq) { message("preview-error", text); } });
+      }
+      return response.json().then(function (data) {
+        if (seq !== previewSeq) { return; }
+        var holder = $("preview-pages");
+        clear(holder);
+        data.paginas.forEach(function (src, i) {
+          holder.appendChild(el("img", { src: src, alt: "Página " + (i + 1) + " del documento" }));
+        });
+        previewShown = true;
+        $("preview-button").textContent = "Actualizar vista previa";
+        message("preview-error", data.aviso || "");
+      });
+    }).catch(function () {
+      if (seq === previewSeq) { message("preview-error", "No se pudo preparar la vista previa. Revisa tu conexión."); }
+    }).then(function () {
+      if (seq !== previewSeq) { return; }
+      $("preview-status").textContent = "";
+      $("preview-pages").classList.remove("loading");
+    });
+  }
+
+  // Once the preview is on screen it follows every change made in the form
+  function schedulePreview() {
+    if (!previewShown) { return; }
+    clearTimeout(previewTimer);
+    $("preview-status").textContent = "Hay cambios; actualizando…";
+    previewTimer = setTimeout(refreshPreview, 900);
+  }
+
+  $("preview-button").addEventListener("click", refreshPreview);
+  $("form").addEventListener("change", function (event) {
+    if (event.target.id !== "guardar" && event.target.type !== "file") { schedulePreview(); }
+  });
+
   // ── Start ───────────────────────────────────────────────────────────────────
   function restore(saved) {
     var e = saved.entrada;
@@ -665,6 +832,7 @@
     });
     $("conjunto").value = saved.conjunto || "auto";
     $("obra-civil").checked = !!saved.obra_civil;
+    state.textos = saved.textos || {};
     if (saved.lineas) {
       state.lines = saved.lineas.map(function (l) { return { desc: l.desc, qty: l.qty, costo: l.costo, venta: l.venta }; });
       state.edited = true;

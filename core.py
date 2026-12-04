@@ -21,6 +21,7 @@ from docxtpl import DocxTemplate, InlineImage
 from PIL import Image, ImageOps
 from sqlalchemy import text
 
+import doc_text
 import etl
 
 
@@ -151,6 +152,8 @@ def _run_schema():
         conn.execute(text(parts_rules_sql))
         conn.execute(text(invoices_sql))
         conn.execute(text(images_sql))
+        # the standard wording of the Word documents, one row per template
+        conn.execute(text("CREATE TABLE IF NOT EXISTS doc_texts (template VARCHAR(20) PRIMARY KEY, texts_json TEXT)"))
     _ensure_invoice_images_columns()
     _ensure_invoices_columns()
 
@@ -1075,15 +1078,58 @@ def invoice_filename(customer: str) -> str:
     return f"Invoice_{safe_customer}_{pd.Timestamp('now').strftime('%Y%m%d_%H%M')}.docx"
 
 
+def template_for(is_hydraulic: bool) -> tuple[str, str]:
+    """The Word template for the equipment and the short name its texts are stored under."""
+    return (TEMPLATE_HYDRAULIC, "h") if is_hydraulic else (TEMPLATE_TRACTION, "t")
+
+
+def get_standard_texts(is_hydraulic: bool) -> dict:
+    """The wording saved for every new document of this template ({paragraph key: text})."""
+    with engine.connect() as conn:
+        row = conn.execute(text("SELECT texts_json FROM doc_texts WHERE template = :t"),
+                           {"t": template_for(is_hydraulic)[1]}).one_or_none()
+    if row is None or not row[0]:
+        return {}
+    try:
+        return doc_text.clean_texts(json.loads(row[0]))
+    except ValueError:
+        return {}
+
+
+def save_standard_texts(is_hydraulic: bool, texts: dict):
+    key = template_for(is_hydraulic)[1]
+    with engine.begin() as conn:
+        conn.execute(text("DELETE FROM doc_texts WHERE template = :t"), {"t": key})
+        conn.execute(text("INSERT INTO doc_texts (template, texts_json) VALUES (:t, :j)"),
+                     {"t": key, "j": json.dumps(doc_text.clean_texts(texts), ensure_ascii=False)})
+
+
+def document_sections(is_hydraulic: bool) -> list[dict]:
+    """The template's wording for the editor: each paragraph with its original and its standard text."""
+    path, prefix = template_for(is_hydraulic)
+    try:
+        standard = get_standard_texts(is_hydraulic)
+    except Exception:
+        standard = {}
+    return [{"titulo": sec["titulo"],
+             "parrafos": [dict(p, original=p["texto"], texto=standard.get(p["id"], p["texto"]))
+                          for p in sec["parrafos"]]}
+            for sec in doc_text.template_sections(path, prefix)]
+
+
 def render_invoice_docx(
     *, is_hydraulic: bool, images: list, date_str: str, customer: str, ubicacion: str,
     persons: int, floors: int, door_text: str, machine_room: bool, encoder: bool,
     capacity, shipping_cost: float, lines: list, grand_total: float, grand_venta: float,
-    include_civil: bool, specs: dict | None = None,
+    include_civil: bool, specs: dict | None = None, texts: dict | None = None,
 ) -> bytes:
-    """Fill the Word template and return the .docx bytes."""
+    """Fill the Word template and return the .docx bytes.
+
+    texts: wording changes for the template's fixed text ({paragraph key: new text}).
+    """
     specs = specs or {}
-    tpl = DocxTemplate(TEMPLATE_HYDRAULIC if is_hydraulic else TEMPLATE_TRACTION)
+    path, prefix = template_for(is_hydraulic)
+    tpl = DocxTemplate(doc_text.apply_texts(path, prefix, texts or {}))
 
     images_info = []
     for ci in images:
