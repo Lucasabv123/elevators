@@ -17,9 +17,8 @@ ARG APP_ENV=prod
 # For local/offline, bake SQLite DB from Excel into the image
 RUN if [ "$APP_ENV" = "local" ]; then python etl.py; else echo "Skipping ETL in prod"; fi
 
-# Streamlit/port
-ENV STREAMLIT_SERVER_HEADLESS=true
-EXPOSE 8501
+EXPOSE 8000
 
-# Respect $PORT if the platform injects it (Render does)
-CMD ["sh", "-c", "streamlit run invoice_app.py --server.address=0.0.0.0 --server.port=${PORT:-8501}"]
+# The website (FastAPI). Respect $PORT if the platform injects it (Render does).
+# --proxy-headers: Render terminates HTTPS in front of the app.
+CMD ["sh", "-c", "uvicorn webapp.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]
