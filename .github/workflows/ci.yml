@@ -18,7 +18,7 @@ jobs:
       - name: Sanity check
         run: |
           test -f Dockerfile || { echo "Dockerfile missing"; exit 1; }
-          python -m py_compile invoice_app.py etl.py
+          python -m py_compile invoice_app.py core.py etl.py
 
       - name: Set image meta
         id: meta

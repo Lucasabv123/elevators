@@ -2,6 +2,12 @@
 
 Streamlit-based invoice generator for elevator components.
 
+## Layout
+
+- `core.py`: the rules, database and Word export. No Streamlit in it.
+- `invoice_app.py`: the Streamlit screens, built on `core.py`.
+- `etl.py`: loads `Elevators.xlsx` into the database.
+
 ## Running locally
 
 1. Install dependencies:
@@ -46,6 +52,10 @@ pytest -q
 ```
 
 The tests run the app headlessly against a temporary SQLite database.
+`tests/test_core.py` also pins 1,008 quotes (totals, motor, capacity) computed
+from a frozen copy of the parts table, so a code change cannot move a price by
+accident. After a deliberate change to the rules, rebuild them with
+`python tests/quote_cases.py`.
 
 ## Hosting notes
 
