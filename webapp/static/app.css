@@ -663,6 +663,29 @@ input[type="checkbox"] {
   min-width: 15rem;
 }
 
+.table-wrap.tall {
+  max-height: 36rem;
+  overflow: auto;
+}
+
+.prices thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.prices td {
+  padding: 0.25rem 0.75rem;
+}
+
+.prices input {
+  width: 9.5rem;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+  text-align: right;
+}
+
 /* ── Photos of the invoice being written ─────────────────────────────────────── */
 .photo-list {
   display: flex;

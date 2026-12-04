@@ -516,3 +516,80 @@ def test_generar_actions_need_login(make_client):
         assert c.post("/generar", data={"datos": "{}"}).status_code == 401
         assert c.post("/motores", json=ENTRADA).status_code == 401
         assert c.get("/imagenes/biblioteca").status_code == 303
+
+
+# ── Admin ──────────────────────────────────────────────────────────────────────
+def _prices_form(core, **changes):
+    from webapp.admin import _table_signature
+    parts = core.load_parts()
+    form = {"firma": _table_signature(parts)}
+    for i, r in enumerate(parts.to_dict("records")):
+        form[f"costo_{i}"] = str(r["costo"])
+        form[f"venta_{i}"] = str(r["venta"])
+    form.update(changes)
+    return form
+
+
+def test_admin_is_open_when_there_is_no_separate_admin_password(site):
+    c, _ = site
+    page = c.get("/admin").text
+    assert "Guardar cambios" in page and "Cargar ahora" in page
+
+
+def test_admin_asks_for_its_own_password(make_client):
+    with make_client(SITE_PASSWORD="secreto", APP_PASSWORD="jefe") as c:
+        c.post("/login", data={"password": "secreto"})
+        import core
+        page = c.get("/admin").text
+        assert "Password de admin" in page and "Guardar cambios" not in page
+        before = core.load_parts()["venta"].tolist()
+        assert c.post("/admin/precios", data=_prices_form(core, venta_0="1")).status_code == 303
+        assert c.post("/admin/excel").status_code == 303
+        assert core.load_parts()["venta"].tolist() == before          # nothing changed without the password
+
+        r = c.post("/admin/entrar", data={"password": "secreto"})     # the site password is not enough
+        assert r.status_code == 401 and "incorrecto" in r.text
+        assert c.post("/admin/entrar", data={"password": "jefe"}).status_code == 303
+        assert "Guardar cambios" in c.get("/admin").text
+
+
+def test_admin_edits_prices(site):
+    c, core = site
+    before = core.load_parts()
+    r = c.post("/admin/precios", data=_prices_form(core, costo_0="10.5", venta_0="100", venta_1="", costo_2="abc",
+                                                   venta_3="-5"))
+    assert r.status_code == 303
+    assert "1 parte actualizada." in c.get(r.headers["location"]).text
+    after = core.load_parts()
+    assert (after.loc[0, "costo"], after.loc[0, "venta"]) == (10.5, 100.0)
+    assert after.loc[0, "iva"] == pytest.approx(115.0)                  # IVA follows the sale price
+    for row in (1, 2, 3):                                               # blank, text and negative keep the old price
+        assert after.loc[row, ["costo", "venta", "iva"]].tolist() == before.loc[row, ["costo", "venta", "iva"]].tolist()
+    assert len(after) == len(before) and list(after.columns) == list(before.columns)
+
+    # the new price is used by the next quote
+    motors = c.post("/cotizacion", json=ENTRADA).json()["todos_los_motores"]
+    assert any(m["id"] == str(after.loc[0, "part_id"]) and m["venta"] == 100.0 for m in motors)
+
+    r = c.post("/admin/precios", data=_prices_form(core))
+    assert "No había cambios" in c.get(r.headers["location"]).text
+
+
+def test_admin_refuses_prices_for_a_list_that_changed(site):
+    c, core = site
+    form = _prices_form(core, venta_0="1")
+    core.add_part({"part_id": "NUEVA", "description": "x", "costo": 1, "venta": 2, "iva": 2.3,
+                   "qty_formula": "1", "condition_expr": "False"})
+    r = c.post("/admin/precios", data=form)
+    assert r.status_code == 409 and "cambió mientras editabas" in r.text
+    assert core.load_parts().loc[0, "venta"] != 1
+
+
+def test_admin_reloads_the_excel(site):
+    c, core = site
+    n = len(core.load_parts())
+    core.add_part({"part_id": "NUEVA", "description": "x", "costo": 1, "venta": 2, "iva": 2.3,
+                   "qty_formula": "1", "condition_expr": "False"})
+    r = c.post("/admin/excel")
+    assert "Carga completada" in c.get(r.headers["location"]).text
+    assert len(core.load_parts()) == n

@@ -25,7 +25,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 
 import core
-from webapp import archivo, generar
+from webapp import admin, archivo, generar
 
 WEB_DIR = os.path.dirname(os.path.abspath(__file__))
 FONT_DIR = os.path.join(core.HERE, "static")          # Inter, shared with the Streamlit app
@@ -41,6 +41,34 @@ NAV = [
     ("/archivo", "Archivo"),
     ("/admin", "Admin"),
 ]
+
+class LoginGuard:
+    """Slows down password guessing: a few wrong tries make that address wait."""
+
+    def __init__(self):
+        self.failures: dict[str, tuple[int, float]] = {}     # address -> (failed tries, locked until)
+
+    @staticmethod
+    def who(request: Request) -> str:
+        forwarded = request.headers.get("x-forwarded-for", "")
+        return forwarded.split(",")[0].strip() or (request.client.host if request.client else "?")
+
+    def wait(self, request: Request) -> int:
+        """Seconds this address still has to wait (0 = may try)."""
+        _, locked_until = self.failures.get(self.who(request), (0, 0.0))
+        left = locked_until - time.time()
+        return int(left) + 1 if left > 0 else 0
+
+    def failed(self, request: Request):
+        who = self.who(request)
+        tries = self.failures.get(who, (0, 0.0))[0] + 1
+        if len(self.failures) > 10_000:                      # never grows without limit
+            self.failures.clear()
+        self.failures[who] = (0, time.time() + LOCK_SECONDS) if tries >= MAX_FAILED_LOGINS else (tries, 0.0)
+
+    def passed(self, request: Request):
+        self.failures.pop(self.who(request), None)
+
 
 templates = Jinja2Templates(directory=os.path.join(WEB_DIR, "templates"))
 
@@ -59,7 +87,11 @@ def create_app() -> FastAPI:
         ("la-casa-del-ascensor:" + (password or "sin-password")).encode()).hexdigest()
     # Stored in the login cookie: changing the password logs everybody out.
     fingerprint = hmac.new(secret.encode(), password.encode(), "sha256").hexdigest()[:32]
-    failures: dict[str, tuple[int, float]] = {}       # address -> (failed tries, locked until)
+    guard = LoginGuard()
+    # The admin page asks for APP_PASSWORD on top of the login, when it is a different password.
+    admin_password = os.getenv("APP_PASSWORD", "")
+    if admin_password == password:
+        admin_password = ""
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -87,6 +119,10 @@ def create_app() -> FastAPI:
         )
 
     app.state.render = page
+    app.state.guard = guard
+    app.state.admin_password = admin_password
+    app.state.admin_fingerprint = hmac.new(secret.encode(), ("admin:" + admin_password).encode(), "sha256").hexdigest()[:32]
+    app.include_router(admin.router)
     app.include_router(archivo.router)
     app.include_router(generar.router)
 
@@ -113,10 +149,6 @@ def create_app() -> FastAPI:
         https_only=bool(os.getenv("RENDER")),          # Render always serves over https
     )
 
-    def _client(request: Request) -> str:
-        forwarded = request.headers.get("x-forwarded-for", "")
-        return forwarded.split(",")[0].strip() or (request.client.host if request.client else "?")
-
     @app.get("/healthz", include_in_schema=False)
     def healthz():
         return PlainTextResponse("ok")
@@ -141,33 +173,22 @@ def create_app() -> FastAPI:
         target = _safe_next(next)
         if not password:
             return page(request, "login.html", 503, next=target, error="")
-        who, now = _client(request), time.time()
-        tries, locked_until = failures.get(who, (0, 0.0))
-        if now < locked_until:
-            wait = int(locked_until - now) + 1
+        wait = guard.wait(request)
+        if wait:
             return page(request, "login.html", 429, next=target,
                         error=f"Demasiados intentos. Espera {wait} segundos y vuelve a probar.")
         if hmac.compare_digest(password_given.encode(), password.encode()):
-            failures.pop(who, None)
+            guard.passed(request)
             request.session.clear()
             request.session["auth"] = fingerprint
             return RedirectResponse(target, 303)
-        tries += 1
-        if len(failures) > 10_000:                     # never grows without limit
-            failures.clear()
-        failures[who] = (0, now + LOCK_SECONDS) if tries >= MAX_FAILED_LOGINS else (tries, 0.0)
+        guard.failed(request)
         return page(request, "login.html", 401, next=target, error="Contraseña incorrecta.")
 
     @app.post("/logout")
     def logout(request: Request):
         request.session.clear()
         return RedirectResponse("/login", 303)
-
-    # ── Pages (filled in by the next steps of the move off Streamlit) ───────────
-    @app.get("/admin")
-    def admin(request: Request):
-        return page(request, "pendiente.html", title="Administración",
-                    subtitle="Precios de las partes y carga de datos desde Excel.")
 
     return app
 
