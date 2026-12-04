@@ -188,7 +188,7 @@ def test_archive_lists_and_searches(site):
     assert "Torre &lt;b&gt;Azul&lt;/b&gt; 100%" in page and "<b>Azul</b>" not in page     # escaped
     assert "hidráulico" in page
     assert f'href="/archivo/{a}/word"' in page and f'href="/archivo/{b}"' in page
-    assert "Mostrando 2 de 2" in page
+    assert "1 a 2 de 2 facturas" in page
 
     found = c.get("/archivo", params={"q": "ALAMOS"}).text           # accents and case do not matter
     assert "Edificio Los Álamos" in found and "Torre" not in found
@@ -197,13 +197,76 @@ def test_archive_lists_and_searches(site):
     assert "Ninguna factura" in c.get("/archivo", params={"q": "zzz"}).text
 
 
-def test_archive_shows_more_on_request(site):
+def _dated(core, inv_id, utc_text):
+    with core.engine.begin() as conn:
+        conn.execute(core.text("UPDATE invoices SET created_at = :t WHERE id = :id"), {"t": utc_text, "id": inv_id})
+
+
+def test_archive_filters_by_place_and_date(site):
     c, core = site
-    for i in range(3):
-        _invoice(core, customer=f"Cliente {i}")
-    page = c.get("/archivo", params={"n": 2}).text
-    assert "Mostrando 2 de 3" in page and "Ver más" in page
-    assert "Ver más" not in c.get("/archivo", params={"n": 3}).text
+    quito = _invoice(core, customer="Álamos", ubicacion="Quito, Av. Amazonas")
+    cuenca = _invoice(core, customer="Bolívar", ubicacion="Cuenca")
+    late = _invoice(core, customer="Cóndor", ubicacion="Quito norte")
+    _dated(core, quito, "2026-11-10 15:00:00")
+    _dated(core, cuenca, "2026-11-20 15:00:00")
+    _dated(core, late, "2026-12-01 03:30:00")            # 30 Nov, 10:30 PM in Ecuador
+
+    def names(**params):
+        page = c.get("/archivo", params=params).text
+        return {n for n in ("Álamos", "Bolívar", "Cóndor") if f">{n}</a>" in page}
+
+    assert names(lugar="QUITO") == {"Álamos", "Cóndor"}
+    assert names(lugar="amazonas") == {"Álamos"}
+    assert names(lugar="quito", q="condor") == {"Cóndor"}
+    assert names(desde="2026-11-20") == {"Bolívar", "Cóndor"}
+    assert names(hasta="2026-11-20") == {"Álamos", "Bolívar"}
+    assert names(desde="2026-11-30", hasta="2026-11-30") == {"Cóndor"}       # the day in Ecuador, not UTC
+    assert names(desde="2026-12-01") == set()
+    assert names(desde="2026-11-25", hasta="2026-11-05") == {"Álamos", "Bolívar"}   # swapped dates still work
+    assert names(desde="20/11/2026", lugar="cuenca") == {"Bolívar"}
+    assert names(desde="no es fecha") == {"Álamos", "Bolívar", "Cóndor"}
+
+    page = c.get("/archivo", params={"lugar": "quito", "desde": "2026-11-01"}).text
+    assert 'value="quito"' in page and 'value="2026-11-01"' in page and "Ver todas" in page
+    assert "1 a 2 de 2 facturas con esa búsqueda" in page
+    assert "Ninguna factura guardada coincide" in c.get("/archivo", params={"lugar": "zzz"}).text
+
+
+def test_archive_has_pages(site, monkeypatch):
+    c, core = site
+    import webapp.archivo as archivo
+    monkeypatch.setattr(archivo, "PAGE_SIZE", 2)
+    for i in range(1, 6):                                # F5 is the newest
+        _invoice(core, customer=f"F{i}", ubicacion="Quito" if i != 3 else "Cuenca")
+
+    def names(page):
+        return [n for n in ("F5", "F4", "F3", "F2", "F1") if f">{n}</a>" in page]
+
+    one = c.get("/archivo").text
+    assert names(one) == ["F5", "F4"] and "1 a 2 de 5 facturas" in one
+    assert 'href="/archivo?pagina=2" rel="next"' in one and 'rel="prev"' not in one
+    assert 'aria-current="page">1<' in one and "Ver más" not in one
+    two = c.get("/archivo", params={"pagina": 2}).text
+    assert names(two) == ["F3", "F2"] and 'href="/archivo" rel="prev"' in two
+    three = c.get("/archivo", params={"pagina": 3}).text
+    assert names(three) == ["F1"] and "5 a 5 de 5" in three and 'rel="next"' not in three
+    assert names(c.get("/archivo", params={"pagina": 99}).text) == ["F1"]       # past the end: last page
+    assert names(c.get("/archivo", params={"pagina": -4}).text) == ["F5", "F4"]
+
+    found = c.get("/archivo", params={"lugar": "quito", "pagina": 2}).text       # pages keep the filters
+    assert names(found) == ["F2", "F1"] and "3 a 4 de 4 facturas con esa búsqueda" in found
+    assert 'href="/archivo?lugar=quito" rel="prev"' in found
+
+    monkeypatch.setattr(archivo, "PAGE_SIZE", 25)
+    assert 'aria-label="Páginas"' not in c.get("/archivo").text                  # one page: no pager
+
+
+def test_page_numbers_leave_gaps():
+    from webapp.archivo import _page_numbers
+    assert _page_numbers(1, 1) == [1]
+    assert _page_numbers(1, 12) == [1, 2, 3, None, 12]
+    assert _page_numbers(6, 12) == [1, None, 4, 5, 6, 7, 8, None, 12]
+    assert _page_numbers(4, 7) == [1, 2, 3, 4, 5, 6, 7]
 
 
 def test_download_word(site):

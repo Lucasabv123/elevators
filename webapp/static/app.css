@@ -238,6 +238,7 @@ input[type="text"],
 input[type="password"],
 input[type="number"],
 input[type="search"],
+input[type="date"],
 select,
 textarea {
   width: 100%;
@@ -874,4 +875,47 @@ input[type="checkbox"] {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Archivo filters: the two text boxes share the row, dates keep their size */
+.filters .field:not(.grow) {
+  flex: 0 1 10.5rem;
+}
+
+@media (max-width: 640px) {
+  .filters .field,
+  .filters .btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* Archivo pages */
+.pager-bar {
+  justify-content: space-between;
+  margin-top: 1rem;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.pager .is-current {
+  background: var(--blue-600);
+  border-color: var(--blue-600);
+  color: #fff;
+  cursor: default;
+}
+
+.pager .is-off {
+  opacity: 0.45;
+  cursor: default;
+  pointer-events: none;
+}
+
+.pager-gap {
+  color: var(--slate-500);
+  padding: 0 0.15rem;
 }

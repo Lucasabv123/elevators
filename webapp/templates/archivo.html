@@ -9,19 +9,31 @@
 {% if error %}<p class="alert alert-error" role="alert">{{ error }}</p>{% endif %}
 
 <section class="card">
-  <form class="toolbar" method="get" action="/archivo" role="search">
+  <form class="toolbar filters" method="get" action="/archivo" role="search">
     <div class="field grow">
-      <label for="q">Buscar por cliente</label>
+      <label for="q">Cliente</label>
       <input id="q" name="q" type="search" value="{{ q }}" placeholder="Nombre del cliente" autocomplete="off">
     </div>
+    <div class="field grow">
+      <label for="lugar">Lugar</label>
+      <input id="lugar" name="lugar" type="search" value="{{ lugar }}" placeholder="Ciudad o dirección" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="desde">Desde</label>
+      <input id="desde" name="desde" type="date" value="{{ desde }}">
+    </div>
+    <div class="field">
+      <label for="hasta">Hasta</label>
+      <input id="hasta" name="hasta" type="date" value="{{ hasta }}">
+    </div>
     <button class="btn" type="submit">Buscar</button>
-    {% if q %}<a class="btn btn-quiet" href="/archivo">Ver todas</a>{% endif %}
+    {% if filtrando %}<a class="btn btn-quiet" href="/archivo">Ver todas</a>{% endif %}
   </form>
 
   {% if not rows %}
     <p class="empty">
-      {% if q %}Ninguna factura guardada tiene un cliente que contenga «{{ q }}».
-      {% elif total == 0 and not error %}Todavía no hay facturas guardadas. Las que generes en «Generar factura» aparecerán aquí.
+      {% if filtrando %}Ninguna factura guardada coincide con esa búsqueda.
+      {% elif not error %}Todavía no hay facturas guardadas. Las que generes en «Generar factura» aparecerán aquí.
       {% endif %}
     </p>
   {% else %}
@@ -58,11 +70,23 @@
       </tbody>
     </table>
   </div>
-  <div class="toolbar">
+  <div class="toolbar pager-bar">
     <p class="muted">
-      {% if q %}{{ rows|length }} con «{{ q }}»{% else %}Mostrando {{ rows|length }} de {{ total }}{% endif %}
+      {% if found == 1 %}1 factura{% else %}{{ first }} a {{ last }} de {{ found }} facturas{% endif %}{% if filtrando %} con esa búsqueda{% endif %}
     </p>
-    {% if more %}<a class="btn" href="/archivo?n={{ more }}{% if q %}&q={{ q|urlencode }}{% endif %}">Ver más</a>{% endif %}
+    {% if pages > 1 %}
+    <nav class="pager" aria-label="Páginas">
+      {% if prev_url %}<a class="btn btn-small" href="{{ prev_url }}" rel="prev">Anterior</a>
+      {% else %}<span class="btn btn-small is-off" aria-disabled="true">Anterior</span>{% endif %}
+      {% for p in numbers %}
+        {% if not p.n %}<span class="pager-gap" aria-hidden="true">…</span>
+        {% elif p.n == pagina %}<span class="btn btn-small is-current" aria-current="page">{{ p.n }}</span>
+        {% else %}<a class="btn btn-small btn-quiet" href="{{ p.url }}" aria-label="Página {{ p.n }}">{{ p.n }}</a>{% endif %}
+      {% endfor %}
+      {% if next_url %}<a class="btn btn-small" href="{{ next_url }}" rel="next">Siguiente</a>
+      {% else %}<span class="btn btn-small is-off" aria-disabled="true">Siguiente</span>{% endif %}
+    </nav>
+    {% endif %}
   </div>
   {% endif %}
 </section>
