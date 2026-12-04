@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 import etl
 import os
-import io
 import pandas as pd
 import streamlit as st
-from PIL import Image
 from uuid import uuid4
 import numpy as np
 
@@ -262,26 +260,7 @@ def _css() -> str:
 st.markdown(f"<style>{_css()}</style>", unsafe_allow_html=True)
 
 
-@st.cache_data(show_spinner=False)
-def _logo_png(path, height: int = 120) -> bytes:
-    """Logo for the top bar: empty margins trimmed, scaled down once.
-
-    The original file is ~350 KB and used to be re-encoded and re-sent on every click.
-    """
-    try:
-        with Image.open(path) as im:
-            im = im.convert("RGBA")
-            box = im.getchannel("A").getbbox()
-            if box:
-                im = im.crop(box)
-            if im.height > height:
-                im = im.resize((max(1, round(im.width * height / im.height)), height), Image.LANCZOS)
-            out = io.BytesIO()
-            im.save(out, "PNG", optimize=True)
-            return out.getvalue()
-    except Exception:
-        with open(path, "rb") as f:
-            return f.read()
+_logo_png = st.cache_data(show_spinner=False)(core.logo_png)
 
 
 def page_title(title: str, subtitle: str = ""):

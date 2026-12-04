@@ -710,6 +710,27 @@ def _quote_frame(lines) -> pd.DataFrame:
 
 
 
+def logo_png(path, height: int = 120) -> bytes:
+    """Logo for the top bar: empty margins trimmed, scaled down once.
+
+    The original file is ~350 KB and used to be re-encoded and re-sent on every click.
+    """
+    try:
+        with Image.open(path) as im:
+            im = im.convert("RGBA")
+            box = im.getchannel("A").getbbox()
+            if box:
+                im = im.crop(box)
+            if im.height > height:
+                im = im.resize((max(1, round(im.width * height / im.height)), height), Image.LANCZOS)
+            out = io.BytesIO()
+            im.save(out, "PNG", optimize=True)
+            return out.getvalue()
+    except Exception:
+        with open(path, "rb") as f:
+            return f.read()
+
+
 def finalize_quote(working_df: pd.DataFrame):
     """Clean an (edited) quote table and recompute its totals.
 

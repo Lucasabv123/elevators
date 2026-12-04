@@ -7,6 +7,22 @@ Streamlit-based invoice generator for elevator components.
 - `core.py`: the rules, database and Word export. No Streamlit in it.
 - `invoice_app.py`: the Streamlit screens, built on `core.py`.
 - `etl.py`: loads `Elevators.xlsx` into the database.
+- `webapp/`: the new website (FastAPI + plain HTML pages) that will replace the
+  Streamlit screens. It is not served yet; the Docker image still starts Streamlit.
+
+## New website (in progress)
+
+```bash
+SITE_PASSWORD=algo uvicorn webapp.main:app --reload    # http://localhost:8000
+```
+
+- `SITE_PASSWORD`: asked before any page is shown. Falls back to `APP_PASSWORD`.
+  With neither set the site stays closed; `ALLOW_NO_LOGIN=1` opens it for local work.
+- `SECRET_KEY` (optional): signs the login cookie. Derived from the password if unset.
+- To run it on Render next to the Streamlit site, create a second web service
+  from this repo and set its Docker command to
+  `uvicorn webapp.main:app --host 0.0.0.0 --port $PORT`, with the same
+  `DATABASE_URL` as the first service.
 
 ## Running locally
 
@@ -47,7 +63,7 @@ Render deploy hook.
 ## Tests
 
 ```bash
-pip install pytest
+pip install pytest httpx
 pytest -q
 ```
 

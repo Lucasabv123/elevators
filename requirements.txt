@@ -6,3 +6,8 @@ sqlalchemy>=2.0
 openpyxl
 pillow
 psycopg2-binary==2.9.9
+fastapi
+uvicorn
+jinja2
+python-multipart
+itsdangerous
