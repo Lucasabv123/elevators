@@ -16,8 +16,10 @@
     <div><dt>Total sin IVA</dt><dd>{{ inv.subtotal }}</dd></div>
     <div><dt>Total con IVA</dt><dd>{{ inv.total }}</dd></div>
   </dl>
+  {% if not inv.has_quote %}<p class="muted">Esta factura se creó antes de que el sitio guardara los datos de la cotización, por eso no se puede reabrir.</p>{% endif %}
   <div class="toolbar">
     <a class="btn btn-primary" href="/archivo/{{ inv.id }}/word" download>Descargar Word</a>
+    {% if inv.has_quote %}<a class="btn" href="/?desde={{ inv.id }}">Reabrir y modificar</a>{% endif %}
     <span class="muted grow">{{ inv.filename }}</span>
     <form method="post" action="/archivo/{{ inv.id }}/eliminar"
           data-confirm="¿Eliminar la factura de {{ inv.customer }}? No se puede deshacer.">

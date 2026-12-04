@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">
+  <h1>Nueva cotización</h1>
+  <p class="muted">Completa los datos del equipo, revisa la cotización y genera el documento en Word.</p>
+</div>
+
+{% if aviso %}<p class="alert alert-warn" role="alert">{{ aviso }}</p>{% endif %}
+{% if reabierta %}<p class="alert" role="status">Cotización reabierta desde el archivo. Al generar se guarda como una factura nueva; la anterior no cambia.</p>{% endif %}
+{% if no_parts %}<p class="alert alert-warn" role="alert">No hay partes cargadas en la base de datos. Ve a Admin y usa «Cargar Excel a la base de datos».</p>{% endif %}
+
+<form id="form" class="stack" novalidate autocomplete="off">
+
+<section class="card">
+  <h2>Datos del cliente</h2>
+  <div class="grid cols-3">
+    <div class="field span-2">
+      <label for="cliente">Cliente</label>
+      <input id="cliente" type="text" maxlength="200">
+    </div>
+    <div class="field">
+      <label for="fecha">Fecha</label>
+      <input id="fecha" type="text" value="{{ hoy }}" maxlength="40">
+    </div>
+    <div class="field span-3">
+      <label for="ubicacion">Ubicación</label>
+      <input id="ubicacion" type="text" maxlength="300">
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Equipo</h2>
+  <div class="grid cols-4">
+    <div class="field">
+      <label for="persons">Número de personas</label>
+      <input id="persons" type="number" min="1" max="17" step="1" value="1" inputmode="numeric" data-quote>
+    </div>
+    <div class="field">
+      <label for="floors">Número de paradas</label>
+      <input id="floors" type="number" min="1" max="50" step="1" value="1" inputmode="numeric" data-quote>
+    </div>
+    <fieldset class="field">
+      <legend>Tipo de control</legend>
+      <div class="choices">
+        <label><input type="radio" name="control" value="Monarch" checked data-quote> Monarch</label>
+        <label><input type="radio" name="control" value="Heytech" data-quote> Heytech</label>
+      </div>
+    </fieldset>
+    <fieldset class="field">
+      <legend>Tipo de tracción</legend>
+      <div class="choices">
+        <label><input type="radio" name="gearless" value="1" checked data-quote> Gearless</label>
+        <label><input type="radio" name="gearless" value="0" data-quote> Con reductor</label>
+      </div>
+    </fieldset>
+    <fieldset class="field span-2">
+      <legend>Puertas</legend>
+      <div class="choices">
+        <label><input type="radio" name="doors" value="manuales" checked data-quote> manuales</label>
+        <label><input type="radio" name="doors" value="automaticas" data-quote> automáticas</label>
+        <label><input type="radio" name="doors" value="sin_puertas" data-quote> sin puertas</label>
+      </div>
+    </fieldset>
+    <fieldset class="field">
+      <legend>¿Con cuarto de máquinas?</legend>
+      <div class="choices">
+        <label><input type="radio" name="machine_room" value="1" checked data-quote> Sí</label>
+        <label><input type="radio" name="machine_room" value="0" data-quote> No</label>
+      </div>
+    </fieldset>
+    <div class="field" id="encoder-field" hidden>
+      <label for="encoder">Encoder (Heytech)</label>
+      <select id="encoder" data-quote>
+        <option value="0">Sin encoder</option>
+        <option value="1">Con encoder</option>
+      </select>
+    </div>
+    <fieldset class="field span-2" id="hydraulic-field">
+      <legend>¿Incluir cilindro hidráulico BTD-55?</legend>
+      <div class="choices">
+        <label><input type="radio" name="hydraulic" value="1" checked data-quote> Sí</label>
+        <label><input type="radio" name="hydraulic" value="0" data-quote> No</label>
+      </div>
+    </fieldset>
+  </div>
+
+  <details class="expander" id="motor-panel">
+    <summary id="motor-title">Calculando el motor…</summary>
+    <div class="stack">
+      <p class="alert alert-warn" id="motor-warning" hidden></p>
+      <div id="motor-choice" class="stack">
+        <label class="check"><input type="checkbox" id="motor-manual"> Elegir motor manualmente</label>
+        <div id="motor-pick" class="stack" hidden>
+          <h3 id="motor-pick-title">Motores</h3>
+          <div class="table-wrap"><table class="table" id="motor-pick-table"></table></div>
+        </div>
+      </div>
+      <details class="expander">
+        <summary>Ver todos los motores (todas las ramas)</summary>
+        <div class="table-wrap flush"><table class="table" id="motor-all-table"></table></div>
+      </details>
+      <details class="expander" id="motor-new-panel">
+        <summary>Agregar motor nuevo</summary>
+        <div class="stack">
+          <div class="grid cols-4">
+            <div class="field span-2">
+              <label for="nm-desc">Descripción</label>
+              <input id="nm-desc" type="text" value="MOTOR CUSTOM" maxlength="200">
+            </div>
+            <div class="field">
+              <label for="nm-cap">Capacidad (kg)</label>
+              <input id="nm-cap" type="number" min="200" max="2000" step="10" inputmode="numeric">
+            </div>
+            <div class="field">
+              <label for="nm-venta">Precio unitario (VTA)</label>
+              <input id="nm-venta" type="number" min="0" step="10" value="0" inputmode="decimal">
+            </div>
+            <div class="field">
+              <label for="nm-costo">Costo unitario</label>
+              <input id="nm-costo" type="number" min="0" step="10" value="0" inputmode="decimal">
+            </div>
+          </div>
+          <label class="check"><input type="checkbox" id="nm-persist"> Guardar en la base de datos para futuras cotizaciones</label>
+          <p class="alert alert-error" id="nm-error" role="alert" hidden></p>
+          <div class="toolbar">
+            <button class="btn" type="button" id="nm-add">Añadir motor</button>
+            <button class="btn btn-quiet" type="button" id="nm-remove" hidden>Quitar el motor añadido</button>
+          </div>
+        </div>
+      </details>
+    </div>
+  </details>
+</section>
+
+<section class="card">
+  <h2>Precios</h2>
+  <div class="grid cols-3">
+    <div class="field">
+      <label for="envio">Precio de envío (USD)</label>
+      <input id="envio" type="number" min="0" step="1" value="0" inputmode="decimal" data-quote>
+    </div>
+    <div class="field">
+      <label for="cabina">Cabina (venta unitaria)</label>
+      <input id="cabina" type="number" min="0" step="0.01" value="0" inputmode="decimal" data-quote>
+    </div>
+    <div class="field">
+      <label for="costo_cabina">Costo de cabina (costo unitario)</label>
+      <input id="costo_cabina" type="number" min="0" step="0.01" value="0" inputmode="decimal" data-quote>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="toolbar">
+    <h2 class="grow">Cotización</h2>
+    <label class="check"><input type="checkbox" id="edit-toggle"> Editar la tabla</label>
+  </div>
+  <p class="alert alert-error" id="quote-error" role="alert" hidden></p>
+  <div class="alert alert-warn" id="stale-warning" role="status" hidden>
+    <p>Cambiaste datos del ascensor después de editar la tabla. La tabla conserva tus cambios y partes añadidas, pero no incluye lo nuevo.</p>
+  </div>
+  <div class="toolbar" id="edit-bar" hidden>
+    <button class="btn btn-small" type="button" id="add-line">Añadir parte</button>
+    <button class="btn btn-small btn-quiet" type="button" id="reset-lines" hidden>Recalcular tabla (descarta tus ediciones)</button>
+    <span class="muted" id="edited-note" hidden>Tabla editada a mano</span>
+  </div>
+  <div class="table-wrap" id="quote-wrap" aria-live="off">
+    <table class="table quote" id="quote-table">
+      <thead>
+        <tr>
+          <th scope="col">Descripción</th>
+          <th scope="col" class="num">Cantidad</th>
+          <th scope="col" class="num">Costo Unitario</th>
+          <th scope="col" class="num">Total Costo</th>
+          <th scope="col" class="num">Precio Unit. (IVA)</th>
+          <th scope="col" class="num">Total (IVA)</th>
+          <th scope="col" class="num">Precio Unit. (VTA)</th>
+          <th scope="col" class="num">Total (VTA)</th>
+          <th scope="col" class="edit-only"><span class="sr-only">Quitar</span></th>
+        </tr>
+      </thead>
+      <tbody id="quote-body"><tr><td colspan="9" class="muted">Calculando…</td></tr></tbody>
+    </table>
+  </div>
+  <dl class="totals" aria-live="polite">
+    <div><dt>Total sin IVA</dt><dd id="total-venta">$0.00</dd></div>
+    <div><dt>Total con IVA</dt><dd id="total-iva">$0.00</dd></div>
+    <div><dt>Costo total</dt><dd id="total-costo">$0.00</dd></div>
+  </dl>
+</section>
+
+<section class="card">
+  <h2>Imágenes y especificaciones</h2>
+  <p class="muted">Hasta <span id="max-images">4</span> imágenes por factura. Se necesita al menos una para generar el Word.</p>
+
+  <ul class="photo-list" id="photo-list"></ul>
+  <p class="empty" id="photo-empty">Todavía no hay imágenes en esta factura.</p>
+  <p class="alert alert-warn" id="photo-warning" role="status" hidden></p>
+
+  <details class="expander" id="upload-panel">
+    <summary>Agregar imágenes</summary>
+    <div class="stack">
+      <div class="grid cols-3">
+        <div class="field span-2">
+          <label for="photo-input">Imágenes (PNG o JPG)</label>
+          <input id="photo-input" type="file" accept="image/png,image/jpeg" multiple>
+        </div>
+        <div class="field">
+          <label for="upload-cat">Tipo de estas imágenes</label>
+          <select id="upload-cat"></select>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="field grow">
+          <label for="new-cat">Nueva sección (ej. «Obra civil», «Puertas»)</label>
+          <input id="new-cat" type="text" maxlength="40">
+        </div>
+        <button class="btn" type="button" id="add-cat">Añadir sección</button>
+      </div>
+      <p class="muted">En el Word solo entran las imágenes de tipo Normales o Hidráulicas. Las demás secciones sirven para ordenar la biblioteca.</p>
+    </div>
+  </details>
+
+  <details class="expander" id="library-panel">
+    <summary>Usar imágenes guardadas anteriormente</summary>
+    <div class="stack">
+      <div class="toolbar">
+        <div class="field">
+          <label for="library-filter">Filtrar por tipo</label>
+          <select id="library-filter"></select>
+        </div>
+        <button class="btn" type="button" id="library-add">Añadir seleccionadas a esta factura</button>
+      </div>
+      <p class="empty" id="library-empty" hidden>No hay imágenes guardadas todavía.</p>
+      <ul class="gallery" id="library-list"></ul>
+    </div>
+  </details>
+
+  <details class="expander">
+    <summary>Especificaciones (se incluyen siempre en el Word)</summary>
+    <div>
+      <div class="grid cols-2" id="specs-t">
+        {% for key, label in specs_t %}
+        <div class="field"><label for="spec-{{ key }}">{{ label }}</label><input id="spec-{{ key }}" data-spec="{{ key }}" type="text" maxlength="200"></div>
+        {% endfor %}
+      </div>
+      <div class="grid cols-2" id="specs-h" hidden>
+        {% for key, label in specs_h %}
+        <div class="field"><label for="spec-{{ key }}">{{ label }}</label><input id="spec-{{ key }}" data-spec="{{ key }}" type="text" maxlength="200"></div>
+        {% endfor %}
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="card">
+  <h2>Documento Word</h2>
+  <div class="field">
+    <label for="conjunto">Conjunto de imágenes a usar en el Word</label>
+    <select id="conjunto">
+      <option value="auto">Auto (según equipo)</option>
+      <option value="hydraulic">Solo hidráulicas</option>
+      <option value="normal">Solo normales</option>
+      <option value="both">Ambos (hidráulicas y normales)</option>
+    </select>
+    <p class="muted">Auto: si es hidráulico usa las hidráulicas; si no, las normales.</p>
+  </div>
+  <label class="check"><input type="checkbox" id="obra-civil"> Incluir tabla de Trabajos de Obra Civil</label>
+  <label class="check"><input type="checkbox" id="guardar" checked> Guardar copia en el archivo</label>
+  <p class="alert alert-error" id="gen-error" role="alert" hidden></p>
+  <div class="alert alert-ok" id="gen-ok" role="status" hidden></div>
+  <div class="toolbar">
+    <button class="btn btn-primary" type="submit" id="gen-button">Generar Invoice en Word</button>
+    <a class="btn" id="gen-download" hidden>Descargar otra vez</a>
+  </div>
+</section>
+
+</form>
+
+<script type="application/json" id="estado">{{ state_json|safe }}</script>
+<script src="/static/generar.js" defer></script>
+{% endblock %}

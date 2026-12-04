@@ -292,3 +292,227 @@ def test_older_database_gets_the_new_column(make_client, tmp_path):
     with make_client(ALLOW_NO_LOGIN="1") as c:
         assert "Antigua" in c.get("/archivo").text
         assert c.get("/archivo/1").status_code == 200
+
+
+# ── Generar factura ────────────────────────────────────────────────────────────
+import json
+import zipfile
+
+ENTRADA = dict(persons=6, floors=5, control="Heytech", encoder=False, doors="manuales",
+               machine_room=True, hydraulic=False, gearless=True, envio=0, cabina=0, costo_cabina=0)
+
+
+def _pedido(**kw):
+    base = dict(entrada=ENTRADA, cliente="ACME / Hnos & Cía", fecha="04/12/2026", ubicacion="Quito",
+                lineas=None, specs={"pozo_dim": "1500"}, conjunto="auto", obra_civil=False, guardar=True,
+                imagenes=[{"tipo": "nueva", "archivo": 0, "titulo": "Cabina & <puerta>", "desc": "d",
+                           "categoria": "normal"}])
+    base.update(kw)
+    return base
+
+
+def _generate(c, pedido, files=None):
+    files = [("fotos", ("a.jpg", _photo(), "image/jpeg"))] if files is None else files
+    return c.post("/generar", data={"datos": json.dumps(pedido)}, files=files or None)
+
+
+def _docx_xml(data: bytes) -> str:
+    return zipfile.ZipFile(io.BytesIO(data)).read("word/document.xml").decode("utf-8")
+
+
+def test_generar_page_loads(site):
+    c, _ = site
+    page = c.get("/").text
+    assert "Nueva cotización" in page and 'id="estado"' in page and "/static/generar.js" in page
+    assert c.get("/static/generar.js").status_code == 200
+
+
+def test_live_quote_matches_the_rules(site):
+    """The page's quote is the same one core.py computes (and the Streamlit app shows)."""
+    c, core = site
+    import pandas as pd
+    for entrada in (ENTRADA,
+                    {**ENTRADA, "persons": 3, "floors": 3, "hydraulic": True},
+                    {**ENTRADA, "persons": 13, "floors": 9, "control": "Monarch", "doors": "automaticas",
+                     "gearless": False, "envio": 77, "cabina": 1234.5, "costo_cabina": 800}):
+        got = c.post("/cotizacion", json=entrada).json()
+        ctx = core.make_ctx(persons=entrada["persons"], floors=entrada["floors"],
+                            machine_room=entrada["machine_room"], door_type=entrada["doors"],
+                            control_type=entrada["control"], encoder=entrada["encoder"],
+                            hydraulic_cylinder=entrada["hydraulic"], gearless=entrada["gearless"])
+        q = core.build_quote(core.load_parts(), ctx, cabina_price=entrada["cabina"],
+                             shipping_cost=entrada["envio"], cabina_cost=entrada["costo_cabina"])
+        table, totals = core.finalize_quote(pd.DataFrame(q["lines"]))
+        assert got["totales"] == totals
+        assert [ln["desc"] for ln in got["lineas"]] == list(table["Description"])
+        assert got["hidraulico"] == entrada["hydraulic"]
+        assert (got["motor"] is None) == (q["motor"] is None)
+    assert got["capacidad"] == q["capacity"]
+
+
+def test_quote_reacts_to_the_inputs(site):
+    c, _ = site
+    base = c.post("/cotizacion", json=ENTRADA).json()
+    assert base["motor"] and not base["motor"]["manual"] and base["motores"]
+    more = c.post("/cotizacion", json={**ENTRADA, "floors": 9}).json()
+    assert more["totales"]["venta"] > base["totales"]["venta"] and more["firma"] != base["firma"]
+
+    pick = base["motores"][-1]["id"]
+    picked = c.post("/cotizacion", json={**ENTRADA, "motor_id": pick}).json()
+    assert picked["motor"]["id"] == pick and picked["motor"]["manual"]
+    ignored = c.post("/cotizacion", json={**ENTRADA, "motor_id": "NO-EXISTE"}).json()
+    assert ignored["motor"]["id"] == base["motor"]["id"] and not ignored["motor"]["manual"]
+
+    custom = c.post("/cotizacion", json={**ENTRADA, "motor_custom": {"desc": "MOTOR ESPECIAL", "cap": 700,
+                                                                   "venta": 5000, "costo": 3000}}).json()
+    assert custom["motor"]["desc"] == "MOTOR ESPECIAL"
+    assert any(ln["desc"] == "MOTOR ESPECIAL" and ln["venta"] == 5000 for ln in custom["lineas"])
+
+    big = c.post("/cotizacion", json={**ENTRADA, "persons": 8, "hydraulic": True}).json()
+    assert big["hidraulico"] is False                      # only up to 3 persons and 3 stops
+
+
+@pytest.mark.parametrize("bad", [{"persons": 0}, {"persons": 18}, {"floors": 51}, {"doors": "otras"},
+                                 {"cabina": -1}, {"control": "Otro"}])
+def test_quote_rejects_impossible_inputs(site, bad):
+    c, _ = site
+    assert c.post("/cotizacion", json={**ENTRADA, **bad}).status_code == 422
+
+
+def test_generate_word_saves_and_can_be_reopened(site):
+    c, core = site
+    r = _generate(c, _pedido())
+    assert r.status_code == 200, r.text
+    assert r.headers["content-type"] == core.DOCX_MIME
+    inv = int(r.headers["x-factura-id"])
+    xml = _docx_xml(r.content)
+    assert "ACME / Hnos &amp; Cía" in xml and "1500" in xml
+
+    quote = c.post("/cotizacion", json=ENTRADA).json()
+    saved = core.get_invoice(inv)
+    assert saved["customer"] == "ACME / Hnos & Cía" and saved["has_quote"]
+    assert saved["grand_venta"] == quote["totales"]["venta"]
+    assert saved["grand_total"] == pytest.approx(quote["totales"]["iva"])
+    assert f"${quote['totales']['venta']:,.2f}" in xml
+    assert core.fetch_invoice_file(inv)[1] == r.content
+    assert [im["title"] for im in core.list_invoice_images(inv)] == ["Cabina & <puerta>"]
+
+    assert f'href="/?desde={inv}"' in c.get("/archivo").text
+    page = c.get(f"/?desde={inv}").text
+    assert "Cotización reabierta" in page
+    state = json.loads(page.split('id="estado">')[1].split("</script>")[0])
+    again = state["guardada"]
+    assert again["cliente"] == "ACME / Hnos & Cía" and again["entrada"]["persons"] == 6
+    assert again["specs"]["pozo_dim"] == "1500" and again["lineas"] is None
+    assert [im["tipo"] for im in again["imagenes"]] == ["guardada"]
+    assert "<puerta>" not in page                           # typed text cannot break out of the page
+
+    # generating the reopened quote makes a second invoice with the same photo and total
+    r2 = _generate(c, again, files=[])
+    assert r2.status_code == 200, r2.text
+    inv2 = int(r2.headers["x-factura-id"])
+    assert inv2 != inv and core.get_invoice(inv2)["grand_venta"] == saved["grand_venta"]
+    assert len(core.list_invoice_images(inv2)) == 1 and core.get_invoice(inv) is not None
+
+
+def test_generate_with_a_table_edited_by_hand(site):
+    c, core = site
+    lineas = [{"desc": "Parte A", "qty": 2, "costo": 10, "venta": 1000},
+              {"desc": "Añadida <b>", "qty": 3, "costo": 5, "venta": 20.5},
+              {"desc": "", "qty": 0, "costo": 0, "venta": 0}]
+    r = _generate(c, _pedido(lineas=lineas))
+    assert r.status_code == 200, r.text
+    inv = core.get_invoice(int(r.headers["x-factura-id"]))
+    assert (inv["grand_venta"], inv["grand_total"]) == (2061.5, 2370.72)
+    assert "$2,061.50" in _docx_xml(r.content)              # the Word shows the total sin IVA
+    assert len(core.get_quote_data(inv["id"])["lineas"]) == 3
+
+
+def test_generate_without_saving(site):
+    c, core = site
+    r = _generate(c, _pedido(guardar=False))
+    assert r.status_code == 200 and "x-factura-id" not in r.headers
+    assert core.count_invoices() == 0
+
+
+def test_generate_needs_an_image_of_the_chosen_set(site):
+    c, core = site
+    r = _generate(c, _pedido(imagenes=[]), files=[])
+    assert r.status_code == 400 and "al menos 1 imagen" in r.json()["error"]
+    r = _generate(c, _pedido(conjunto="hydraulic"))          # the only photo is a "normal" one
+    assert r.status_code == 400
+    r = _generate(c, _pedido(), files=[("fotos", ("nota.jpg", b"no soy una imagen", "image/jpeg"))])
+    assert r.status_code == 400 and "nota.jpg" in r.json()["error"]
+    assert core.count_invoices() == 0
+
+
+def test_generate_hydraulic_uses_its_own_template_and_photos(site):
+    c, core = site
+    pedido = _pedido(entrada={**ENTRADA, "persons": 3, "floors": 3, "hydraulic": True},
+                     specs={"tamano_ducto": "1600", "pozo_dim": "no-va"},
+                     imagenes=[{"tipo": "nueva", "archivo": 0, "titulo": "h", "desc": "", "categoria": "hydraulic"},
+                               {"tipo": "nueva", "archivo": 1, "titulo": "n", "desc": "", "categoria": "normal"}])
+    r = _generate(c, pedido, files=[("fotos", ("h.jpg", _photo(), "image/jpeg")),
+                                    ("fotos", ("n.png", _photo(fmt="PNG"), "image/png"))])
+    assert r.status_code == 200, r.text
+    xml = _docx_xml(r.content)
+    assert "1600" in xml and "no-va" not in xml
+    from docx import Document
+    assert len(Document(io.BytesIO(r.content)).inline_shapes) == 1       # only the hydraulic photo
+    inv = int(r.headers["x-factura-id"])
+    assert core.get_invoice(inv)["hydraulic"] and len(core.list_invoice_images(inv)) == 2
+
+
+def test_generate_rejects_bad_requests(site):
+    c, _ = site
+    assert c.post("/generar", data={"datos": "{no es json"}).status_code == 400
+    assert _generate(c, _pedido(entrada={**ENTRADA, "persons": 99})).status_code == 400
+    too_many = [{"tipo": "guardada", "id": i, "titulo": "", "desc": "", "categoria": "normal"} for i in range(5)]
+    assert _generate(c, _pedido(imagenes=too_many)).status_code == 400
+
+
+def test_photo_library_and_thumbnails(site):
+    c, core = site
+    assert c.get("/imagenes/biblioteca").json() == {"imagenes": []}
+    inv = _invoice(core)
+    core.save_invoice_images(inv, [{"title": "cabina", "desc": "x", "bytes": _photo((1200, 900)), "category": "normal"}])
+    lib = c.get("/imagenes/biblioteca").json()["imagenes"]
+    assert [(im["title"], im["category"]) for im in lib] == [("cabina", "normal")]
+    r = c.get(f"/imagenes/{lib[0]['id']}/miniatura")
+    assert r.headers["content-type"] == "image/jpeg" and max(Image.open(io.BytesIO(r.content)).size) <= 320
+    assert c.get("/imagenes/999/miniatura").status_code == 404
+
+    # a saved photo can be reused in a new invoice
+    pedido = _pedido(imagenes=[{"tipo": "guardada", "id": lib[0]["id"], "titulo": "cabina", "desc": "",
+                                "categoria": "normal"}])
+    assert _generate(c, pedido, files=[]).status_code == 200
+
+
+def test_custom_motor_can_be_kept_for_future_quotes(site):
+    c, core = site
+    before = len(core.load_parts())
+    r = c.post("/motores", json={**ENTRADA, "motor_custom": {"desc": "MOTOR NUEVO 900KG", "cap": 900,
+                                                           "venta": 4000, "costo": 2500}})
+    assert r.status_code == 200
+    part_id = r.json()["id"]
+    assert len(core.load_parts()) == before + 1
+    q = c.post("/cotizacion", json={**ENTRADA, "motor_id": part_id}).json()
+    assert q["motor"]["id"] == part_id and q["motor"]["manual"]
+    assert any(m["id"] == part_id for m in q["todos_los_motores"])
+    assert c.post("/motores", json=ENTRADA).status_code == 400
+
+
+def test_reopening_an_invoice_without_quote_data(site):
+    c, core = site
+    inv = _invoice(core)
+    page = c.get(f"/?desde={inv}").text
+    assert "no se puede reabrir" in page and "Cotización reabierta" not in page
+    assert f"/?desde={inv}" not in c.get("/archivo").text
+
+
+def test_generar_actions_need_login(make_client):
+    with make_client(SITE_PASSWORD="secreto") as c:
+        assert c.post("/cotizacion", json=ENTRADA).status_code == 401
+        assert c.post("/generar", data={"datos": "{}"}).status_code == 401
+        assert c.post("/motores", json=ENTRADA).status_code == 401
+        assert c.get("/imagenes/biblioteca").status_code == 303

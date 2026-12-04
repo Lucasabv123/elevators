@@ -1053,20 +1053,32 @@ def make_ctx(*, persons: int, floors: int, machine_room: bool, door_type: str,
 
 
 def build_quote(parts_df_full: pd.DataFrame, ctx: dict, *, cabina_price: float = 0.0,
-                shipping_cost: float = 0.0, cabina_cost: float = 0.0, chosen_motor_df=None) -> dict:
+                shipping_cost: float = 0.0, cabina_cost: float = 0.0,
+                chosen_motor_id: str | None = None, custom_motor: dict | None = None) -> dict:
     """Everything the quote screen needs for one set of inputs.
 
-    chosen_motor_df is a motor picked by hand (one full row); it is ignored when
-    it no longer fits these inputs, and the smallest motor that fits is used.
+    The motor is, in this order: custom_motor (a motor typed in by hand, with
+    the keys part_id, description, cap_kg, venta, costo), the motor
+    chosen_motor_id if it is one of the motors offered for these inputs, or
+    the smallest motor that carries the load. No motor with a hydraulic cylinder.
     """
     allowed, motors = _branch_split(parts_df_full, ctx)
     tgt = target_capacity_kg(ctx["P"])
     eligible = motors.iloc[0:0]
-    active = None
+    offered = motors.iloc[0:0]
+    active, manual = None, False
     if not ctx.get("hydraulic_cylinder"):
         eligible = eligible_motors(motors, ctx["P"])
-        if is_chosen_motor_valid(chosen_motor_df, allowed, tgt):
-            active = chosen_motor_df
+        offered = eligible if not eligible.empty else motors
+        if custom_motor:
+            row = _build_new_motor_row(
+                custom_motor.get("part_id") or "MOTOR_CUSTOM", custom_motor.get("description") or "MOTOR CUSTOM",
+                _num(custom_motor.get("cap_kg")), _num(custom_motor.get("venta")), _num(custom_motor.get("costo")), ctx)
+            row["cap_kg"] = row["unit_weight"]
+            active, manual = pd.DataFrame([row]), True
+        elif chosen_motor_id and (offered["part_id"].astype(str) == str(chosen_motor_id)).any():
+            active = offered.loc[offered["part_id"].astype(str) == str(chosen_motor_id)].iloc[[0]]
+            manual = True
         elif not eligible.empty:
             active = eligible.iloc[[0]]
         parts_df, ctx2 = parts_for_quote(parts_df_full, ctx, active)
@@ -1083,7 +1095,40 @@ def build_quote(parts_df_full: pd.DataFrame, ctx: dict, *, cabina_price: float =
         "capacity": capacity,
         "target_kg": tgt,
         "motor": active,          # one-row DataFrame, or None
+        "motor_is_manual": manual,
         "motors": motors,         # motors of this branch
         "eligible": eligible,     # ...that carry the load
+        "offered": offered,       # what a hand pick can choose from
         "ctx": ctx2,
     }
+
+
+# ── Photo library ──────────────────────────────────────────────────────────────
+def list_recent_images(limit: int = 24) -> list[dict]:
+    """Latest saved photos (any invoice), without loading the photos themselves."""
+    with engine.connect() as conn:
+        rows = conn.execute(
+            text("""SELECT id, title, description, category FROM invoice_images
+                    WHERE image_bytes IS NOT NULL ORDER BY id DESC LIMIT :limit"""),
+            {"limit": int(limit)}
+        ).mappings().all()
+    return [{"id": int(r["id"]), "title": r["title"] or "", "description": r["description"] or "",
+             "category": r["category"] or "normal"} for r in rows]
+
+
+def thumb_jpeg(data: bytes, side: int = 320) -> bytes:
+    """Small JPEG preview of a photo. Raises ValueError if it cannot be read."""
+    try:
+        with Image.open(io.BytesIO(bytes(data))) as im:
+            im = ImageOps.exif_transpose(im)
+            im.thumbnail((side, side))
+            out = io.BytesIO()
+            im.convert("RGB").save(out, "JPEG", quality=75)
+        return out.getvalue()
+    except Exception as e:
+        raise ValueError(f"No se pudo leer la imagen: {e}") from e
+
+
+def add_part(row: dict):
+    """Append one part (for example a motor typed in by hand) to the parts table."""
+    save_parts(pd.concat([load_parts(), pd.DataFrame([row])], ignore_index=True))

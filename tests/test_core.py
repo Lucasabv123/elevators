@@ -57,22 +57,40 @@ def test_hydraulic_only_for_small_elevators(core):
     assert ctx["encoder"] is False                    # encoder is a Heytech-only option
 
 
-def test_hand_picked_motor_is_used_only_while_it_fits(core):
+def test_hand_picked_motor_is_used_only_while_it_is_offered(core):
     parts = load_snapshot()
     inputs = dict(persons=4, floors=3, machine_room=True, door_type="manuales",
                   control_type="Monarch", encoder=False, hydraulic_cylinder=False, gearless=True)
     auto = core.build_quote(parts, core.make_ctx(**inputs))
-    bigger = auto["eligible"].iloc[[-1]]
-    assert bigger.iloc[0]["part_id"] != auto["motor"].iloc[0]["part_id"]
+    assert not auto["motor_is_manual"]
+    bigger = auto["offered"].iloc[-1]
+    assert bigger["part_id"] != auto["motor"].iloc[0]["part_id"]
 
-    picked = core.build_quote(parts, core.make_ctx(**inputs), chosen_motor_df=bigger)
-    assert picked["motor"].iloc[0]["part_id"] == bigger.iloc[0]["part_id"]
-    motor_lines = [ln for ln in picked["lines"] if "motor" in ln["Description"].lower()]
-    assert any(bigger.iloc[0]["description"] == ln["Description"] for ln in motor_lines)
+    picked = core.build_quote(parts, core.make_ctx(**inputs), chosen_motor_id=bigger["part_id"])
+    assert picked["motor_is_manual"] and picked["motor"].iloc[0]["part_id"] == bigger["part_id"]
+    assert any(bigger["description"] == ln["Description"] for ln in picked["lines"])
+    assert sum("motor" in ln["Description"].lower().split() for ln in picked["lines"]) == 1
 
-    # the same pick for the other traction type is not valid there: back to automatic
-    other = core.build_quote(parts, core.make_ctx(**{**inputs, "gearless": False}), chosen_motor_df=bigger)
-    assert other["motor"] is None or other["motor"].iloc[0]["part_id"] != bigger.iloc[0]["part_id"]
+    # the same pick for the other traction type is not offered there: back to automatic
+    other = core.build_quote(parts, core.make_ctx(**{**inputs, "gearless": False}),
+                             chosen_motor_id=bigger["part_id"])
+    assert not other["motor_is_manual"]
+
+
+def test_motor_typed_in_by_hand(core):
+    parts = load_snapshot()
+    ctx = core.make_ctx(persons=6, floors=5, machine_room=True, door_type="manuales",
+                        control_type="Monarch", encoder=False, hydraulic_cylinder=False, gearless=True)
+    auto = core.build_quote(parts, ctx)
+    q = core.build_quote(parts, ctx, custom_motor={"description": "MOTOR ESPECIAL", "cap_kg": 700,
+                                                   "venta": 5000, "costo": 3000})
+    line = next(ln for ln in q["lines"] if ln["Description"] == "MOTOR ESPECIAL")
+    assert line["Unit Price (VTA)"] == "$5,000.00" and line["Costo Unitario"] == "$3,000.00"
+    assert q["motor_is_manual"] and q["capacity"] == 700
+    assert len(q["lines"]) == len(auto["lines"])                     # replaces the automatic motor
+    hyd = core.make_ctx(persons=3, floors=3, machine_room=True, door_type="manuales", control_type="Monarch",
+                        encoder=False, hydraulic_cylinder=True, gearless=True)
+    assert core.build_quote(parts, hyd, custom_motor={"description": "X", "cap_kg": 700})["motor"] is None
 
 
 def test_finalize_quote_recomputes_totals_and_drops_empty_rows(core):

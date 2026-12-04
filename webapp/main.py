@@ -25,7 +25,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 
 import core
-from webapp import archivo
+from webapp import archivo, generar
 
 WEB_DIR = os.path.dirname(os.path.abspath(__file__))
 FONT_DIR = os.path.join(core.HERE, "static")          # Inter, shared with the Streamlit app
@@ -88,6 +88,7 @@ def create_app() -> FastAPI:
 
     app.state.render = page
     app.include_router(archivo.router)
+    app.include_router(generar.router)
 
     @app.middleware("http")
     async def require_login(request: Request, call_next):
@@ -163,11 +164,6 @@ def create_app() -> FastAPI:
         return RedirectResponse("/login", 303)
 
     # ── Pages (filled in by the next steps of the move off Streamlit) ───────────
-    @app.get("/")
-    def generar(request: Request):
-        return page(request, "pendiente.html", title="Nueva cotización",
-                    subtitle="Completa los datos del equipo, revisa la cotización y genera el documento en Word.")
-
     @app.get("/admin")
     def admin(request: Request):
         return page(request, "pendiente.html", title="Administración",

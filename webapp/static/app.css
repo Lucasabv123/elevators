@@ -47,6 +47,10 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   background: var(--slate-50);
@@ -552,6 +556,164 @@ input[type="file"] {
   padding: 1rem;
 }
 
+/* ── Form layout ─────────────────────────────────────────────────────────────── */
+.grid {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+}
+
+.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.span-2 { grid-column: span 2; }
+.span-3 { grid-column: span 3; }
+
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+fieldset legend {
+  padding: 0;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  min-height: 2.75rem;
+  align-items: center;
+}
+
+.choices label,
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2rem;
+  color: var(--slate-900);
+  cursor: pointer;
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+input[type="radio"],
+input[type="checkbox"] {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--blue-600);
+}
+
+.expander .table-wrap.flush {
+  padding: 0;
+  border: 0;
+  border-radius: 0 0 0.75rem 0.75rem;
+}
+
+/* ── Quote table ─────────────────────────────────────────────────────────────── */
+#quote-wrap {
+  max-height: 32rem;
+  overflow: auto;
+  transition: opacity 0.15s;
+}
+
+#quote-wrap.loading {
+  opacity: 0.6;
+}
+
+.quote thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.quote td:first-child {
+  min-width: 16rem;
+}
+
+.quote .edit-only {
+  display: none;
+}
+
+.quote.editing .edit-only {
+  display: table-cell;
+  text-align: right;
+}
+
+.quote.editing td {
+  padding: 0.25rem 0.375rem;
+}
+
+.quote input {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+}
+
+.quote .num input {
+  width: 6.5rem;
+  text-align: right;
+}
+
+.quote .cell-desc input {
+  min-width: 15rem;
+}
+
+/* ── Photos of the invoice being written ─────────────────────────────────────── */
+.photo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photo-list:empty {
+  display: none;
+}
+
+.photo-list li {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--slate-200);
+  border-radius: 0.75rem;
+}
+
+.photo-list img {
+  flex: none;
+  width: 6rem;
+  height: 4.5rem;
+  object-fit: cover;
+  background: var(--slate-100);
+  border-radius: var(--radius);
+}
+
+.pick {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.pick input {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.pick:has(input:checked) img {
+  outline: 3px solid var(--blue-600);
+  outline-offset: 2px;
+}
+
 /* ── Phones ──────────────────────────────────────────────────────────────────── */
 @media (max-width: 640px) {
   :root {
@@ -588,6 +750,28 @@ input[type="file"] {
 
   .login-card {
     margin-top: 1rem;
+  }
+
+  .cols-2,
+  .cols-3,
+  .cols-4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .span-2,
+  .span-3 {
+    grid-column: auto;
+  }
+
+  .photo-list li {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .photo-list img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
   }
 
   /* Wide tables turn into one block per row, each value under its label */
@@ -651,6 +835,12 @@ input[type="file"] {
     justify-content: flex-start;
     gap: 0.5rem;
     padding-top: 0.625rem;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 960px) {
+  .cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

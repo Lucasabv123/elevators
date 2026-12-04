@@ -50,7 +50,8 @@
           <td data-label="Total con IVA" class="num strong">{{ r.total }}</td>
           <td class="actions">
             <a class="btn btn-small" href="/archivo/{{ r.id }}/word" download>Descargar Word</a>
-            <a class="btn btn-small btn-quiet" href="/archivo/{{ r.id }}">Abrir</a>
+            {% if r.has_quote %}<a class="btn btn-small" href="/?desde={{ r.id }}">Reabrir</a>{% endif %}
+            <a class="btn btn-small btn-quiet" href="/archivo/{{ r.id }}">Ver</a>
           </td>
         </tr>
         {% endfor %}
