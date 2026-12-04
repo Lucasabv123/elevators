@@ -1,8 +1,13 @@
 # syntax=docker/dockerfile:1
 FROM python:3.11-slim
 
+# LibreOffice and poppler draw the preview of the Word document; the fonts stand in
+# for the ones the templates use (Times New Roman, Arial, Calibri, Cambria, Open Sans).
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    gcc libpq-dev && rm -rf /var/lib/apt/lists/*
+    gcc libpq-dev \
+    libreoffice-writer-nogui poppler-utils \
+    fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea fonts-open-sans \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 

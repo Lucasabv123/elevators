@@ -5,9 +5,11 @@ from urllib.parse import quote
 
 import pandas as pd
 from fastapi import APIRouter, Form, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
+from pydantic import BaseModel, Field
 
 import core
+import doc_text
 import etl
 from webapp.generar import forget_parts
 
@@ -119,3 +121,25 @@ def excel(request: Request):
         return _page(request, 500, error=f"Error cargando datos: {e}")
     forget_parts()
     return _done("Carga completada. Las partes se actualizaron desde el Excel.")
+
+
+class TextosEstandar(BaseModel):
+    hidraulico: bool = False
+    textos: dict[str, str] = Field({}, max_length=doc_text.MAX_TEXTS)
+
+
+@router.post("/textos")
+def textos_estandar(request: Request, datos: TextosEstandar):
+    """Keep the wording on screen as the standard for every new document of that template."""
+    if not _is_admin(request):
+        return JSONResponse({"error": "Para guardar el texto estándar entra primero en Admin con su contraseña."},
+                            status_code=403)
+    originals = {p["id"]: p["original"] for sec in core.document_sections(datos.hidraulico) for p in sec["parrafos"]
+                 if not p["fijo"]}
+    keep = {k: v for k, v in doc_text.clean_texts(datos.textos).items()
+            if k in originals and v.strip() != originals[k]}
+    try:
+        core.save_standard_texts(datos.hidraulico, keep)
+    except Exception as e:
+        return JSONResponse({"error": f"No se pudo guardar: {e}"}, status_code=500)
+    return {"guardados": len(keep)}

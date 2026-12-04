@@ -7,10 +7,12 @@ from urllib.parse import quote as urlquote
 
 import pandas as pd
 from fastapi import APIRouter, File, Form, Request, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field, ValidationError
 
 import core
+import doc_text
 from webapp.archivo import ECUADOR, MAX_UPLOAD_BYTES
 
 router = APIRouter()
@@ -105,6 +107,7 @@ class Pedido(BaseModel):
     conjunto: Literal["auto", "hydraulic", "normal", "both"] = "auto"
     obra_civil: bool = False
     guardar: bool = True
+    textos: dict[str, str] = {}      # wording changed for this document only ({paragraph key: text})
 
 
 # ── Helpers ────────────────────────────────────────────────────────────────────
@@ -274,13 +277,19 @@ def miniatura(image_id: int):
     return Response(thumb, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=86400"})
 
 
-@router.post("/generar")
-async def generar_word(datos: str = Form(...), fotos: list[UploadFile] = File(default=[])):
+class _Stop(Exception):
+    """The document cannot be written; carries the answer for the browser."""
+    def __init__(self, response):
+        self.response = response
+
+
+async def _build(datos: str, fotos: list[UploadFile]) -> dict:
+    """Write the Word document for a request. Used to generate it and to preview it."""
     try:
         pedido = Pedido.model_validate_json(datos)
     except ValidationError as e:
         campo = ".".join(str(p) for p in e.errors()[0]["loc"])
-        return _error(f"Hay un dato que no es válido ({campo}). Revisa el formulario.")
+        raise _Stop(_error(f"Hay un dato que no es válido ({campo}). Revisa el formulario."))
     entrada = pedido.entrada
 
     # --- Images, in the order shown on the page ---
@@ -289,7 +298,7 @@ async def generar_word(datos: str = Form(...), fotos: list[UploadFile] = File(de
     try:
         saved_bytes = core.fetch_image_bytes(saved_ids) if saved_ids else {}
     except Exception as e:
-        return _error(f"No se pudieron leer las imágenes guardadas: {e}", 500)
+        raise _Stop(_error(f"No se pudieron leer las imágenes guardadas: {e}", 500))
     images = []
     for im in pedido.imagenes:
         if im.tipo == "nueva":
@@ -297,7 +306,7 @@ async def generar_word(datos: str = Form(...), fotos: list[UploadFile] = File(de
                 continue
             raw = await uploads[im.archivo].read(MAX_UPLOAD_BYTES + 1)
             if len(raw) > MAX_UPLOAD_BYTES:
-                return _error(f"«{uploads[im.archivo].filename}» pesa más de 25 MB.")
+                raise _Stop(_error(f"«{uploads[im.archivo].filename}» pesa más de 25 MB."))
             nombre = uploads[im.archivo].filename
         else:
             raw, nombre = saved_bytes.get(im.id), im.titulo or "una imagen guardada"
@@ -306,7 +315,7 @@ async def generar_word(datos: str = Form(...), fotos: list[UploadFile] = File(de
         try:
             data = core.shrink_image(raw)
         except ValueError:
-            return _error(f"«{nombre}» no se pudo leer como imagen. Quítala y vuelve a intentar.")
+            raise _Stop(_error(f"«{nombre}» no se pudo leer como imagen. Quítala y vuelve a intentar."))
         images.append({"bytes": data, "title": im.titulo.strip(), "desc": im.desc.strip(),
                        "category": im.categoria.strip() or "normal"})
 
@@ -324,6 +333,12 @@ async def generar_word(datos: str = Form(...), fotos: list[UploadFile] = File(de
 
     allowed_specs = core.SPEC_KEYS_HYDRAULIC if is_hydraulic else core.SPEC_KEYS_TRACTION
     specs = {k: str(pedido.specs.get(k, ""))[:200] for k in allowed_specs}
+    # --- Wording: the standard texts, then the changes made for this document ---
+    try:
+        texts = core.get_standard_texts(is_hydraulic)
+    except Exception:
+        texts = {}
+    texts.update(doc_text.clean_texts(pedido.textos))
     try:
         doc = core.render_invoice_docx(
             is_hydraulic=is_hydraulic, images=usable, date_str=pedido.fecha, customer=pedido.cliente,
@@ -331,9 +346,45 @@ async def generar_word(datos: str = Form(...), fotos: list[UploadFile] = File(de
             door_text=core.DOOR_TEXT[entrada.doors], machine_room=entrada.machine_room,
             encoder=bool(ctx["encoder"]), capacity=q["capacity"], shipping_cost=entrada.envio,
             lines=table.to_dict("records"), grand_total=totals["iva"], grand_venta=totals["venta"],
-            include_civil=pedido.obra_civil, specs=specs)
+            include_civil=pedido.obra_civil, specs=specs, texts=texts)
     except Exception as e:
-        return _error(f"No se pudo generar el documento: {e}", 500)
+        raise _Stop(_error(f"No se pudo generar el documento: {e}", 500))
+    return {"pedido": pedido, "doc": doc, "images": images, "totals": totals, "specs": specs,
+            "aviso": aviso, "is_hydraulic": is_hydraulic}
+
+
+@router.get("/textos")
+def textos(hidraulico: bool = False):
+    """The fixed wording of the Word template, for the editor on the page."""
+    try:
+        return {"plantilla": core.template_for(hidraulico)[1], "secciones": core.document_sections(hidraulico),
+                "vista_previa": doc_text.preview_available()}
+    except Exception as e:
+        return _error(f"No se pudieron leer los textos del documento: {e}", 500)
+
+
+@router.post("/vista-previa")
+async def vista_previa(datos: str = Form(...), fotos: list[UploadFile] = File(default=[])):
+    """Pictures of the pages the Word document would have. Saves nothing."""
+    try:
+        built = await _build(datos, fotos)
+    except _Stop as stop:
+        return stop.response
+    try:
+        pages = await run_in_threadpool(doc_text.docx_page_images, built["doc"])
+    except doc_text.PreviewUnavailable as e:
+        return _error(str(e), 503)
+    return {"paginas": [doc_text.data_url(p) for p in pages], "aviso": built["aviso"]}
+
+
+@router.post("/generar")
+async def generar_word(datos: str = Form(...), fotos: list[UploadFile] = File(default=[])):
+    try:
+        built = await _build(datos, fotos)
+    except _Stop as stop:
+        return stop.response
+    pedido, doc, images, totals = built["pedido"], built["doc"], built["images"], built["totals"]
+    specs, aviso, is_hydraulic, entrada = built["specs"], built["aviso"], built["is_hydraulic"], pedido.entrada
 
     filename = core.invoice_filename(pedido.cliente)
     headers = {

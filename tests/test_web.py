@@ -816,3 +816,82 @@ def test_gallery_needs_login(make_client):
     with make_client(SITE_PASSWORD="secreto") as c:
         assert c.get("/galeria/1").status_code == 303
         assert c.post("/galeria/1/eliminar").status_code == 401
+
+
+# ── Wording of the Word document and its preview ───────────────────────────────
+def _docx_text(data: bytes) -> str:
+    import io
+    from docx import Document
+    return Document(io.BytesIO(data)).element.xml
+
+
+def _paragraph(client, starts: str, hidraulico: int = 0) -> dict:
+    secciones = client.get(f"/textos?hidraulico={hidraulico}").json()["secciones"]
+    return next(p for sec in secciones for p in sec["parrafos"] if p["texto"].startswith(starts))
+
+
+def _generar(client, **extra):
+    import json
+    datos = {"entrada": {"persons": 6, "floors": 5}, "cliente": "Ana", "guardar": False, **extra}
+    return client.post("/generar", data={"datos": json.dumps(datos)})
+
+
+def test_document_wording_is_listed_by_section(make_client):
+    with make_client(ALLOW_NO_LOGIN="1") as c:
+        for hidraulico, n in ((0, 6), (1, 8)):
+            secciones = c.get(f"/textos?hidraulico={hidraulico}").json()["secciones"]
+            assert len(secciones) == n
+            assert secciones[0]["titulo"] == "Carta de presentación"
+            textos = [p["texto"] for sec in secciones for p in sec["parrafos"]]
+            assert "Atentamente;" in textos
+            assert not any("{{" in t or "{%" in t for t in textos)
+            assert any("[paradas]" in t for t in textos)
+
+
+def test_wording_changed_for_one_document(make_client):
+    with make_client(ALLOW_NO_LOGIN="1") as c:
+        firma = _paragraph(c, "Atentamente")
+        linea = _paragraph(c, "1.- Ascensor")
+        r = _generar(c, textos={firma["id"]: "Saludos & {{ x }} <b>",
+                                linea["id"]: "Equipo para [paradas] pisos, cliente [cliente]",
+                                "t9-9-deadbeef": "no existe"})
+        assert r.status_code == 200
+        xml = _docx_text(r.content)
+        assert xml.count("Saludos &amp; { { x } } &lt;b&gt;") == 2       # both copies of the text box
+        assert "Atentamente;" not in xml
+        assert xml.count("Equipo para 5 pisos, cliente Ana") == 2
+        # untouched without changes
+        assert "Atentamente;" in _docx_text(_generar(c).content)
+
+
+def test_standard_wording_needs_admin_and_applies_to_new_documents(make_client):
+    with make_client(SITE_PASSWORD="secreto", APP_PASSWORD="admin") as c:
+        c.post("/login", data={"password": "secreto"})
+        firma = _paragraph(c, "Gerente de Ventas")
+        body = {"hidraulico": False, "textos": {firma["id"]: "Gerente General"}}
+        assert c.post("/admin/textos", json=body).status_code == 403
+        c.post("/admin/entrar", data={"password": "admin"})
+        assert c.post("/admin/textos", json=body).json() == {"guardados": 1}
+        again = _paragraph(c, "Gerente General")
+        assert again["id"] == firma["id"] and again["original"] == "Gerente de Ventas"
+        assert "Gerente General" in _docx_text(_generar(c).content)
+        # this document's own change wins over the standard
+        assert "Directora" in _docx_text(_generar(c, textos={firma["id"]: "Directora"}).content)
+        # putting the original back clears the standard
+        body["textos"][firma["id"]] = "Gerente de Ventas"
+        assert c.post("/admin/textos", json=body).json() == {"guardados": 0}
+        assert "Gerente de Ventas" in _docx_text(_generar(c).content)
+
+
+def test_preview_returns_page_pictures(make_client):
+    import json
+    import doc_text
+    if not doc_text.preview_available():
+        pytest.skip("LibreOffice or pdftoppm is not installed here")
+    with make_client(ALLOW_NO_LOGIN="1") as c:
+        r = c.post("/vista-previa", data={"datos": json.dumps({"entrada": {"persons": 6, "floors": 5}})})
+        assert r.status_code == 200
+        paginas = r.json()["paginas"]
+        assert len(paginas) >= 3 and all(p.startswith("data:image/jpeg;base64,") for p in paginas)
+        import core
+        assert core.count_invoices() == 0                              # a preview saves nothing
