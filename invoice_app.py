@@ -3,20 +3,18 @@ import etl
 import os
 import io
 import re
-import sqlite3
 import pandas as pd
 import streamlit as st
 from math import ceil
 from docxtpl import DocxTemplate, InlineImage
 from docx.shared import Mm
 import sqlalchemy as sa
-from PIL import Image
-import os, base64
+from PIL import Image, ImageOps
+import base64
 from sqlalchemy import text
-import math, re
+import math
 from uuid import uuid4
 import numpy as np
-import re
 
 # ── Configuration ─────────────────────────────────────────────────────────────
 HERE     = os.path.dirname(os.path.abspath(__file__))
@@ -26,18 +24,26 @@ TEMPLATE_HYDRAULIC = os.path.join(HERE, "invoice_template_hydraulic.docx")
 IMG_DIR  = os.path.join(HERE, "images")
 LOGO_PATH = os.path.join(IMG_DIR, "logo.png")   # <— define it here
 BAD_WORDS_RE = re.compile(r"\b(?:bancada|soporte|base|montaje|kit|accesorio)\b", re.IGNORECASE)
-DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{DB_PATH}")
-engine   = sa.create_engine(DATABASE_URL)
+# One shared engine/connection pool for the whole app (etl.py builds it and
+# handles "postgres://" URLs and dropped idle connections).
+DATABASE_URL = etl.DATABASE_URL
+engine   = etl.engine
+
+# Uploaded photos are shrunk to this size before being kept in memory / DB.
+MAX_IMAGE_SIDE = 1600
+THUMB_SIDE     = 160
 
 
-def _ensure_invoice_images_category_column():
-    # Add a TEXT 'category' column if missing (works for SQLite & Postgres)
+def _ensure_invoice_images_columns():
+    # Add columns older databases may be missing (works for SQLite & Postgres)
+    blob_type = "BYTEA" if engine.dialect.name == "postgresql" else "BLOB"
+    wanted = {"category": "TEXT", "image_bytes": blob_type}
     try:
         with engine.begin() as conn:
-            insp = sa.inspect(conn)
-            cols = {c["name"] for c in insp.get_columns("invoice_images")}
-            if "category" not in cols:
-                conn.execute(text("ALTER TABLE invoice_images ADD COLUMN category TEXT"))
+            cols = {c["name"] for c in sa.inspect(conn).get_columns("invoice_images")}
+            for name, typ in wanted.items():
+                if name not in cols:
+                    conn.execute(text(f"ALTER TABLE invoice_images ADD COLUMN {name} {typ}"))
     except Exception:
         # ignore if it already exists or DB doesn’t support ALTER in this context
         pass
@@ -120,7 +126,7 @@ def _run_schema():
           invoice_id INTEGER NOT NULL,
           title TEXT,
           description TEXT,
-          category TEXT
+          category TEXT,
           image_bytes BLOB
         )"""
 
@@ -128,8 +134,9 @@ def _run_schema():
         conn.execute(text(parts_rules_sql))
         conn.execute(text(invoices_sql))
         conn.execute(text(images_sql))
-    _ensure_invoice_images_category_column()
-    
+    _ensure_invoice_images_columns()
+
+
 
 # regex for weight fallback
 WEIGHT_RE = re.compile(r"(\d+(?:\.\d+)?)\s*kg", flags=re.IGNORECASE)
@@ -139,9 +146,22 @@ MOTOR_GROUPS = {
     "AKIS-ZF603KW/DT": "double_drum_250",
 }
 
+def _parts_count() -> int:
+    with engine.connect() as conn:
+        return int(conn.execute(text("SELECT COUNT(*) FROM parts_rules")).scalar() or 0)
+
+
 @st.cache_resource
 def init_db():
+    """Runs once per server start (not on every click)."""
     _run_schema()
+    # A brand-new database has no parts yet: load them from the Excel so the
+    # app is usable right away instead of showing an empty/broken page.
+    try:
+        if _parts_count() == 0 and os.path.exists(etl.EXCEL_FILE):
+            etl.load_excel_to_db()
+    except Exception:
+        pass
     return True
 
 DB_READY = init_db()
@@ -155,19 +175,79 @@ def _blob(x):
         pass
     return x
 
-def _images_has_category() -> bool:
+def _num(x, default: float = 0.0) -> float:
+    """float(x) that never raises and never returns NaN."""
     try:
-        insp = sa.inspect(engine)
-        cols = {c["name"] for c in insp.get_columns("invoice_images")}
-        return "category" in cols
+        v = float(x)
+    except (TypeError, ValueError):
+        return default
+    return default if math.isnan(v) else v
+
+
+def shrink_image(data, max_side: int = MAX_IMAGE_SIDE) -> bytes:
+    """Downscale/compress an uploaded photo.
+
+    Phone photos are often 5-10 MB each; keeping them at full size makes every
+    click slow and can exhaust the server's memory. Raises ValueError when the
+    bytes are not a readable image.
+    """
+    if not isinstance(data, (bytes, bytearray, memoryview)) or len(data) == 0:
+        raise ValueError("Imagen vacía o inválida.")
+    data = bytes(data)
+    try:
+        with Image.open(io.BytesIO(data)) as im:
+            fmt = (im.format or "").upper()
+            im = ImageOps.exif_transpose(im)
+            small_enough = max(im.size) <= max_side
+            if small_enough and fmt in {"JPEG", "PNG"} and len(data) <= 600_000:
+                return data
+            has_alpha = im.mode in {"RGBA", "LA"} or (im.mode == "P" and "transparency" in im.info)
+            im.thumbnail((max_side, max_side))
+            out = io.BytesIO()
+            if has_alpha:
+                im.convert("RGBA").save(out, "PNG", optimize=True)
+            else:
+                im.convert("RGB").save(out, "JPEG", quality=85, optimize=True)
+            return out.getvalue()
+    except ValueError:
+        raise
+    except Exception as e:
+        raise ValueError(f"No se pudo leer la imagen: {e}") from e
+
+
+@st.cache_data(show_spinner=False, max_entries=256)
+def thumb_data_url(data: bytes, side: int = THUMB_SIDE) -> str:
+    """Tiny preview (data URL) for tables, so full images are not re-sent on every click."""
+    try:
+        with Image.open(io.BytesIO(bytes(data))) as im:
+            im = ImageOps.exif_transpose(im)
+            im.thumbnail((side, side))
+            out = io.BytesIO()
+            im.convert("RGB").save(out, "JPEG", quality=70)
+        return "data:image/jpeg;base64," + base64.b64encode(out.getvalue()).decode()
     except Exception:
-        return False
-    
+        return ""
+
+
+@st.cache_data(show_spinner=False, ttl=600)
 def load_parts():
     with engine.connect() as conn:
         df = pd.read_sql("SELECT * FROM parts_rules", conn)
     df.columns = [c.strip() for c in df.columns]
+    # Columns the rest of the app relies on (a fresh table may lack some)
+    for c in ("part_id", "description", "qty_formula", "condition_expr"):
+        if c not in df.columns:
+            df[c] = ""
+    for c in ("costo", "venta", "iva", "unit_weight"):
+        if c not in df.columns:
+            df[c] = 0.0
     return df
+
+
+def _clear_image_caches():
+    get_recent_images.clear()
+    get_invoice_images.clear()
+    get_db_categories.clear()
 def save_invoice_blob(
     customer, ubicacion, P, F, control, door_key, machine, hydraulic_cylinder,
     grand_venta, grand_total, filename, file_bytes
@@ -246,7 +326,6 @@ def fetch_invoice_file(inv_id: int):
     return fname, _blob(fbytes)
 
 def delete_invoice(inv_id: int):
-        from sqlalchemy import text
         with engine.begin() as conn:
             conn.execute(
                 text("DELETE FROM invoices WHERE id = :id"),
@@ -254,49 +333,36 @@ def delete_invoice(inv_id: int):
             )
 
 def save_invoice_images(inv_id: int, imgs: list[dict]):
-    if not imgs:
+    rows = [
+        dict(
+            invoice_id=int(inv_id),
+            title=str(i.get("title") or "")[:200],
+            description=str(i.get("desc") or "")[:2000],
+            category=(str(i.get("category") or "normal").strip() or "normal")[:40],
+            image_bytes=bytes(i["bytes"]),
+        )
+        for i in (imgs or [])
+        if isinstance(i.get("bytes"), (bytes, bytearray, memoryview)) and len(i["bytes"]) > 0
+    ]
+    if not rows:
         return
-    has_cat = _images_has_category()
     with engine.begin() as conn:
-        if has_cat:
-            conn.execute(
-                text("""
-                    INSERT INTO invoice_images (invoice_id, title, description, image_bytes, category)
-                    VALUES (:invoice_id, :title, :description, :image_bytes, :category)
-                """),
-                [
-                    dict(
-                        invoice_id=int(inv_id),
-                        title=(i.get("title") or "")[:200],
-                        description=(i.get("desc") or "")[:2000],
-                        category=(i.get("category") or "normal")[:40],
-                        image_bytes=i["bytes"],
-                        
-                    )
-                    for i in imgs
-                ]
-            )
-        else:
-            conn.execute(
-                text("""
-                    INSERT INTO invoice_images (invoice_id, title, description, image_bytes)
-                    VALUES (:invoice_id, :title, :description, :image_bytes)
-                """),
-                [
-                    dict(
-                        invoice_id=int(inv_id),
-                        title=(i.get("title") or "")[:200],
-                        description=(i.get("desc") or "")[:2000],
-                        image_bytes=i["bytes"],
-                    )
-                    for i in imgs
-                ]
-            )
+        conn.execute(
+            text("""
+                INSERT INTO invoice_images (invoice_id, title, description, image_bytes, category)
+                VALUES (:invoice_id, :title, :description, :image_bytes, :category)
+            """),
+            rows,
+        )
+    _clear_image_caches()
+
+
+@st.cache_data(show_spinner=False, ttl=3600, max_entries=4)
 def get_invoice_images(inv_id: int):
-    with engine.begin() as conn:
+    with engine.connect() as conn:
         rows = conn.execute(
             text("""
-                SELECT id, title, description, category, image_bytes   -- <— include category
+                SELECT id, title, description, category, image_bytes
                 FROM invoice_images
                 WHERE invoice_id = :id
                 ORDER BY id
@@ -307,15 +373,24 @@ def get_invoice_images(inv_id: int):
     for r in rows:
         d = dict(r)
         d["image_bytes"] = _blob(d.get("image_bytes"))
-        d["category"] = d.get("category") or "normal"              # <— default
+        if not d["image_bytes"]:
+            continue
+        d["category"] = d.get("category") or "normal"
         out.append(d)
     return out
 
+
+@st.cache_data(show_spinner=False, ttl=3600, max_entries=2)
 def get_recent_images(limit: int = 24):
-    with engine.begin() as conn:
+    """Library of saved images: metadata + small thumbnail only.
+
+    The full-size bytes are fetched on demand with fetch_image_bytes(), so the
+    page does not download every stored photo on each click.
+    """
+    with engine.connect() as conn:
         rows = conn.execute(
             text("""
-                SELECT id, title, description, category, image_bytes   -- <— include category
+                SELECT id, title, description, category, image_bytes
                 FROM invoice_images
                 ORDER BY id DESC
                 LIMIT :limit
@@ -324,16 +399,44 @@ def get_recent_images(limit: int = 24):
         ).mappings().all()
     out = []
     for r in rows:
-        d = dict(r)
-        d["image_bytes"] = _blob(d.get("image_bytes"))
-        d["category"] = d.get("category") or "normal"              # <— default
-        out.append(d)
+        data = _blob(r.get("image_bytes"))
+        if not data:
+            continue
+        out.append({
+            "id": int(r["id"]),
+            "title": r.get("title") or "",
+            "description": r.get("description") or "",
+            "category": r.get("category") or "normal",
+            "thumb": thumb_data_url(data),
+        })
     return out
+
+
+def fetch_image_bytes(image_ids) -> dict:
+    """Full-size bytes for the given image ids -> {id: bytes}."""
+    out = {}
+    with engine.connect() as conn:
+        for image_id in image_ids:
+            row = conn.execute(
+                text("SELECT image_bytes FROM invoice_images WHERE id = :id"),
+                {"id": int(image_id)},
+            ).one_or_none()
+            if row is not None and row[0] is not None:
+                out[int(image_id)] = _blob(row[0])
+    return out
+
+
+@st.cache_data(show_spinner=False, ttl=600)
+def get_db_categories() -> list[str]:
+    with engine.connect() as conn:
+        rows = conn.execute(text("SELECT DISTINCT category FROM invoice_images")).all()
+    return sorted({(r[0] or "normal").strip() or "normal" for r in rows})
 
 
 def delete_invoice_image(image_id: int):
     with engine.begin() as conn:
         conn.execute(text("DELETE FROM invoice_images WHERE id = :id"), {"id": int(image_id)})
+    _clear_image_caches()
 
 #cuarto de maquinas la mano de obra cuesta valor adicional de 350|
 def parse_money(x):
@@ -363,6 +466,7 @@ def fmt_money(v):
 def save_parts(df: pd.DataFrame):
     with engine.begin() as conn:
         df.to_sql("parts_rules", conn, if_exists="replace", index=False)
+    load_parts.clear()
 
 TRUE_LITS  = {"true","verdadero","sí","si","yes","y","1"}
 # add "" so empty cells are False
@@ -384,14 +488,6 @@ def safe_eval(expr, ctx):
         return eval(str(expr), {"__builtins__": None}, {**ctx, "ceil": ceil})
     except Exception:
         return False
-def _images_has_category() -> bool:
-    try:
-        insp = sa.inspect(engine)
-        cols = {c["name"] for c in insp.get_columns("invoice_images")}
-        return "category" in cols
-    except Exception:
-        return False
-
 def get_known_categories() -> list[str]:
     """
     Devuelve la lista de secciones conocidas.
@@ -403,8 +499,7 @@ def get_known_categories() -> list[str]:
         cats.add((im.get("category") or "normal").strip() or "normal")
     # de la BD (si ya hay imágenes guardadas)
     try:
-        for im in get_recent_images(limit=1000):
-            cats.add((im.get("category") or "normal").strip() or "normal")
+        cats.update(get_db_categories())
     except Exception:
         pass
     # extras añadidas manualmente por el usuario (sin imágenes aún)
@@ -445,6 +540,14 @@ def _cap_kg(row):
         v = float(m.group(1)) if m else float('nan')
     return 0.0 if pd.isna(v) else float(v)
 
+def _cap_from_row(r) -> float:
+    v = pd.to_numeric(r.get("cap_kg"), errors="coerce")
+    if pd.notna(v) and v > 0: return float(v)
+    v = pd.to_numeric(r.get("unit_weight"), errors="coerce")
+    if pd.notna(v) and v > 0: return float(v)
+    m = WEIGHT_RE.search(str(r.get("description","")))
+    return float(m.group(1)) if m else 0.0
+
 # --- Branch title helpers ---------------------------------------
 def _branch_name(ctx: dict) -> str:
     return ("gearless" if ctx.get("gearless") else "con reductor") + \
@@ -454,9 +557,8 @@ def _header_from_df(df: pd.DataFrame | None, tgt: int, ctx: dict) -> str:
     """Text for the motor expander header."""
     if df is not None and not df.empty:
         r    = df.iloc[0]
-        cap  = int(pd.to_numeric(r.get("cap_kg"), errors="coerce")) \
-               if pd.notna(r.get("cap_kg")) else tgt
-        vta  = float(pd.to_numeric(r.get("venta"), errors="coerce") or 0.0)
+        cap  = int(_num(pd.to_numeric(r.get("cap_kg"), errors="coerce"), tgt))
+        vta  = _num(pd.to_numeric(r.get("venta"), errors="coerce"))
         desc = (str(r.get("description") or r.get("part_id") or "").strip() or "motor").replace("\n"," ")
         return f"{cap} kg — {desc} — ${vta:,.2f} — {_branch_name(ctx)}"
     return f"Cambiar a Motor para el siguiente peso: ≥ {tgt} kg — {_branch_name(ctx)}"
@@ -474,11 +576,12 @@ def _branch_split(parts_df: pd.DataFrame, ctx: dict):
                 .astype(str)
                 .apply(lambda s: "True" if str(s).strip() in {"", "nan", "None"} else s)
         )
-    mask = parts_df["condition_expr"].apply(lambda e: bool(safe_eval(e, ctx)))
+    mask = parts_df["condition_expr"].apply(lambda e: bool(safe_eval(e, ctx))).astype(bool)
     allowed = parts_df[mask].copy()
+    allowed["description"] = allowed["description"].fillna("").astype(str)
 
-    # 2) capacity for all rows
-    allowed["cap_kg"] = allowed.apply(_cap_kg, axis=1).fillna(0.0)
+    # 2) capacity for all rows (list form also works when no row matches)
+    allowed["cap_kg"] = [_cap_kg(r) for _, r in allowed.iterrows()]
 
     # 3) motors = has "motor" and cap > 0, excluding accessories
     is_motor = (
@@ -490,7 +593,7 @@ def _branch_split(parts_df: pd.DataFrame, ctx: dict):
 
     # (optional) allow prompt_key "motor…" to force inclusion
     if "prompt_key" in allowed.columns:
-        is_motor = is_motor | allowed["prompt_key"].str.fullmatch(r"motor.*", na=False)
+        is_motor = is_motor | allowed["prompt_key"].astype(str).str.fullmatch(r"motor.*", na=False)
 
     motors = allowed.loc[is_motor].copy()
 
@@ -506,13 +609,14 @@ def _branch_split(parts_df: pd.DataFrame, ctx: dict):
         desc = str(r.get("description", "")).strip()
         return f"{pid} — {cap_i} kg — {venta_f} VTA / {costo_f} Costo — {desc}"
 
-    motors["__label__"] = motors.apply(_fmt, axis=1)
+    motors["__label__"] = [_fmt(r) for _, r in motors.iterrows()]
     return allowed, motors
 
 def get_all_motors(parts_df: pd.DataFrame) -> pd.DataFrame:
     """Every motor in DB (any branch) with cap_kg parsed, accessories excluded."""
     df = parts_df.copy()
-    df["cap_kg"] = df.apply(_cap_kg, axis=1).fillna(0.0)
+    df["description"] = df["description"].fillna("").astype(str)
+    df["cap_kg"] = [_cap_kg(r) for _, r in df.iterrows()]
     is_motor = df["description"].str.contains(r"\bmotor\b", case=False, na=False) & (df["cap_kg"] > 0)
     exclude  = df["description"].str.contains(BAD_WORDS_RE, na=False)
     return df.loc[is_motor & ~exclude].copy()
@@ -539,7 +643,7 @@ def motor_picker_table(df: pd.DataFrame, key: str, title: str = "Motores"):
     edited = st.data_editor(
         view[["__pick__", "part_id", "cap_kg", "costo", "venta", "description"]],
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
         key=f"mot_picker_{key}",
         column_config={
             "__pick__":    st.column_config.CheckboxColumn("Seleccionar", help="Marca uno"),
@@ -558,7 +662,7 @@ def motor_picker_table(df: pd.DataFrame, key: str, title: str = "Motores"):
         full = df[df["part_id"] == pid].iloc[[0]].copy()
         # Ensure cap_kg exists for later headers, if needed
         if "cap_kg" not in full.columns:
-            full["cap_kg"] = full.apply(_cap_kg, axis=1).fillna(0.0)
+            full["cap_kg"] = [_cap_kg(r) for _, r in full.iterrows()]
         return full
 
     return None
@@ -580,12 +684,12 @@ def _motor_table(df: pd.DataFrame, title: str = "Motores", key: str = "mot_tbl")
 
     # Ensure we have a usable cap_kg (fallbacks if missing/zero)
     if "cap_kg" not in view.columns:
-        view["cap_kg"] = view.apply(_cap_from_row, axis=1)
+        view["cap_kg"] = [_cap_from_row(r) for _, r in view.iterrows()]
     else:
         view["cap_kg"] = pd.to_numeric(view["cap_kg"], errors="coerce").fillna(0.0)
         mask_zero = view["cap_kg"] <= 0
         if mask_zero.any():
-            view.loc[mask_zero, "cap_kg"] = view.loc[mask_zero].apply(_cap_from_row, axis=1)
+            view.loc[mask_zero, "cap_kg"] = [_cap_from_row(r) for _, r in view.loc[mask_zero].iterrows()]
 
     view["costo"] = pd.to_numeric(view.get("costo"), errors="coerce").fillna(0.0)
     view["venta"] = pd.to_numeric(view.get("venta"), errors="coerce").fillna(0.0)
@@ -604,7 +708,7 @@ def _motor_table(df: pd.DataFrame, title: str = "Motores", key: str = "mot_tbl")
 
     cols = [c for c in ["Parte", "Cap. (kg)", "≈ Personas", "Costo", "Venta", "Descripción"] if c in view.columns]
     st.markdown(f"**{title}**")
-    st.dataframe(view[cols], use_container_width=True, key=key)
+    st.dataframe(view[cols], width="stretch", key=key)
 
 
 def _build_new_motor_row(part_id, desc, cap_kg, venta, costo, ctx):
@@ -629,7 +733,7 @@ def _build_new_motor_row(part_id, desc, cap_kg, venta, costo, ctx):
     return row
 
 def compute_lines(ctx, parts_df, cabina_price, shipping_cost, cabina_cost):
-    mask = parts_df["condition_expr"].apply(lambda e: bool(safe_eval(e, ctx)))
+    mask = parts_df["condition_expr"].apply(lambda e: bool(safe_eval(e, ctx))).astype(bool)
     rules = parts_df[mask].copy()
 
     lines, total_iva, total_venta, caps = [], 0.0, 0.0, []
@@ -649,14 +753,15 @@ def compute_lines(ctx, parts_df, cabina_price, shipping_cost, cabina_cost):
         if qty <= 0:
             continue
 
-        iva_up     = float(part.get("iva",   0.0) or 0.0)
-        venta_up   = float(part.get("venta", 0.0) or 0.0)
-        costo_unit = float(part.get("costo", 0.0) or 0.0)
+        # _num: blank / NaN / text cells count as 0 instead of breaking the totals
+        iva_up     = _num(part.get("iva"))
+        venta_up   = _num(part.get("venta"))
+        costo_unit = _num(part.get("costo"))
 
         total_iva   += qty * iva_up
         total_venta += qty * venta_up
 
-        uw = part.get("unit_weight", 0.0) or 0.0
+        uw = _num(part.get("unit_weight"))
         m  = WEIGHT_RE.search(str(part.get("description","")))
         if uw == 0.0 and m:
             uw = float(m.group(1))
@@ -664,7 +769,7 @@ def compute_lines(ctx, parts_df, cabina_price, shipping_cost, cabina_cost):
             caps.append(qty * uw)
 
         lines.append({
-            "Description": part["description"],
+            "Description": str(part.get("description") or ""),
             "Qty": qty,
             "Costo Unitario":  f"${costo_unit:,.2f}",
             "Total Costo":     f"${qty * costo_unit:,.2f}",
@@ -708,11 +813,16 @@ def compute_lines(ctx, parts_df, cabina_price, shipping_cost, cabina_cost):
 
 
 # ── Streamlit UI ───────────────────────────────────────────────────────────────
-st.set_page_config(page_title="Elevator Invoice", page_icon=LOGO_PATH,layout="wide")
+st.set_page_config(page_title="Elevator Invoice", page_icon=(LOGO_PATH if os.path.exists(LOGO_PATH) else None), layout="wide")
 
 # ---- Session defaults (run once, safe across reruns) ----
 st.session_state.setdefault("show_preview", False)
 st.session_state.setdefault("custom_images", [])  # list of {"title","desc","bytes"}
+# Drop any entry without real image data so one bad row cannot break the page
+st.session_state.custom_images = [
+    im for im in (st.session_state.custom_images or [])
+    if isinstance(im, dict) and isinstance(im.get("bytes"), (bytes, bytearray)) and len(im["bytes"]) > 0
+]
 
 # --- Theme (keep yours, just adding a couple header classes) ---
 st.markdown("""
@@ -729,9 +839,22 @@ button[kind="primary"] { background:#004080; color:white; }
 
 #logo_path = os.path.join(HERE, "images", "logo.png")  # use HERE so it works in Docker/Render
 
-def _b64(path):
-    with open(path, "rb") as f:
-        return base64.b64encode(f.read()).decode()
+@st.cache_data(show_spinner=False)
+def _b64(path, height: int = 180):
+    """Logo as base64 PNG, scaled down once (shown 90px tall; 2x for sharp screens).
+
+    The original file is ~350 KB and used to be re-encoded and re-sent on every click.
+    """
+    try:
+        with Image.open(path) as im:
+            if im.height > height:
+                im = im.resize((max(1, round(im.width * height / im.height)), height), Image.LANCZOS)
+            out = io.BytesIO()
+            im.save(out, "PNG", optimize=True)
+            return base64.b64encode(out.getvalue()).decode()
+    except Exception:
+        with open(path, "rb") as f:
+            return base64.b64encode(f.read()).decode()
 
 # --- Header: logo only ---
 if os.path.exists(LOGO_PATH):
@@ -782,21 +905,29 @@ with tab_admin:
             parts_df = load_parts()
             edited = st.data_editor(
                 parts_df[["part_id", "description", "costo", "venta"]],
-                num_rows="dynamic",
-                use_container_width=True,
+                num_rows="fixed",
+                width="stretch",
                 key="price_editor",
+                disabled=["part_id", "description"],
             )
             if st.button("💾 Guardar cambios", type="primary", key="save_prices"):
-                full = parts_df.set_index("part_id")
-                for pid in edited["part_id"]:
-                    full.at[pid, "costo"] = float(
-                        edited.loc[edited["part_id"] == pid, "costo"].iloc[0]
-                    )
-                    full.at[pid, "venta"] = float(
-                        edited.loc[edited["part_id"] == pid, "venta"].iloc[0]
-                    )
-                save_parts(full.reset_index())
-                st.success("Precios actualizados.")
+                try:
+                    full = parts_df.copy()
+                    new_costo = pd.to_numeric(edited["costo"], errors="coerce")
+                    new_venta = pd.to_numeric(edited["venta"], errors="coerce")
+                    # rows are in the same order as parts_df (fixed rows); blank cells keep the old value
+                    full["costo"] = new_costo.where(new_costo.notna(), full["costo"]).to_numpy()
+                    old_venta = pd.to_numeric(full["venta"], errors="coerce")
+                    venta = new_venta.where(new_venta.notna(), old_venta)
+                    changed = (venta != old_venta).to_numpy()
+                    full["venta"] = venta.to_numpy()
+                    # keep the IVA price in step with the edited sale price (venta × 1.15)
+                    if "iva" in full.columns:
+                        full.loc[changed, "iva"] = full.loc[changed, "venta"] * 1.15
+                    save_parts(full)
+                    st.success("Precios actualizados.")
+                except Exception as e:
+                    st.error(f"❌ No se pudieron guardar los precios: {e}")
 
         st.divider()
 
@@ -808,8 +939,8 @@ with tab_admin:
         )
         if st.button("Cargar ahora", key="run_etl"):
             try:
-                import etl  # ensure imported at top of file too
                 etl.load_excel_to_db()
+                load_parts.clear()
                 st.success("✅ Carga completada. Tabla `parts_rules` actualizada.")
             except Exception as e:
                 st.error(f"❌ Error cargando datos: {e}")
@@ -920,6 +1051,8 @@ with tab_gen:
 
     # ---- Branch + motors ---------------------------------------------------------
     parts_df_full = load_parts()
+    if parts_df_full.empty:
+        st.warning("No hay partes cargadas en la base de datos. Ve a ⚙️ Admin → «Cargar Excel → DB».")
     allowed, motors    = _branch_split(parts_df_full, ctx)   # rows valid for THIS branch
     motors_all         = get_all_motors(parts_df_full)       # all motors in DB (any branch)
     tgt                = target_capacity_kg(P)
@@ -939,14 +1072,6 @@ with tab_gen:
             f"T{int(tgt)}",
         ])
 
-
-    def _cap_from_row(r) -> float:
-        v = pd.to_numeric(r.get("cap_kg"), errors="coerce")
-        if pd.notna(v) and v > 0: return float(v)
-        v = pd.to_numeric(r.get("unit_weight"), errors="coerce")
-        if pd.notna(v) and v > 0: return float(v)
-        m = WEIGHT_RE.search(str(r.get("description","")))
-        return float(m.group(1)) if m else 0.0
 
     def _tags_for_motor_row(r: pd.Series) -> dict:
         pid  = str(r.get("part_id",""))
@@ -1061,9 +1186,12 @@ with tab_gen:
                         # Also make sure it’s available in allowed for this run
                         allowed = pd.concat([allowed, new_df], ignore_index=True)
                         if persist:
-                            current = load_parts()
-                            save_parts(pd.concat([current, new_df], ignore_index=True))
-                            st.success(f"Guardado en BD como {part_id}.")
+                            try:
+                                current = load_parts()
+                                save_parts(pd.concat([current, new_df], ignore_index=True))
+                                st.success(f"Guardado en BD como {part_id}.")
+                            except Exception as e:
+                                st.error(f"❌ No se pudo guardar el motor: {e}")
 
             # Build final parts_df with exactly ONE motor row (active or none)
             # --- Augment ctx with selected-motor tags, then re-split rules -----------------
@@ -1117,7 +1245,7 @@ with tab_gen:
                 df_edit = st.data_editor(
                     df_base,
                     num_rows="dynamic",
-                    use_container_width=True,
+                    width="stretch",
                     column_config={
                         "Description":      st.column_config.TextColumn("Descripción", disabled=False),
                         "Qty":              st.column_config.NumberColumn("Cantidad",),
@@ -1187,7 +1315,7 @@ with tab_gen:
         )
 
             # 9) Show final table & metrics
-            st.dataframe(working_df, use_container_width=True)
+            st.dataframe(working_df, width="stretch")
             c1, c2, c3 = st.columns(3)
             c1.metric("💲 Total sin IVA", f"${st.session_state['total_venta_edited']:,.2f}")
             c2.metric("💰 Total con IVA", f"${st.session_state['total_iva_edited']:,.2f}")
@@ -1210,57 +1338,88 @@ with tab_gen:
 
         up = st.file_uploader("Imágenes", type=["png","jpg","jpeg"], accept_multiple_files=True)
 
-        new_rows = []
         if up:
+            # Shrink each photo once per upload (kept across clicks), not on every rerun
+            cache = st.session_state.setdefault("_upload_cache", {})
+            live_keys, new_rows, new_bytes = set(), [], []
             for f in up:
-                data = f.read()
-                title = os.path.splitext(f.name)[0]
-                new_rows.append({"preview": data, "title": title, "desc": "", "category": upload_cat})
+                fkey = getattr(f, "file_id", None) or f"{f.name}:{f.size}"
+                live_keys.add(fkey)
+                if fkey not in cache:
+                    try:
+                        cache[fkey] = shrink_image(f.getvalue())
+                    except ValueError as e:
+                        cache[fkey] = None
+                        st.warning(f"«{f.name}» no se pudo leer como imagen y se omitió. ({e})")
+                data = cache[fkey]
+                if data is None:
+                    continue
+                new_bytes.append(data)
+                new_rows.append({
+                    "preview": thumb_data_url(data),
+                    "title": os.path.splitext(f.name)[0],
+                    "desc": "",
+                    "category": upload_cat,
+                })
+            for k in list(cache):
+                if k not in live_keys:
+                    del cache[k]
 
-            df_new = pd.DataFrame(new_rows)
-            df_new = st.data_editor(
-                df_new,
-                num_rows="dynamic",
-                use_container_width=True,
-                column_config={
-                    "preview":  st.column_config.ImageColumn("Imagen", width="small"),
-                    "title":    st.column_config.TextColumn("Título"),
-                    "desc":     st.column_config.TextColumn("Descripción"),
-                    # allow per-row change
-                    "category": st.column_config.SelectboxColumn("Tipo", options=["normal","hydraulic"],
-                                                                required=True, help="normal / hidráulicas"),
-                },
-            )
+            if new_rows:
+                df_new = st.data_editor(
+                    pd.DataFrame(new_rows),
+                    num_rows="fixed",
+                    width="stretch",
+                    hide_index=True,
+                    column_config={
+                        "preview":  st.column_config.ImageColumn("Imagen", width="small"),
+                        "title":    st.column_config.TextColumn("Título"),
+                        "desc":     st.column_config.TextColumn("Descripción"),
+                        # allow per-row change
+                        "category": st.column_config.SelectboxColumn("Tipo", options=["normal","hydraulic"],
+                                                                    required=True, help="normal / hidráulicas"),
+                    },
+                )
 
-            if st.button("Guardar nuevas imágenes", type="primary"):
-                current = st.session_state.get("custom_images", [])
-                for _, r in df_new.iterrows():
-                    current.append({
-                        "id": str(uuid4()),
-                        "bytes": r["preview"],
-                        "title": r["title"],
-                        "desc":  r["desc"],
-                        "category": r.get("category") or "normal",
-                    })
-                st.session_state.custom_images = current[:4]
-                st.success(f"Guardadas. Ahora tienes {len(st.session_state.custom_images)} imagen(es).")
+                if st.button("Guardar nuevas imágenes", type="primary"):
+                    current = list(st.session_state.get("custom_images", []))
+                    for pos, (_, r) in enumerate(df_new.iterrows()):
+                        current.append({
+                            "id": str(uuid4()),
+                            "bytes": new_bytes[pos],
+                            "title": str(r.get("title") or ""),
+                            "desc":  str(r.get("desc") or ""),
+                            "category": r.get("category") or "normal",
+                        })
+                    if len(current) > 4:
+                        st.warning("Solo se usan 4 imágenes por factura; las demás no se añadieron.")
+                    st.session_state.custom_images = current[:4]
+                    st.success(f"Guardadas. Ahora tienes {len(st.session_state.custom_images)} imagen(es).")
 
         # Edit current images (now includes category)
         current = st.session_state.get("custom_images", [])
         if current:
             st.markdown("#### Imágenes de esta factura")
-            df_cur = pd.DataFrame(current)
-            if "remove" not in df_cur.columns:
-                df_cur["remove"] = False
-            if "category" not in df_cur.columns:
-                df_cur["category"] = "normal"
+            by_id = {c["id"]: c for c in current}
+            df_cur = pd.DataFrame([
+                {
+                    "preview":  thumb_data_url(c["bytes"]),
+                    "title":    c.get("title", ""),
+                    "desc":     c.get("desc", ""),
+                    "category": c.get("category") or "normal",
+                    "id":       c["id"],
+                    "remove":   False,
+                }
+                for c in current
+            ])
 
             df_cur = st.data_editor(
                 df_cur,
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
+                num_rows="fixed",
                 column_config={
-                    "bytes":    st.column_config.ImageColumn("Imagen", width="small"),
+                    "preview":  st.column_config.ImageColumn("Imagen", width="small"),
                     "title":    st.column_config.TextColumn("Título"),
                     "desc":     st.column_config.TextColumn("Descripción"),
                     "category": st.column_config.SelectboxColumn("Tipo", options=["normal","hydraulic"]),
@@ -1274,13 +1433,13 @@ with tab_gen:
                 if st.button("Aplicar cambios a nombres/descripciones/tipo"):
                     new_list = []
                     for _, r in df_cur.iterrows():
-                        if bool(r.get("remove", False)):
+                        if bool(r.get("remove", False)) or r["id"] not in by_id:
                             continue
                         new_list.append({
                             "id":    r["id"],
-                            "bytes": r["bytes"],
-                            "title": r.get("title",""),
-                            "desc":  r.get("desc",""),
+                            "bytes": by_id[r["id"]]["bytes"],
+                            "title": str(r.get("title") or ""),
+                            "desc":  str(r.get("desc") or ""),
                             "category": r.get("category") or "normal",
                         })
                     st.session_state.custom_images = new_list
@@ -1314,7 +1473,11 @@ with tab_gen:
             format_func=lambda v: {"all":"Todas","normal":"Normales","hydraulic":"Hidráulicas"}.get(v, v)
         )
 
-        prev_imgs = get_recent_images(limit=24)
+        try:
+            prev_imgs = get_recent_images(limit=24)
+        except Exception as e:
+            prev_imgs = []
+            st.warning(f"No se pudo leer la biblioteca de imágenes: {e}")
         if not prev_imgs:
             st.info("No hay imágenes guardadas todavía.")
         else:
@@ -1326,7 +1489,7 @@ with tab_gen:
                 rows_prev.append({
                     "use": False,
                     "id": im["id"],
-                    "img": im["image_bytes"],
+                    "img": im["thumb"],
                     "title": (im.get("title") or ""),
                     "desc":  (im.get("description") or ""),
                     "category": cat,
@@ -1336,31 +1499,46 @@ with tab_gen:
                 df_prev = pd.DataFrame(rows_prev)
                 df_prev = st.data_editor(
                     df_prev,
-                    use_container_width=True,
+                    width="stretch",
                     hide_index=True,
+                    num_rows="fixed",
                     column_config={
                         "use":      st.column_config.CheckboxColumn("Usar"),
                         "img":      st.column_config.ImageColumn("Imagen", width="small"),
                         "title":    st.column_config.TextColumn("Título", disabled=True),
                         "desc":     st.column_config.TextColumn("Descripción", disabled=True),
                         "category": st.column_config.TextColumn("Tipo", disabled=True),
-                        "id":       st.column_config.TextColumn("ID", disabled=True),
+                        "id":       st.column_config.NumberColumn("ID", disabled=True),
                     },
                 )
                 if st.button("➕ Añadir seleccionadas a esta factura"):
-                    selected = df_prev[df_prev["use"]].to_dict("records")
+                    selected = df_prev[df_prev["use"].fillna(False).astype(bool)].to_dict("records")
                     if not selected:
                         st.info("No hay imágenes seleccionadas.")
                     else:
-                        cur = st.session_state.get("custom_images", [])
+                        try:
+                            full_bytes = fetch_image_bytes([r["id"] for r in selected])
+                        except Exception as e:
+                            full_bytes = {}
+                            st.error(f"❌ No se pudieron leer las imágenes: {e}")
+                        cur = list(st.session_state.get("custom_images", []))
                         for r in selected:
+                            data = full_bytes.get(int(r["id"]))
+                            if not data:
+                                continue
+                            try:
+                                data = shrink_image(data)   # older photos were stored full-size
+                            except ValueError:
+                                continue
                             cur.append({
                                 "id":    str(uuid4()),
-                                "bytes": r["img"],
+                                "bytes": data,
                                 "title": r["title"],
                                 "desc":  r["desc"],
                                 "category": r.get("category") or "normal",
                             })
+                        if len(cur) > 4:
+                            st.warning("Solo se usan 4 imágenes por factura; las demás no se añadieron.")
                         st.session_state.custom_images = cur[:4]
                         st.success("Imágenes añadidas a la factura.")
 
@@ -1394,7 +1572,10 @@ with tab_gen:
             cols = st.columns(4)
             for i, img in enumerate(imgs[:4]):
                 with cols[i]:
-                    st.image(img["bytes"], use_container_width=True)
+                    try:
+                        st.image(img["bytes"], width="stretch")
+                    except Exception:
+                        st.caption("⚠️ Imagen dañada")
                     if img.get("title"):
                         st.caption(f"**{img['title']}** – {img.get('desc','')}")
 
@@ -1440,25 +1621,31 @@ with tab_gen:
 
     images_to_use = _pick_images_for_export()
 
-        # WORD-DOC BUTTON
-    if st.button("📝 Generar Invoice en Word"):
-                is_hydraulic = bool(hydraulic_cylinder)
-                tpl_path = TEMPLATE_HYDRAULIC if is_hydraulic else TEMPLATE_TRACTION
-                tpl = DocxTemplate(tpl_path)
+    # WORD-DOC BUTTON
+    DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    save_copy = st.checkbox("Guardar copia en el archivo (base de datos)", value=True, key="save_archive_ck")
 
-                # --- Images: required for BOTH modes (no defaults) ---
-                custom = st.session_state.get("custom_images") or []
-                if not images_to_use:
-                    st.error("Agrega al menos 1 imagen del conjunto seleccionado antes de generar.")
-                    st.stop()
+    if st.button("📝 Generar Invoice en Word"):
+        is_hydraulic = bool(hydraulic_cylinder)
+        # --- Images: required for BOTH modes (no defaults) ---
+        usable = [ci for ci in images_to_use
+                  if isinstance(ci.get("bytes"), (bytes, bytearray)) and len(ci["bytes"]) > 0]
+        if not usable:
+            st.error("Agrega al menos 1 imagen del conjunto seleccionado antes de generar.")
+        else:
+            try:
+                tpl = DocxTemplate(TEMPLATE_HYDRAULIC if is_hydraulic else TEMPLATE_TRACTION)
 
                 images_info = []
-                for ci in images_to_use:
+                for ci in usable:
                     inline = InlineImage(tpl, io.BytesIO(ci["bytes"]), width=Mm(50))
-                    caption = (ci.get("title") or "").strip()
+                    caption = str(ci.get("title") or "").strip()
                     if ci.get("desc"):
-                        caption = (caption + " — " + ci["desc"].strip()).strip(" —")
+                        caption = (caption + " — " + str(ci["desc"]).strip()).strip(" —")
                     images_info.append({"image": inline, "text": caption})
+
+                grand_total_num = _num(st.session_state.get("total_iva_edited", total_iva))
+                grand_venta_num = _num(st.session_state.get("total_venta_edited", total_venta))
 
                 # --- Build context (specs always included; obra civil separate) ---
                 context = {
@@ -1473,8 +1660,8 @@ with tab_gen:
                     "ubicacion": ubicacion,
                     "shipping_cost": f"${precio_envio:,.2f}",
                     "lines": st.session_state.get("invoice_lines", lines),
-                    "grand_total": f"${st.session_state.get('total_iva_edited', total_iva):,.2f}",
-                    "grand_venta": f"${st.session_state.get('total_venta_edited', total_venta):,.2f}",
+                    "grand_total": f"${grand_total_num:,.2f}",
+                    "grand_venta": f"${grand_venta_num:,.2f}",
                     "images": images_info,
                     "include_civil": include_civil,    # obra civil stays independent
                     "is_hydraulic": is_hydraulic,      # handy for template conditionals
@@ -1499,22 +1686,23 @@ with tab_gen:
                         "pozo_dim":        st.session_state.get("spec_pozo_dim", ""),
                     })
 
-                # Render + download
-                tpl.render(context)
+                # autoescape: a "&" or "<" typed in a name must not corrupt the Word file
+                tpl.render(context, autoescape=True)
                 buf = io.BytesIO()
                 tpl.save(buf)
-                buf.seek(0)
+                doc_bytes = buf.getvalue()
+            except Exception as e:
+                doc_bytes = None
+                st.error(f"❌ No se pudo generar el documento: {e}")
 
-                out_name = f"Invoice_{customer}_{pd.Timestamp('now').strftime('%Y%m%d_%H%M')}.docx"
-                st.download_button(
-                    "📄 Descargar Invoice",
-                    buf,
-                    file_name=out_name,
-                    mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                )
+            if doc_bytes:
+                safe_customer = re.sub(r"[^\w\-]+", "_", customer or "", flags=re.UNICODE).strip("_") or "cliente"
+                out_name = f"Invoice_{safe_customer}_{pd.Timestamp('now').strftime('%Y%m%d_%H%M')}.docx"
+                # Keep the file so the download button stays after the next click
+                st.session_state["last_doc"] = {"name": out_name, "bytes": doc_bytes}
 
                 # Save to DB (images for BOTH modes)
-                if st.checkbox("Guardar copia en el archivo (base de datos)", value=True, key="save_archive_ck"):
+                if save_copy:
                     try:
                         invoice_id = save_invoice_blob(
                             customer=customer,
@@ -1524,22 +1712,30 @@ with tab_gen:
                             door_key=door_key,
                             machine=machine,
                             hydraulic_cylinder=hydraulic_cylinder,
-                            grand_venta=st.session_state.get('total_venta_edited', total_venta),
-                            grand_total=st.session_state.get('total_iva_edited', total_iva),
+                            grand_venta=grand_venta_num,
+                            grand_total=grand_total_num,
                             filename=out_name,
-                            file_bytes=buf.getvalue(),
+                            file_bytes=doc_bytes,
                         )
                         if st.session_state.get("custom_images"):
                             save_invoice_images(invoice_id, st.session_state.custom_images)
                         st.success("✅ Guardado en el archivo.")
                     except Exception as e:
                         st.error(f"❌ No se pudo guardar en el archivo: {e}")
-            
+
+    last_doc = st.session_state.get("last_doc")
+    if last_doc:
+        st.download_button(
+            f"📄 Descargar Invoice ({last_doc['name']})",
+            last_doc["bytes"],
+            file_name=last_doc["name"],
+            mime=DOCX_MIME,
+            key="download_last_doc",
+        )
 
 
 # ── Archive tab: list past invoices ─────────────────────────────────────────────
 with tab_arch:
-    _run_schema()
     st.divider()
     st.subheader("🗂️ Archivo de facturas")
 
@@ -1549,7 +1745,11 @@ with tab_arch:
     with colB:
         search = st.text_input("Buscar por cliente (opcional)")
 
-    rows = list_invoices(limit=max_rows)
+    try:
+        rows = list_invoices(limit=max_rows)
+    except Exception as e:
+        rows = []
+        st.error(f"❌ No se pudo leer el archivo de facturas: {e}")
     if search:
         s = search.strip().lower()
         rows = [r for r in rows if s in (r["customer"] or "").lower()]
@@ -1560,7 +1760,8 @@ with tab_arch:
         df = pd.DataFrame([
             {
                 "ID": r["id"],
-                "Fecha": pd.to_datetime(r["created_at"]).strftime("%Y-%m-%d %H:%M"),
+                "Fecha": (lambda t: "" if pd.isna(t) else t.strftime("%Y-%m-%d %H:%M"))(
+                    pd.to_datetime(r["created_at"], errors="coerce")),
                 "Cliente": r["customer"],
                 "Ubicación": r["ubicacion"],
                 "Personas": r["persons"],
@@ -1574,19 +1775,23 @@ with tab_arch:
                 "Archivo": r["filename"],
             } for r in rows
         ])
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width="stretch")
 
         sel_id = st.number_input("ID para descargar", min_value=1, step=1, value=int(rows[0]["id"]))
         if st.button("⬇️ Descargar archivo guardado", key="download_saved"):
-            rec = fetch_invoice_file(int(sel_id))
-            if rec is None:
+            try:
+                rec = fetch_invoice_file(int(sel_id))
+            except Exception as e:
+                rec = None
+                st.error(f"❌ No se pudo leer la factura: {e}")
+            if rec is None or not rec[1]:
                 st.error("No se encontró el ID.")
             else:
                 fname, fbytes = rec
                 st.download_button(
                     "Descargar",
-                    io.BytesIO(fbytes),
-                    file_name=fname,
+                    fbytes,
+                    file_name=fname or f"invoice_{int(sel_id)}.docx",
                     mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                 )
         if st.button("🗑️ Eliminar factura", key="delete_invoice"):
@@ -1597,14 +1802,21 @@ with tab_arch:
                 st.error(f"No se pudo eliminar la factura: {e}")
         # --- Image gallery for this invoice ---
         st.markdown("### 📷 Imágenes guardadas")
-        imgs_db = get_invoice_images(int(sel_id))
+        try:
+            imgs_db = get_invoice_images(int(sel_id))
+        except Exception as e:
+            imgs_db = []
+            st.warning(f"No se pudieron leer las imágenes: {e}")
         if not imgs_db:
             st.info("Esta factura no tiene imágenes guardadas aún.")
         else:
             cols = st.columns(4)
             for i, img in enumerate(imgs_db):
                 with cols[i % 4]:
-                    st.image(img["image_bytes"], use_container_width=True)
+                    try:
+                        st.image(img["image_bytes"], width="stretch")
+                    except Exception:
+                        st.caption("⚠️ Imagen dañada")
                     title = (img.get("title") or "").strip()
                     desc  = (img.get("description") or "").strip()
                     if title or desc:
@@ -1612,7 +1824,7 @@ with tab_arch:
 
                     st.download_button(
                         "Descargar imagen",
-                        data=io.BytesIO(img["image_bytes"]),
+                        data=img["image_bytes"],
                         file_name=f"invoice_{sel_id}_img_{img['id']}.jpg",
                         key=f"dlimg_{img['id']}"
                     )
@@ -1631,11 +1843,18 @@ with tab_arch:
             if st.button("Guardar imágenes", key="arch_img_save"):
                 new_imgs = []
                 for f in (up_more or [])[:4]:
-                    new_imgs.append({"title": add_title, "desc": add_desc, "bytes": f.read()})
+                    try:
+                        new_imgs.append({"title": add_title, "desc": add_desc, "bytes": shrink_image(f.getvalue())})
+                    except ValueError as e:
+                        st.warning(f"«{f.name}» se omitió: {e}")
                 if new_imgs:
-                    save_invoice_images(int(sel_id), new_imgs)
-                    st.success("Imágenes agregadas.")
-                    st.rerun()
+                    try:
+                        save_invoice_images(int(sel_id), new_imgs)
+                    except Exception as e:
+                        st.error(f"❌ No se pudieron guardar las imágenes: {e}")
+                    else:
+                        st.success("Imágenes agregadas.")
+                        st.rerun()
                 else:
                     st.info("No subiste imágenes.")
 

@@ -3,3 +3,13 @@ primaryColor="#004080"
 backgroundColor="#f7faff"
 secondaryBackgroundColor="#e6f0ff"
 textColor="#000000"
+
+[server]
+headless = true
+# Photos are shrunk after upload; this caps what a single upload can hold in memory.
+maxUploadSize = 25
+# No need to watch source files on the server (saves CPU/memory).
+fileWatcherType = "none"
+
+[browser]
+gatherUsageStats = false

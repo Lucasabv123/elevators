@@ -6,9 +6,7 @@ import pandas as pd
 from math import ceil
 import re
 
-DB = os.path.join(os.path.dirname(__file__), "elevators.db")
-DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{DB}")
-engine = sa.create_engine(DATABASE_URL)
+from etl import engine
 WEIGHT_PATTERN = re.compile(r"(\d+(?:\.\d+)?)")
 
 def load_parts(engine=engine):

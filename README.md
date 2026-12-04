@@ -34,5 +34,27 @@ The service will be available at http://localhost:8501.
 
 ## CI/CD
 
-GitHub Actions workflow (`.github/workflows/ci.yml`) lints the code with
-`py_compile` and builds the Docker image on each push or pull request.
+GitHub Actions workflow (`.github/workflows/ci.yml`) checks the code with
+`py_compile`, builds the Docker image on each push to `main` and triggers the
+Render deploy hook.
+
+## Tests
+
+```bash
+pip install pytest
+pytest -q
+```
+
+The tests run the app headlessly against a temporary SQLite database.
+
+## Hosting notes
+
+- Set `DATABASE_URL` (PostgreSQL) on the host. Without it the app uses the
+  SQLite file inside the container, and saved invoices/images are lost every
+  time the service restarts or redeploys.
+- On a brand-new database the parts table is loaded from `Elevators.xlsx`
+  automatically on first start.
+- Uploaded photos are resized to at most 1600 px before they are stored.
+- Render's free plan puts the service to sleep after ~15 minutes without
+  visits; the first visit afterwards takes up to a minute while it wakes up.
+  That delay comes from the plan, not from the app.

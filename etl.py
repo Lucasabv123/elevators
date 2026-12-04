@@ -7,8 +7,24 @@ import sqlite3  # 👈 add this
 HERE        = os.path.dirname(os.path.abspath(__file__))
 EXCEL_FILE  = os.path.join(HERE, "Elevators.xlsx")
 DB_FILE     = os.path.join(HERE, "elevators.db")
-DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{DB_FILE}")
-engine      = sa.create_engine(DATABASE_URL)
+
+
+def _database_url() -> str:
+    url = os.getenv("DATABASE_URL", "").strip() or f"sqlite:///{DB_FILE}"
+    # Render/Heroku hand out "postgres://", which SQLAlchemy 2.x rejects.
+    if url.startswith("postgres://"):
+        url = "postgresql://" + url[len("postgres://"):]
+    # Name the installed driver explicitly: newer SQLAlchemy versions default
+    # "postgresql://" to psycopg 3, which is not in requirements.txt.
+    if url.startswith("postgresql://"):
+        url = "postgresql+psycopg2://" + url[len("postgresql://"):]
+    return url
+
+
+DATABASE_URL = _database_url()
+# pool_pre_ping: hosted Postgres drops idle connections; without the ping the
+# first query after a quiet period fails with "server closed the connection".
+engine      = sa.create_engine(DATABASE_URL, pool_pre_ping=True, pool_recycle=300)
 
 WEIGHT_PATTERN = re.compile(r"(\d+(?:\.\d+)?)")
 
