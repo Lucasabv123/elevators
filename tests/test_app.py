@@ -139,3 +139,20 @@ def test_postgres_url_is_normalised(monkeypatch, url):
         sys.modules.pop("etl", None)
     assert etl.DATABASE_URL == "postgresql+psycopg2://u:p@host:5432/db"
     assert etl.engine.dialect.name == "postgresql"
+
+
+def test_admin_password_gate(db, monkeypatch):
+    monkeypatch.setenv("APP_PASSWORD", "secreto")
+    at = _run()
+    assert not [b for b in at.button if b.key == "run_etl"]      # admin tools hidden
+
+    at.text_input(key="admin_pw").set_value("otra")
+    at.button(key="admin_login_btn").click().run()
+    assert any("incorrecto" in e.value for e in at.error)
+    assert not [b for b in at.button if b.key == "run_etl"]
+
+    at.text_input(key="admin_pw").set_value("secreto")
+    at.button(key="admin_login_btn").click().run()
+    assert not at.exception
+    assert [b for b in at.button if b.key == "run_etl"]          # admin tools shown
+    assert not [b for b in at.button if b.key == "admin_login_btn"]
