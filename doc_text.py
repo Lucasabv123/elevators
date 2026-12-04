@@ -222,81 +222,6 @@ def _office():
     return shutil.which("soffice") or shutil.which("libreoffice")
 
 
-_EMU_PER_PT = 12700
-_HEADER_LINE_PT = 13.4            # one line of the header's own paragraph, which Word keeps under the art
-_ANCHOR_RE = re.compile(r"<wp:anchor\b.*?</wp:anchor>", re.S)
-_WRAP_PUSH = "<wp:wrapTopAndBottom/>"
-
-
-def _art_edges(xml: str, page_height_pt: float):
-    """Lowest bottom edge and highest top edge (in points) of page-anchored art that pushes text away."""
-    bottoms, tops = [], []
-    for m in _ANCHOR_RE.finditer(xml):
-        shape = m.group(0)
-        pos = re.search(r'<wp:positionV relativeFrom="page">\s*<wp:posOffset>(-?\d+)</wp:posOffset>', shape)
-        size = re.search(r'<wp:extent [^>]*cy="(\d+)"', shape)
-        if _WRAP_PUSH not in shape or not pos or not size:
-            continue
-        top = int(pos.group(1)) / _EMU_PER_PT
-        bottom = top + int(size.group(1)) / _EMU_PER_PT
-        if bottom < page_height_pt / 2:
-            bottoms.append(bottom)
-        elif top > page_height_pt / 2:
-            tops.append(top)
-    return (max(bottoms) if bottoms else None), (min(tops) if tops else None)
-
-
-def layout_like_word(docx: bytes) -> bytes:
-    """A copy of the document that LibreOffice lays out the way Word does. Only for the preview.
-
-    The templates' letterhead is a picture in the header and another in the footer, set to push
-    text above and below them. Word starts every page's text under the header picture and ends it
-    over the footer picture. LibreOffice makes the text dodge the pictures instead, which moves the
-    text boxes of some pages onto the wrong page. Here the same room is given as plain page margins.
-    """
-    import zipfile
-    try:
-        zin = zipfile.ZipFile(io.BytesIO(docx))
-        document = zin.read("word/document.xml").decode("utf-8")
-        size = re.search(r'<w:pgSz [^>]*w:h="(\d+)"', document)
-        if not size:
-            return docx
-        page_h = int(size.group(1)) / 20
-        parts, top, bottom = {}, None, None
-        for name in zin.namelist():
-            if not re.fullmatch(r"word/(header|footer)\d*\.xml", name):
-                continue
-            xml = zin.read(name).decode("utf-8")
-            low, high = _art_edges(xml, page_h)
-            if "header" in name and low is not None:
-                top = max(top or 0, low + _HEADER_LINE_PT)
-            elif "footer" in name and high is not None:
-                bottom = max(bottom or 0, page_h - high)
-            else:
-                continue
-            parts[name] = xml.replace(_WRAP_PUSH, "<wp:wrapNone/>")
-        if not parts:
-            return docx
-
-        def margin(side: str, points):
-            def swap(m):
-                return m.group(1) + str(max(int(m.group(2)), round(points * 20))) + m.group(3)
-            return re.sub(r'(<w:pgMar [^>]*w:%s=")(\d+)(")' % side, swap, document)
-        if top:
-            document = margin("top", top)
-        if bottom:
-            document = margin("bottom", bottom)
-        parts["word/document.xml"] = document
-
-        buf = io.BytesIO()
-        with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as out:
-            for item in zin.infolist():
-                out.writestr(item, parts.get(item.filename, zin.read(item.filename)))
-        return buf.getvalue()
-    except Exception:
-        return docx                                       # better an imperfect preview than none
-
-
 def docx_page_images(docx: bytes, *, dpi: int = 80, max_pages: int = 15, timeout: int = 90) -> list[bytes]:
     """JPEG pictures of the first pages of a Word file, drawn by LibreOffice."""
     office, pdftoppm = _office(), shutil.which("pdftoppm")
@@ -308,7 +233,7 @@ def docx_page_images(docx: bytes, *, dpi: int = 80, max_pages: int = 15, timeout
         with tempfile.TemporaryDirectory(prefix="lca_prev_") as tmp:
             src = os.path.join(tmp, "doc.docx")
             with open(src, "wb") as f:
-                f.write(layout_like_word(docx))
+                f.write(docx)
             env = dict(os.environ, HOME=tmp)
             try:
                 subprocess.run(
