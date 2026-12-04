@@ -824,63 +824,73 @@ st.session_state.custom_images = [
     if isinstance(im, dict) and isinstance(im.get("bytes"), (bytes, bytearray)) and len(im["bytes"]) > 0
 ]
 
-# --- Theme (keep yours, just adding a couple header classes) ---
-st.markdown("""
-<style>
-.stApp { background-color: #f7faff; }
-section[data-testid="stSidebar"] { background:#e6f0ff; }
-h1, h2, h3 { color:#004080; }
-button[kind="primary"] { background:#004080; color:white; }
-.kmon-header { display:flex; align-items:flex-end; gap:24px; }
-.kmon-logo   { height: 90px; }
-.kmon-title  { margin:0 0 2px 0; }
-</style>
-""", unsafe_allow_html=True)
+# --- Look and feel (Profe Rank style: Inter, slate greys, blue accent, white cards) ---
+# Colours, font and corner radius live in .streamlit/config.toml; style.css adds the rest.
+@st.cache_data(show_spinner=False)
+def _css() -> str:
+    try:
+        with open(os.path.join(HERE, "style.css"), encoding="utf-8") as f:
+            return f.read()
+    except OSError:
+        return ""
 
-#logo_path = os.path.join(HERE, "images", "logo.png")  # use HERE so it works in Docker/Render
+st.markdown(f"<style>{_css()}</style>", unsafe_allow_html=True)
+
 
 @st.cache_data(show_spinner=False)
-def _b64(path, height: int = 180):
-    """Logo as base64 PNG, scaled down once (shown 90px tall; 2x for sharp screens).
+def _logo_png(path, height: int = 120) -> bytes:
+    """Logo for the top bar: empty margins trimmed, scaled down once.
 
     The original file is ~350 KB and used to be re-encoded and re-sent on every click.
     """
     try:
         with Image.open(path) as im:
+            im = im.convert("RGBA")
+            box = im.getchannel("A").getbbox()
+            if box:
+                im = im.crop(box)
             if im.height > height:
                 im = im.resize((max(1, round(im.width * height / im.height)), height), Image.LANCZOS)
             out = io.BytesIO()
             im.save(out, "PNG", optimize=True)
-            return base64.b64encode(out.getvalue()).decode()
+            return out.getvalue()
     except Exception:
         with open(path, "rb") as f:
-            return base64.b64encode(f.read()).decode()
+            return f.read()
 
-# --- Header: logo only ---
+
+def page_title(title: str, subtitle: str = ""):
+    """Heading at the top of a tab, with one line of grey help text under it."""
+    st.header(title, anchor=False)
+    if subtitle:
+        st.caption(subtitle)
+
+
+def card(key: str, title: str = "", subtitle: str = ""):
+    """White rounded box that groups one step of the page (styled in style.css)."""
+    box = st.container(border=True, key=f"card_{key}")
+    if title:
+        box.subheader(title, anchor=False)
+    if subtitle:
+        box.caption(subtitle)
+    return box
+
+
+# --- Top bar: company logo (nothing is shown if the logo file is missing) ---
 if os.path.exists(LOGO_PATH):
-    st.markdown(
-        f"""
-        <div class="kmon-header">
-          <img
-            src="data:image/png;base64,{_b64(LOGO_PATH)}"
-            class="kmon-logo"
-            alt="La Casa del Ascensor"
-          />
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-# no else: hide title when logo missing
-
-# no else: no title fallback; nothing is shown if the logo file is missing
+    st.logo(_logo_png(LOGO_PATH), size="large")
 
 
 # --- Simple password gate ---
 REQUIRED_PW = os.getenv("APP_PASSWORD", "")
-tab_gen, tab_arch, tab_admin = st.tabs(["🧾 Generar factura", "🗂️ Archivo", "⚙️ Admin"])
+tab_gen, tab_arch, tab_admin = st.tabs([
+    ":material/receipt_long: Generar factura",
+    ":material/folder_open: Archivo",
+    ":material/settings: Admin",
+])
 # ── Admin: edit costo/venta ─────────────────────────────────────────────────────
 with tab_admin:
-    st.header("🔧 Admin")
+    page_title("Administración", "Precios de las partes y carga de datos desde Excel.")
 
     # --- Admin login just for this tab ---
     can_show_admin = True
@@ -888,143 +898,151 @@ with tab_admin:
         authed = st.session_state.get("authed_admin", False)
         if not authed:
             # small inline login (no st.stop so the rest of the app keeps running)
-            pw = st.text_input("Password de admin", type="password", key="admin_pw")
-            if st.button("Entrar", key="admin_login_btn"):
-                st.session_state.authed_admin = (pw == REQUIRED_PW)
-                if not st.session_state.authed_admin:
-                    st.error("Password incorrecto")
+            with card("admin_login", "Acceso"):
+                pw = st.text_input("Password de admin", type="password", key="admin_pw")
+                if st.button("Entrar", type="primary", key="admin_login_btn"):
+                    st.session_state.authed_admin = (pw == REQUIRED_PW)
+                    if not st.session_state.authed_admin:
+                        st.error("Password incorrecto")
+                    else:
+                        st.rerun()
+                else:
+                    st.info("Ingresa el password para ver esta sección.")
             authed = st.session_state.get("authed_admin", False)
         can_show_admin = authed
 
-    if not can_show_admin:
-        st.info("Ingresa el password para ver esta sección.")
-    else:
+    if can_show_admin:
         # --- Price editor ---
-        edit_mode = st.checkbox("Editar precios (costo / venta)", value=False)
-        if edit_mode:
-            parts_df = load_parts()
-            edited = st.data_editor(
-                parts_df[["part_id", "description", "costo", "venta"]],
-                num_rows="fixed",
-                width="stretch",
-                key="price_editor",
-                disabled=["part_id", "description"],
-            )
-            if st.button("💾 Guardar cambios", type="primary", key="save_prices"):
-                try:
-                    full = parts_df.copy()
-                    new_costo = pd.to_numeric(edited["costo"], errors="coerce")
-                    new_venta = pd.to_numeric(edited["venta"], errors="coerce")
-                    # rows are in the same order as parts_df (fixed rows); blank cells keep the old value
-                    full["costo"] = new_costo.where(new_costo.notna(), full["costo"]).to_numpy()
-                    old_venta = pd.to_numeric(full["venta"], errors="coerce")
-                    venta = new_venta.where(new_venta.notna(), old_venta)
-                    changed = (venta != old_venta).to_numpy()
-                    full["venta"] = venta.to_numpy()
-                    # keep the IVA price in step with the edited sale price (venta × 1.15)
-                    if "iva" in full.columns:
-                        full.loc[changed, "iva"] = full.loc[changed, "venta"] * 1.15
-                    save_parts(full)
-                    st.success("Precios actualizados.")
-                except Exception as e:
-                    st.error(f"❌ No se pudieron guardar los precios: {e}")
-
-        st.divider()
+        with card("admin_prices", "Precios", "Edita el costo y la venta de cada parte."):
+            edit_mode = st.checkbox("Editar precios (costo / venta)", value=False)
+            if edit_mode:
+                parts_df = load_parts()
+                edited = st.data_editor(
+                    parts_df[["part_id", "description", "costo", "venta"]],
+                    num_rows="fixed",
+                    width="stretch",
+                    key="price_editor",
+                    disabled=["part_id", "description"],
+                )
+                if st.button("Guardar cambios", type="primary", icon=":material/save:", key="save_prices"):
+                    try:
+                        full = parts_df.copy()
+                        new_costo = pd.to_numeric(edited["costo"], errors="coerce")
+                        new_venta = pd.to_numeric(edited["venta"], errors="coerce")
+                        # rows are in the same order as parts_df (fixed rows); blank cells keep the old value
+                        full["costo"] = new_costo.where(new_costo.notna(), full["costo"]).to_numpy()
+                        old_venta = pd.to_numeric(full["venta"], errors="coerce")
+                        venta = new_venta.where(new_venta.notna(), old_venta)
+                        changed = (venta != old_venta).to_numpy()
+                        full["venta"] = venta.to_numpy()
+                        # keep the IVA price in step with the edited sale price (venta × 1.15)
+                        if "iva" in full.columns:
+                            full.loc[changed, "iva"] = full.loc[changed, "venta"] * 1.15
+                        save_parts(full)
+                        st.success("Precios actualizados.")
+                    except Exception as e:
+                        st.error(f"❌ No se pudieron guardar los precios: {e}")
 
         # --- One-click ETL: Elevators.xlsx -> DB ---
-        st.subheader("📥 Cargar Excel → DB")
-        st.caption(
+        with card(
+            "admin_etl",
+            "Cargar Excel a la base de datos",
             "Ejecuta el ETL para poblar/actualizar la tabla `parts_rules` desde *Elevators.xlsx*."
-            " Usa `DATABASE_URL` si está definido; de lo contrario, SQLite local."
-        )
-        if st.button("Cargar ahora", key="run_etl"):
-            try:
-                etl.load_excel_to_db()
-                load_parts.clear()
-                st.success("✅ Carga completada. Tabla `parts_rules` actualizada.")
-            except Exception as e:
-                st.error(f"❌ Error cargando datos: {e}")
+            " Usa `DATABASE_URL` si está definido; de lo contrario, SQLite local.",
+        ):
+            if st.button("Cargar ahora", icon=":material/upload:", key="run_etl"):
+                try:
+                    etl.load_excel_to_db()
+                    load_parts.clear()
+                    st.success("✅ Carga completada. Tabla `parts_rules` actualizada.")
+                except Exception as e:
+                    st.error(f"❌ Error cargando datos: {e}")
 
 # — Inputs —
 with tab_gen:
-# Cliente / Fecha
-    c1, c2 = st.columns([2,1])
-    with c1:
-     customer = st.text_input("Cliente")
-    with c2:
-        date_str = st.text_input("Fecha", pd.Timestamp("today").strftime("%d/%m/%Y"))
+    page_title(
+        "Nueva cotización",
+        "Completa los datos del equipo, revisa la cotización y genera el documento en Word.",
+    )
 
-    # Ubicación
-    ubicacion = st.text_input("Ubicación")
-    # Personas / Paradas
-    cP, cF, cDoor = st.columns(3)
-    with cP:
-        P = st.number_input("Número de personas", 1, 17, 1)
-    with cF:
-        F = st.number_input("Número de paradas", 1, 50, 1)
+    # ===== Cliente / Fecha / Ubicación =====
+    with card("cliente", "Datos del cliente"):
+        c1, c2 = st.columns([2, 1])
+        with c1:
+            customer = st.text_input("Cliente")
+        with c2:
+            date_str = st.text_input("Fecha", pd.Timestamp("today").strftime("%d/%m/%Y"))
+        ubicacion = st.text_input("Ubicación")
 
+    # ===== Personas / Paradas / Control / Tracción / Puertas / Cuarto de máquinas =====
+    equipo_card = card("equipo", "Equipo")
+    with equipo_card:
+        cP, cF, col_ctrl, col_trac = st.columns(4)
+        col_door, col_room, col_hyd = st.columns([2, 1, 1])
 
+        with cP:
+            P = st.number_input("Número de personas", 1, 17, 1)
+        with cF:
+            F = st.number_input("Número de paradas", 1, 50, 1)
 
-    # ===== Control / Tracción / Puertas / Cuarto de máquinas =====
-    col_ctrl, col_trac, col_door, col_room = st.columns(4)
+        with col_ctrl:
+            # Control type (Monarch/Heytech)
+            control = st.radio("Tipo de control", ("Monarch", "Heytech"), horizontal=True)
 
-    with col_ctrl:
-        # Control type (Monarch/Heytech)
-        control = st.radio("Tipo de control", ("Monarch", "Heytech"), horizontal=True)
+            # Encoder selector ONLY when Heytech, as a compact dropdown
+            if control == "Heytech":
+                enc_choice = st.selectbox(
+                    "Encoder (Heytech)",                # short label
+                    ["Sin encoder", "Con encoder"],     # dropdown saves space
+                    index=0,
+                )
+                encoder = (enc_choice == "Con encoder")
+            else:
+                encoder = False
 
-        # Encoder selector ONLY when Heytech, as a compact dropdown
-        if control == "Heytech":
-            enc_choice = st.selectbox(
-                "Encoder (Heytech)",                # short label
-                ["Sin encoder", "Con encoder"],     # dropdown saves space
-                index=0,
+        with col_door:
+            # --- Doors ---
+            door_opt = st.radio(
+                "Puertas",
+                ("manuales", "automáticas", "sin puertas"),
+                horizontal=True
             )
-            encoder = (enc_choice == "Con encoder")
-        else:
-            encoder = False
 
-    with col_door:
-        # Puertas right next to cuarto de máquinas
-        # --- Doors ---
-        door_opt = st.radio(
-            "Puertas",
-            ("manuales", "automáticas", "sin puertas"),
-            horizontal=True
-        )
+            DOOR_KEY = {
+                "manuales": "manuales",
+                "automáticas": "automaticas",   # NOTE: no accent in the key used in rules
+                "sin puertas": "sin_puertas",
+            }
+            door_key = DOOR_KEY[door_opt]
+            door_text = "Sin puertas" if door_key == "sin_puertas" else f"Puertas {door_opt}"
 
-        DOOR_KEY = {
-            "manuales": "manuales",
-            "automáticas": "automaticas",   # NOTE: no accent in the key used in rules
-            "sin puertas": "sin_puertas",
-        }
-        door_key = DOOR_KEY[door_opt]
-        door_text = "Sin puertas" if door_key == "sin_puertas" else f"Puertas {door_opt}"
+        with col_room:
+            machine = st.radio("¿Con cuarto de máquinas?", ("Sí", "No"), horizontal=True) == "Sí"
 
-    with col_room:
-        machine = st.radio("¿Con cuarto de máquinas?", ("Sí", "No"), horizontal=True) == "Sí"
+        # Cilindro hidráulico (solo si P ≤ 3 y F ≤ 3)
+        with col_hyd:
+            if P <= 3 and F <= 3:
+                hydraulic_cylinder = st.radio(
+                    "¿Incluir cilindro hidráulico BTD-55?", ("Sí", "No"), horizontal=True) == "Sí"
+            else:
+                hydraulic_cylinder = False
+        #remove this stray branch that sets an unused variable:
+        if not hydraulic_cylinder and P == 3 and F <= 3:
+            machine_room = True
 
-    # Cilindro hidráulico (solo si P ≤ 3 y F ≤ 3)
-    if P <= 3 and F <= 3:
-        hydraulic_cylinder = st.radio(
-            "¿Incluir cilindro hidráulico BTD-55?", ("Sí","No")) == "Sí"
-    else:
-        hydraulic_cylinder = False
-    #remove this stray branch that sets an unused variable:
-    if not hydraulic_cylinder and P == 3 and F <= 3:
-        machine_room = True
+        with col_trac:
+            traction = st.radio("Tipo de tracción", ("Gearless", "Con reductor"), horizontal=True)
+            gearless = (traction == "Gearless")
 
-    with col_trac:
-        traction = st.radio("Tipo de tracción", ("Gearless", "Con reductor"), horizontal=True)
-        gearless = (traction == "Gearless")
-    
     # Precios: Envío / Cabina (venta) / Costo Cabina
-    cShip, cCab, cCost = st.columns(3)
-    with cShip:
-        precio_envio = st.number_input("Precio de envío (USD)", min_value=0.0, value=0.0, step=1.0, format="%.2f")
-    with cCab:
-        cabina = st.number_input("🚪 Cabina (venta unitaria)", 0.0, step=0.01, format="%.2f")
-    with cCost:
-        costo_cabina = st.number_input("🏷️ Costo de Cabina (costo unitario)", 0.0, step=0.01, format="%.2f")
+    with card("precios", "Precios"):
+        cShip, cCab, cCost = st.columns(3)
+        with cShip:
+            precio_envio = st.number_input("Precio de envío (USD)", min_value=0.0, value=0.0, step=1.0, format="%.2f")
+        with cCab:
+            cabina = st.number_input("Cabina (venta unitaria)", 0.0, step=0.01, format="%.2f")
+        with cCost:
+            costo_cabina = st.number_input("Costo de cabina (costo unitario)", 0.0, step=0.01, format="%.2f")
 
 
     # ---- Context for rules -------------------------------------------------------
@@ -1052,7 +1070,7 @@ with tab_gen:
     # ---- Branch + motors ---------------------------------------------------------
     parts_df_full = load_parts()
     if parts_df_full.empty:
-        st.warning("No hay partes cargadas en la base de datos. Ve a ⚙️ Admin → «Cargar Excel → DB».")
+        st.warning("No hay partes cargadas en la base de datos. Ve a Admin → «Cargar Excel a la base de datos».")
     allowed, motors    = _branch_split(parts_df_full, ctx)   # rows valid for THIS branch
     motors_all         = get_all_motors(parts_df_full)       # all motors in DB (any branch)
     tgt                = target_capacity_kg(P)
@@ -1117,8 +1135,9 @@ with tab_gen:
 
     if hydraulic_cylinder:
                 # Cylinder selected => do not inject a motor; still allow browsing all motors
-                with st.expander("⚙️ Cilindro hidráulico seleccionado — no se requiere motor", expanded=False):
-                    with st.expander("🔍 Ver todos los motores (todas las ramas)", expanded=False):
+                with equipo_card.expander("Cilindro hidráulico seleccionado — no se requiere motor",
+                                          expanded=False, icon=":material/settings:"):
+                    with st.expander("Ver todos los motores (todas las ramas)", expanded=False, icon=":material/search:"):
                         _motor_table(motors_all, title="Todos los motores (todas las ramas)", key="tbl_all_motors_h")
                 parts_df = allowed.copy()
                 st.session_state["chosen_motor_df"] = None
@@ -1146,7 +1165,7 @@ with tab_gen:
             title = _header_from_df(active_motor_df, tgt, ctx)
             if 0 < cap_active < float(tgt):
                 title += f" — ⚠️ fuera de estándar ({int(cap_active)} kg < {int(tgt)} kg, ≈{fits_ppl} personas)"
-            with st.expander(f"⚙️ {title} — cambiar si quieres", expanded=False):
+            with equipo_card.expander(f"{title} — cambiar si quieres", expanded=False, icon=":material/settings:"):
                 manual_pick = st.checkbox(
                     "Elegir motor manualmente",
                     value=False,
@@ -1163,10 +1182,10 @@ with tab_gen:
                         st.session_state["chosen_motor_df"] = picked  # persist immediately
                         active_motor_df = picked
 
-                with st.expander("🔍 Ver todos los motores (todas las ramas)", expanded=False):
+                with st.expander("Ver todos los motores (todas las ramas)", expanded=False, icon=":material/search:"):
                     _motor_table(motors_all, title="Todos los motores (todas las ramas)", key="tbl_all_motors")
 
-                with st.expander("➕ Agregar motor nuevo", expanded=False):
+                with st.expander("Agregar motor nuevo", expanded=False, icon=":material/add:"):
                     with st.form("add_custom_motor"):
                         new_desc  = st.text_input("Descripción", value="MOTOR CUSTOM", key="nm_desc")
                         new_cap   = st.number_input("Capacidad (kg)", min_value=200, max_value=2000,
@@ -1216,18 +1235,19 @@ with tab_gen:
     if "show_preview" not in st.session_state:
             st.session_state.show_preview = False
 
-    include_civil = st.checkbox("✏️ Incluir tabla de Trabajos de Obra Civil", value=False)
+    cot_card = card("cotizacion", "Cotización")
     shipping = precio_envio
 
         # 1) Unpack both totals
     lines, total_iva, total_venta, cap = compute_lines(ctx2, parts_df, cabina, shipping, costo_cabina)
-    if st.button("🔍 Previsualizar Cotización"):
+    col_prev, col_edit = cot_card.columns([1, 3], vertical_alignment="center")
+    if col_prev.button("Previsualizar cotización", icon=":material/visibility:", width="stretch"):
             st.session_state.show_preview = not st.session_state.show_preview
 
         # ── Toggle for enabling the editable grid ────────────────────────────────────────
         # Toggle for enabling the editable grid
-    edit_preview = st.checkbox(
-            "✏️ Habilitar edición de la tabla de cotización",
+    edit_preview = col_edit.checkbox(
+            "Habilitar edición de la tabla de cotización",
             value=False,
             key="edit_preview_toggle"
         )
@@ -1238,11 +1258,9 @@ with tab_gen:
             if "qty" in df_base.columns:
                 df_base = df_base.rename(columns={"qty": "Qty"})
 
-            st.subheader("📄 Previsualización de Cotización")
-
             # 2) Show editor only in edit mode
             if edit_preview:
-                df_edit = st.data_editor(
+                df_edit = cot_card.data_editor(
                     df_base,
                     num_rows="dynamic",
                     width="stretch",
@@ -1315,14 +1333,29 @@ with tab_gen:
         )
 
             # 9) Show final table & metrics
-            st.dataframe(working_df, width="stretch")
-            c1, c2, c3 = st.columns(3)
-            c1.metric("💲 Total sin IVA", f"${st.session_state['total_venta_edited']:,.2f}")
-            c2.metric("💰 Total con IVA", f"${st.session_state['total_iva_edited']:,.2f}")
-            c3.metric("Costo total", f"${st.session_state['total_costo_edited']:,.2f}")
+            cot_card.dataframe(
+                working_df,
+                width="stretch",
+                hide_index=True,
+                column_config={
+                    "Description":      "Descripción",
+                    "Qty":              "Cantidad",
+                    "Costo Unitario":   "Costo Unitario",
+                    "Total Costo":      "Total Costo",
+                    "Unit Price (VTA)": "Precio Unit. (VTA)",
+                    "Unit Price (IVA)": "Precio Unit. (IVA)",
+                    "Line Total (VTA)": "Total (VTA)",
+                    "Line Total (IVA)": "Total (IVA)",
+                },
+            )
+            c1, c2, c3 = cot_card.columns(3)
+            c1.metric("Total sin IVA", f"${st.session_state['total_venta_edited']:,.2f}", border=True)
+            c2.metric("Total con IVA", f"${st.session_state['total_iva_edited']:,.2f}", border=True)
+            c3.metric("Costo total", f"${st.session_state['total_costo_edited']:,.2f}", border=True)
         # Only show this when NOT hydraulic
 
-    with st.expander("➕ Agregar imágenes"):
+    img_card = card("imagenes", "Imágenes y especificaciones")
+    with img_card.expander("Agregar imágenes", icon=":material/add_photo_alternate:"):
         st.caption("Sube hasta 4 imágenes. Puedes renombrarlas antes de guardar.")
 
         # NEW: selector for type; default follows current equipment
@@ -1450,14 +1483,14 @@ with tab_gen:
                     st.success("Se eliminaron todas las imágenes de esta factura.")
 
         # === Biblioteca de imágenes guardadas (con filtro de tipo) ===
-        st.markdown("#### 📚 Usar imágenes guardadas anteriormente")
+        st.markdown("#### Usar imágenes guardadas anteriormente")
 
         # === NUEVO: crear secciones desde aquí ===
-        with st.expander("🗂️ Administrar secciones"):
+        with st.expander("Administrar secciones", icon=":material/folder_open:"):
             new_cat = st.text_input("Nueva sección (ej. 'Obra civil', 'Puertas')", key="new_cat_input")
             col_add, col_tip = st.columns([1,3])
             with col_add:
-                if st.button("➕ Añadir sección", key="btn_add_cat"):
+                if st.button("Añadir sección", icon=":material/add:", key="btn_add_cat"):
                     ok, msg = add_new_category(new_cat)
                     (st.success if ok else st.warning)(msg)
 
@@ -1511,7 +1544,7 @@ with tab_gen:
                         "id":       st.column_config.NumberColumn("ID", disabled=True),
                     },
                 )
-                if st.button("➕ Añadir seleccionadas a esta factura"):
+                if st.button("Añadir seleccionadas a esta factura", icon=":material/add:"):
                     selected = df_prev[df_prev["use"].fillna(False).astype(bool)].to_dict("records")
                     if not selected:
                         st.info("No hay imágenes seleccionadas.")
@@ -1545,7 +1578,8 @@ with tab_gen:
 
 
     # ---- Specs: shown but NOT saved anywhere (different for hidráulico vs tracción) ----
-    with st.expander("📐 Especificaciones (se incluyen SIEMPRE en el Word; no se guardan en BD)"):
+    with img_card.expander("Especificaciones (se incluyen siempre en el Word; no se guardan en la base de datos)",
+                           icon=":material/straighten:"):
             if hydraulic_cylinder:
                 # HIDRÁULICO
                 st.text_input("Tamaño de la plataforma interna (mm)", "", key="spec_plataforma_interna")
@@ -1568,8 +1602,8 @@ with tab_gen:
     # ---- Preview current custom images ----
     imgs = st.session_state.get("custom_images", [])
     if imgs:
-            st.markdown("**Vista previa (máx. 4):**")
-            cols = st.columns(4)
+            img_card.markdown("**Vista previa (máx. 4):**")
+            cols = img_card.columns(4)
             for i, img in enumerate(imgs[:4]):
                 with cols[i]:
                     try:
@@ -1577,7 +1611,7 @@ with tab_gen:
                     except Exception:
                         st.caption("⚠️ Imagen dañada")
                     if img.get("title"):
-                        st.caption(f"**{img['title']}** – {img.get('desc','')}")
+                        st.caption(f"**{img['title']}** – {img.get('desc','')}".strip(" –"))
 
 
 
@@ -1590,7 +1624,8 @@ with tab_gen:
     imgs_n = [i for i in imgs_all if (i.get("category") or "normal") == "normal"]
 
     choice_default = "auto"
-    img_set_choice = st.selectbox(
+    doc_card = card("documento", "Documento Word")
+    img_set_choice = doc_card.selectbox(
         "Conjunto de imágenes a usar en el Word",
         options=["auto","hydraulic","normal","both"],
         index=0,
@@ -1623,15 +1658,16 @@ with tab_gen:
 
     # WORD-DOC BUTTON
     DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-    save_copy = st.checkbox("Guardar copia en el archivo (base de datos)", value=True, key="save_archive_ck")
+    include_civil = doc_card.checkbox("Incluir tabla de Trabajos de Obra Civil", value=False)
+    save_copy = doc_card.checkbox("Guardar copia en el archivo (base de datos)", value=True, key="save_archive_ck")
 
-    if st.button("📝 Generar Invoice en Word"):
+    if doc_card.button("Generar Invoice en Word", type="primary", icon=":material/description:"):
         is_hydraulic = bool(hydraulic_cylinder)
         # --- Images: required for BOTH modes (no defaults) ---
         usable = [ci for ci in images_to_use
                   if isinstance(ci.get("bytes"), (bytes, bytearray)) and len(ci["bytes"]) > 0]
         if not usable:
-            st.error("Agrega al menos 1 imagen del conjunto seleccionado antes de generar.")
+            doc_card.error("Agrega al menos 1 imagen del conjunto seleccionado antes de generar.")
         else:
             try:
                 tpl = DocxTemplate(TEMPLATE_HYDRAULIC if is_hydraulic else TEMPLATE_TRACTION)
@@ -1693,7 +1729,7 @@ with tab_gen:
                 doc_bytes = buf.getvalue()
             except Exception as e:
                 doc_bytes = None
-                st.error(f"❌ No se pudo generar el documento: {e}")
+                doc_card.error(f"❌ No se pudo generar el documento: {e}")
 
             if doc_bytes:
                 safe_customer = re.sub(r"[^\w\-]+", "_", customer or "", flags=re.UNICODE).strip("_") or "cliente"
@@ -1719,27 +1755,28 @@ with tab_gen:
                         )
                         if st.session_state.get("custom_images"):
                             save_invoice_images(invoice_id, st.session_state.custom_images)
-                        st.success("✅ Guardado en el archivo.")
+                        doc_card.success("✅ Guardado en el archivo.")
                     except Exception as e:
-                        st.error(f"❌ No se pudo guardar en el archivo: {e}")
+                        doc_card.error(f"❌ No se pudo guardar en el archivo: {e}")
 
     last_doc = st.session_state.get("last_doc")
     if last_doc:
-        st.download_button(
-            f"📄 Descargar Invoice ({last_doc['name']})",
+        doc_card.download_button(
+            f"Descargar Invoice ({last_doc['name']})",
             last_doc["bytes"],
             file_name=last_doc["name"],
             mime=DOCX_MIME,
+            icon=":material/download:",
             key="download_last_doc",
         )
 
 
 # ── Archive tab: list past invoices ─────────────────────────────────────────────
 with tab_arch:
-    st.divider()
-    st.subheader("🗂️ Archivo de facturas")
+    page_title("Archivo de facturas", "Consulta, descarga o elimina las cotizaciones guardadas.")
 
-    colA, colB = st.columns([1,2])
+    arch_list = card("archivo_lista")
+    colA, colB = arch_list.columns([1,2])
     with colA:
         max_rows = st.number_input("Cuántas ver", min_value=5, max_value=500, value=50, step=5)
     with colB:
@@ -1749,13 +1786,13 @@ with tab_arch:
         rows = list_invoices(limit=max_rows)
     except Exception as e:
         rows = []
-        st.error(f"❌ No se pudo leer el archivo de facturas: {e}")
+        arch_list.error(f"❌ No se pudo leer el archivo de facturas: {e}")
     if search:
         s = search.strip().lower()
         rows = [r for r in rows if s in (r["customer"] or "").lower()]
 
     if not rows:
-        st.info("No hay facturas guardadas todavía.")
+        arch_list.info("No hay facturas guardadas todavía.")
     else:
         df = pd.DataFrame([
             {
@@ -1775,42 +1812,46 @@ with tab_arch:
                 "Archivo": r["filename"],
             } for r in rows
         ])
-        st.dataframe(df, width="stretch")
+        arch_list.dataframe(df, width="stretch", hide_index=True)
 
-        sel_id = st.number_input("ID para descargar", min_value=1, step=1, value=int(rows[0]["id"]))
-        if st.button("⬇️ Descargar archivo guardado", key="download_saved"):
+        arch_sel = card("archivo_factura", "Factura seleccionada")
+        col_id, col_dl, col_del = arch_sel.columns([2, 1, 1], vertical_alignment="bottom")
+        sel_id = col_id.number_input("ID para descargar", min_value=1, step=1, value=int(rows[0]["id"]))
+        if col_dl.button("Descargar archivo guardado", icon=":material/download:", width="stretch", key="download_saved"):
             try:
                 rec = fetch_invoice_file(int(sel_id))
             except Exception as e:
                 rec = None
-                st.error(f"❌ No se pudo leer la factura: {e}")
+                arch_sel.error(f"❌ No se pudo leer la factura: {e}")
             if rec is None or not rec[1]:
-                st.error("No se encontró el ID.")
+                arch_sel.error("No se encontró el ID.")
             else:
                 fname, fbytes = rec
-                st.download_button(
+                arch_sel.download_button(
                     "Descargar",
                     fbytes,
                     file_name=fname or f"invoice_{int(sel_id)}.docx",
-                    mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                    mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                    type="primary",
+                    icon=":material/download:",
                 )
-        if st.button("🗑️ Eliminar factura", key="delete_invoice"):
+        if col_del.button("Eliminar factura", icon=":material/delete:", width="stretch", key="delete_invoice"):
             try:
                  delete_invoice(int(sel_id))
-                 st.success(f"Factura con ID {sel_id} eliminada.")
+                 arch_sel.success(f"Factura con ID {sel_id} eliminada.")
             except Exception as e:
-                st.error(f"No se pudo eliminar la factura: {e}")
+                arch_sel.error(f"No se pudo eliminar la factura: {e}")
         # --- Image gallery for this invoice ---
-        st.markdown("### 📷 Imágenes guardadas")
+        arch_sel.markdown("#### Imágenes guardadas")
         try:
             imgs_db = get_invoice_images(int(sel_id))
         except Exception as e:
             imgs_db = []
-            st.warning(f"No se pudieron leer las imágenes: {e}")
+            arch_sel.warning(f"No se pudieron leer las imágenes: {e}")
         if not imgs_db:
-            st.info("Esta factura no tiene imágenes guardadas aún.")
+            arch_sel.info("Esta factura no tiene imágenes guardadas aún.")
         else:
-            cols = st.columns(4)
+            cols = arch_sel.columns(4)
             for i, img in enumerate(imgs_db):
                 with cols[i % 4]:
                     try:
@@ -1834,7 +1875,7 @@ with tab_arch:
                         st.rerun()  # refresh gallery
 
         # --- Add more images to this invoice ---
-        with st.expander("➕ Agregar imágenes a esta factura"):
+        with arch_sel.expander("Agregar imágenes a esta factura", icon=":material/add_photo_alternate:"):
             up_more = st.file_uploader(
                 "Sube 1–4 imágenes", type=["png","jpg","jpeg"], accept_multiple_files=True, key="arch_add_uploader"
             )

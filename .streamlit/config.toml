@@ -1,8 +1,29 @@
+# Look and feel: same palette and font as Profe Rank
+# (Inter, slate greys, blue-600 accent, white cards with rounded corners).
 [theme]
-primaryColor="#004080"
-backgroundColor="#f7faff"
-secondaryBackgroundColor="#e6f0ff"
-textColor="#000000"
+base = "light"
+primaryColor = "#2563eb"
+backgroundColor = "#f8fafc"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#0f172a"
+linkColor = "#1d4ed8"
+borderColor = "#cbd5e1"
+showWidgetBorder = true
+baseRadius = "0.5rem"
+buttonRadius = "0.5rem"
+font = "Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+headingFont = "Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+headingFontSizes = ["1.875rem", "1.5rem", "1.125rem", "1rem", "0.875rem", "0.875rem"]
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+dataframeBorderColor = "#e2e8f0"
+dataframeHeaderBackgroundColor = "#f1f5f9"
+
+# Inter is served by the app itself (static/), so it loads without calling other sites.
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/inter-latin-wght-normal.woff2"
+weight = "100 900"
+style = "normal"
 
 [server]
 headless = true
@@ -10,6 +31,8 @@ headless = true
 maxUploadSize = 25
 # No need to watch source files on the server (saves CPU/memory).
 fileWatcherType = "none"
+# Serves the font file in static/.
+enableStaticServing = true
 
 [browser]
 gatherUsageStats = false
