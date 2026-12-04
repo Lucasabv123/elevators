@@ -812,6 +812,112 @@ def compute_lines(ctx, parts_df, cabina_price, shipping_cost, cabina_cost):
 
 
 
+# ── Quote preview / editor ─────────────────────────────────────────────────────
+QUOTE_COLS = [
+    "Description", "Qty",
+    "Costo Unitario", "Total Costo",
+    "Unit Price (IVA)", "Line Total (IVA)",
+    "Unit Price (VTA)", "Line Total (VTA)",
+]
+QUOTE_MONEY_COLS = [c for c in QUOTE_COLS if c not in ("Description", "Qty")]
+
+
+def _lines_signature(lines) -> str:
+    return repr([tuple(sorted((str(k), str(v)) for k, v in ln.items())) for ln in lines])
+
+
+def _quote_frame(lines) -> pd.DataFrame:
+    df = pd.DataFrame(lines)
+    for col in QUOTE_COLS:
+        if col not in df.columns:
+            df[col] = None
+    return df[QUOTE_COLS].reset_index(drop=True)
+
+
+def _reset_quote_editor(lines, sig):
+    st.session_state["quote_edit_base"] = _quote_frame(lines)
+    st.session_state["quote_edit_sig"] = sig
+    # new widget key => the editor starts clean from the new base
+    st.session_state["quote_edit_gen"] = st.session_state.get("quote_edit_gen", 0) + 1
+
+
+def _finalize_quote(working_df: pd.DataFrame) -> pd.DataFrame:
+    """Clean an (edited) quote table, recompute totals and store it for the Word export."""
+    working_df = working_df.copy()
+    # Ensure required columns exist (new rows may miss some)
+    for col in QUOTE_COLS:
+        if col not in working_df.columns:
+            working_df[col] = None
+
+    working_df["Description"] = working_df["Description"].apply(
+        lambda v: "" if v is None or (isinstance(v, float) and math.isnan(v)) else str(v).strip()
+    )
+    # Qty → numeric (blanks → 0); money-like fields parsed safely ($, commas, blanks)
+    working_df["Qty"] = pd.to_numeric(working_df["Qty"], errors="coerce").fillna(0.0)
+    working_df["Unit Price (VTA)"] = working_df["Unit Price (VTA)"].apply(parse_money)
+    working_df["Costo Unitario"]   = working_df["Costo Unitario"].apply(parse_money)
+
+    # Drop rows that are completely empty (e.g. a row added by pressing Enter)
+    empty = (
+        (working_df["Description"] == "") & (working_df["Qty"] == 0)
+        & (working_df["Unit Price (VTA)"] == 0) & (working_df["Costo Unitario"] == 0)
+    )
+    working_df = working_df.loc[~empty].reset_index(drop=True)
+
+    # Recalculate totals
+    working_df["Unit Price (IVA)"] = working_df["Unit Price (VTA)"] * 1.15
+    working_df["Line Total (VTA)"] = working_df["Qty"] * working_df["Unit Price (VTA)"]
+    working_df["Line Total (IVA)"] = working_df["Qty"] * working_df["Unit Price (IVA)"]
+    working_df["Total Costo"]      = working_df["Qty"] * working_df["Costo Unitario"]
+
+    st.session_state["total_venta_edited"] = float(working_df["Line Total (VTA)"].round(2).sum())
+    st.session_state["total_iva_edited"]   = float(working_df["Line Total (IVA)"].round(2).sum())
+    st.session_state["total_costo_edited"] = float(working_df["Total Costo"].round(2).sum())
+
+    # Format as currency for display / export
+    for col in QUOTE_MONEY_COLS:
+        working_df[col] = working_df[col].apply(fmt_money)
+    working_df = working_df[QUOTE_COLS]
+    st.session_state["invoice_lines"] = working_df.to_dict("records")
+    return working_df
+
+
+def _show_quote(working_df: pd.DataFrame):
+    st.dataframe(working_df, width="stretch")
+    c1, c2, c3 = st.columns(3)
+    c1.metric("💲 Total sin IVA", f"${st.session_state['total_venta_edited']:,.2f}")
+    c2.metric("💰 Total con IVA", f"${st.session_state['total_iva_edited']:,.2f}")
+    c3.metric("Costo total", f"${st.session_state['total_costo_edited']:,.2f}")
+
+
+@st.fragment
+def _quote_editor():
+    """Editable quote table.
+
+    Runs as a fragment: editing a cell refreshes only this table and its totals,
+    not the whole page, so the table responds quickly while parts are typed in.
+    """
+    st.caption("Para añadir una parte usa el botón ＋ que aparece arriba a la derecha de la tabla.")
+    df_edit = st.data_editor(
+        st.session_state["quote_edit_base"],
+        num_rows="dynamic",
+        width="stretch",
+        hide_index=True,
+        key=f"quote_editor_{st.session_state.get('quote_edit_gen', 0)}",
+        column_config={
+            "Description":      st.column_config.TextColumn("Descripción", disabled=False),
+            "Qty":              st.column_config.NumberColumn("Cantidad",),
+            "Costo Unitario":   st.column_config.TextColumn("Costo Unitario", disabled=False),
+            "Total Costo":      st.column_config.TextColumn("Total Costo", disabled=True),
+            "Unit Price (VTA)": st.column_config.TextColumn("Precio Unit. (VTA)"),
+            "Unit Price (IVA)": st.column_config.TextColumn("Precio Unit. (IVA)", disabled=True),
+            "Line Total (VTA)": st.column_config.TextColumn("Total (VTA)", disabled=True),
+            "Line Total (IVA)": st.column_config.TextColumn("Total (IVA)", disabled=True),
+        },
+    )
+    _show_quote(_finalize_quote(df_edit))
+
+
 # ── Streamlit UI ───────────────────────────────────────────────────────────────
 st.set_page_config(page_title="Elevator Invoice", page_icon=(LOGO_PATH if os.path.exists(LOGO_PATH) else None), layout="wide")
 
@@ -1213,113 +1319,48 @@ with tab_gen:
 
         # -------------------------------------------------------------------------------
 
-    if "show_preview" not in st.session_state:
-            st.session_state.show_preview = False
-
     include_civil = st.checkbox("✏️ Incluir tabla de Trabajos de Obra Civil", value=False)
     shipping = precio_envio
 
-        # 1) Unpack both totals
+    # 1) Unpack both totals
     lines, total_iva, total_venta, cap = compute_lines(ctx2, parts_df, cabina, shipping, costo_cabina)
     if st.button("🔍 Previsualizar Cotización"):
-            st.session_state.show_preview = not st.session_state.show_preview
+        st.session_state.show_preview = not st.session_state.show_preview
 
-        # ── Toggle for enabling the editable grid ────────────────────────────────────────
-        # Toggle for enabling the editable grid
+    # Toggle for enabling the editable grid
     edit_preview = st.checkbox(
-            "✏️ Habilitar edición de la tabla de cotización",
-            value=False,
-            key="edit_preview_toggle"
-        )
+        "✏️ Habilitar edición de la tabla de cotización",
+        value=False,
+        key="edit_preview_toggle"
+    )
 
-    if st.session_state.show_preview:
-            # 1) Build your base DataFrame
-            df_base = pd.DataFrame(lines)
-            if "qty" in df_base.columns:
-                df_base = df_base.rename(columns={"qty": "Qty"})
+    lines_sig = _lines_signature(lines)
+    if edit_preview:
+        # The editable table works on a frozen copy of the quote. Rebuilding it on
+        # every change elsewhere on the page used to throw away the added parts.
+        if "quote_edit_base" not in st.session_state:
+            _reset_quote_editor(lines, lines_sig)
 
+        st.subheader("📄 Previsualización de Cotización")
+        if st.session_state.get("quote_edit_sig") != lines_sig:
+            st.warning(
+                "Cambiaste datos del ascensor después de empezar a editar. "
+                "La tabla conserva tus cambios y partes añadidas, pero no incluye lo nuevo."
+            )
+            if st.button("🔄 Recalcular tabla (descarta tus ediciones)", key="quote_edit_reset"):
+                _reset_quote_editor(lines, lines_sig)
+                st.rerun()
+        _quote_editor()
+    else:
+        for k in ("quote_edit_base", "quote_edit_sig"):
+            st.session_state.pop(k, None)
+        if st.session_state.show_preview:
             st.subheader("📄 Previsualización de Cotización")
-
-            # 2) Show editor only in edit mode
-            if edit_preview:
-                df_edit = st.data_editor(
-                    df_base,
-                    num_rows="dynamic",
-                    width="stretch",
-                    column_config={
-                        "Description":      st.column_config.TextColumn("Descripción", disabled=False),
-                        "Qty":              st.column_config.NumberColumn("Cantidad",),
-                        "Costo Unitario":   st.column_config.TextColumn("Costo Unitario", disabled=False),
-                        "Total Costo":      st.column_config.TextColumn("Total Costo", disabled=True),
-                        "Unit Price (VTA)": st.column_config.TextColumn("Precio Unit. (VTA)"),
-                        "Unit Price (IVA)": st.column_config.TextColumn("Precio Unit. (IVA)", disabled=True),
-                        "Line Total (VTA)": st.column_config.TextColumn("Total (VTA)", disabled=True),
-                        "Line Total (IVA)": st.column_config.TextColumn("Total (IVA)", disabled=True),
-                    },
-                )
-                working_df = df_edit.copy()
-            else:
-                working_df = df_base.copy()
-
-            # 3) Ensure required columns exist (new rows may miss some)
-            for col in [
-                "Description", "Qty",
-                "Costo Unitario", "Total Costo",
-                "Unit Price (VTA)", "Unit Price (IVA)",
-                "Line Total (VTA)", "Line Total (IVA)"
-            ]:
-                if col not in working_df.columns:
-                    working_df[col] = None
-
-            # 4) Clean Qty → numeric (blanks → 0)
-            working_df["Qty"] = pd.to_numeric(working_df["Qty"], errors="coerce").fillna(0.0)
-
-            # 5) Parse money-like fields safely (handles $, commas, blanks)
-            #    These two are user-editable in the grid:
-            working_df["Unit Price (VTA)"] = working_df["Unit Price (VTA)"].apply(parse_money)
-            working_df["Costo Unitario"]   = working_df["Costo Unitario"].apply(parse_money)
-
-            # 6) Recalculate totals
-            working_df["Unit Price (IVA)"] = working_df["Unit Price (VTA)"] * 1.15
-            working_df["Line Total (VTA)"] = working_df["Qty"] * working_df["Unit Price (VTA)"]
-            working_df["Line Total (IVA)"] = working_df["Qty"] * working_df["Unit Price (IVA)"]
-            working_df["Total Costo"]      = working_df["Qty"] * working_df["Costo Unitario"]
-
-            # 7) Format as currency for display (keeps the grid pretty)
-            for col in [
-                "Costo Unitario", "Total Costo",
-                "Unit Price (VTA)", "Unit Price (IVA)",
-                "Line Total (VTA)", "Line Total (IVA)"
-            ]:
-                working_df[col] = working_df[col].apply(fmt_money)
-
-            # 8) Persist for export
-            st.session_state["invoice_lines"]     = working_df.to_dict("records")
-            st.session_state["total_venta_edited"] = (
-                working_df["Line Total (VTA)"]
-                    .str.replace(r"[\$,]", "", regex=True)
-                    .astype(float)
-                    .sum()
-            )
-            st.session_state["total_iva_edited"]   = (
-                working_df["Line Total (IVA)"]
-                    .str.replace(r"[\$,]", "", regex=True)
-                    .astype(float)
-                    .sum()
-            )
-            st.session_state["total_costo_edited"] = (
-            working_df["Total Costo"]
-                .str.replace(r"[\$,]", "", regex=True)
-                .astype(float)
-                .sum()
-        )
-
-            # 9) Show final table & metrics
-            st.dataframe(working_df, width="stretch")
-            c1, c2, c3 = st.columns(3)
-            c1.metric("💲 Total sin IVA", f"${st.session_state['total_venta_edited']:,.2f}")
-            c2.metric("💰 Total con IVA", f"${st.session_state['total_iva_edited']:,.2f}")
-            c3.metric("Costo total", f"${st.session_state['total_costo_edited']:,.2f}")
+            _show_quote(_finalize_quote(pd.DataFrame(lines)))
+        else:
+            # Nothing on screen: export the freshly computed quote, never an old preview
+            for k in ("invoice_lines", "total_venta_edited", "total_iva_edited", "total_costo_edited"):
+                st.session_state.pop(k, None)
         # Only show this when NOT hydraulic
 
     with st.expander("➕ Agregar imágenes"):

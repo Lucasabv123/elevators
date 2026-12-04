@@ -139,3 +139,37 @@ def test_postgres_url_is_normalised(monkeypatch, url):
         sys.modules.pop("etl", None)
     assert etl.DATABASE_URL == "postgresql+psycopg2://u:p@host:5432/db"
     assert etl.engine.dialect.name == "postgresql"
+
+
+def _checkbox(at, text):
+    return next(c for c in at.checkbox if text in c.label)
+
+
+def test_edit_mode_keeps_its_table_when_inputs_change(db):
+    at = _run()
+    _checkbox(at, "Habilitar edición").check().run()
+    assert not at.exception, [e.value for e in at.exception]
+    frozen = at.session_state["quote_edit_base"].copy()
+    total_before = at.session_state["total_venta_edited"]
+
+    at.number_input[1].set_value(3).run()          # change the number of stops
+    assert not at.exception
+    assert at.session_state["quote_edit_base"].equals(frozen)      # edits are not thrown away
+    assert at.session_state["total_venta_edited"] == total_before
+    assert any("Cambiaste datos" in w.value for w in at.warning)
+
+    _button(at, "Recalcular tabla").click().run()
+    assert not at.exception
+    assert not at.session_state["quote_edit_base"].equals(frozen)
+    assert not any("Cambiaste datos" in w.value for w in at.warning)
+
+
+def test_hidden_preview_never_exports_an_old_quote(db):
+    at = _run()
+    _button(at, "Previsualizar").click().run()
+    assert "invoice_lines" in at.session_state
+    _button(at, "Previsualizar").click().run()      # hide it again
+    at.number_input[1].set_value(5).run()
+    assert not at.exception
+    assert "invoice_lines" not in at.session_state
+    assert "total_venta_edited" not in at.session_state
