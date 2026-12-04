@@ -1,0 +1,159 @@
+"""Archivo: the saved invoices, their Word files and their photos."""
+from datetime import datetime, timedelta, timezone
+from urllib.parse import quote
+
+from fastapi import APIRouter, File, Form, Request, UploadFile
+from fastapi.responses import RedirectResponse, Response
+
+import core
+
+router = APIRouter(prefix="/archivo")
+
+ECUADOR = timezone(timedelta(hours=-5))        # no daylight saving in Ecuador
+PAGE_SIZE = 50
+MAX_LIST = 500
+MAX_UPLOAD_FILES = 4
+MAX_UPLOAD_BYTES = 25 * 1024 * 1024            # per photo, before it is shrunk
+DOOR_LABEL = {"manuales": "puertas manuales", "automaticas": "puertas automáticas",
+              "sin_puertas": "sin puertas"}
+
+
+def _when(value) -> str:
+    """The database keeps UTC; show Ecuador time."""
+    if value in (None, ""):
+        return ""
+    if not isinstance(value, datetime):
+        try:
+            value = datetime.fromisoformat(str(value))
+        except ValueError:
+            return str(value)
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return value.astimezone(ECUADOR).strftime("%d/%m/%Y %H:%M")
+
+
+def _view(row) -> dict:
+    """An invoice row ready for the page."""
+    r = dict(row)
+    bits = [f"{r['persons']} personas", f"{r['floors']} paradas", r["control_type"] or "",
+            DOOR_LABEL.get(r["door_type"], r["door_type"] or "")]
+    bits.append("hidráulico" if r["hydraulic"] else
+                ("con cuarto de máquinas" if r["machine_room"] else "sin cuarto de máquinas"))
+    r["equipo"] = " · ".join(b for b in bits if b)
+    r["fecha"] = _when(r["created_at"])
+    r["subtotal"] = core.fmt_money(r["grand_venta"])
+    r["total"] = core.fmt_money(r["grand_total"])
+    r["customer"] = r["customer"] or "(sin nombre)"
+    return r
+
+
+def _download(data: bytes, filename: str, media_type: str) -> Response:
+    ascii_name = filename.encode("ascii", "ignore").decode().replace('"', "") or "archivo"
+    return Response(data, media_type=media_type, headers={
+        "Content-Disposition": f"attachment; filename=\"{ascii_name}\"; filename*=UTF-8''{quote(filename)}"})
+
+
+def _back(inv_id: int, **flash) -> RedirectResponse:
+    query = "&".join(f"{k}={quote(str(v))}" for k, v in flash.items())
+    return RedirectResponse(f"/archivo/{inv_id}" + (f"?{query}" if query else ""), 303)
+
+
+@router.get("")
+def lista(request: Request, q: str = "", n: int = PAGE_SIZE, eliminada: str = ""):
+    n = max(1, min(int(n), MAX_LIST))
+    error = ""
+    try:
+        rows = core.list_invoices(limit=n + 1, search=q)
+        total = core.count_invoices()
+    except Exception as e:
+        rows, total, error = [], 0, f"No se pudo leer el archivo de facturas: {e}"
+    more = len(rows) > n
+    return request.app.state.render(
+        request, "archivo.html", title="Archivo de facturas",
+        rows=[_view(r) for r in rows[:n]], q=q.strip(), total=total, error=error,
+        more=min(n + PAGE_SIZE, MAX_LIST) if more and n < MAX_LIST else 0,
+        eliminada=eliminada,
+    )
+
+
+@router.get("/{inv_id}")
+def detalle(request: Request, inv_id: int, ok: str = "", error: str = ""):
+    inv = core.get_invoice(inv_id)
+    if inv is None:
+        return request.app.state.render(request, "no_encontrada.html", 404, title="Factura no encontrada")
+    return request.app.state.render(
+        request, "factura.html", title=f"Factura de {inv['customer'] or 'cliente'}",
+        inv=_view(inv), images=core.list_invoice_images(inv_id), ok=ok, error=error,
+        max_files=MAX_UPLOAD_FILES,
+    )
+
+
+@router.get("/{inv_id}/word")
+def word(inv_id: int):
+    rec = core.fetch_invoice_file(inv_id)
+    if rec is None or not rec[1]:
+        return Response("No se encontró el archivo de esa factura.", status_code=404)
+    fname, data = rec
+    return _download(data, fname or f"invoice_{inv_id}.docx", core.DOCX_MIME)
+
+
+@router.post("/{inv_id}/eliminar")
+def eliminar(inv_id: int):
+    inv = core.get_invoice(inv_id)
+    if inv is None:
+        return RedirectResponse("/archivo", 303)
+    core.delete_invoice(inv_id)
+    return RedirectResponse(f"/archivo?eliminada={quote(inv['customer'] or 'sin nombre')}", 303)
+
+
+@router.get("/{inv_id}/imagenes/{image_id}")
+def imagen(inv_id: int, image_id: int, descargar: int = 0):
+    data = core.fetch_invoice_image(inv_id, image_id)
+    if not data:
+        return Response(status_code=404)
+    mime = core.image_mime(data)
+    if descargar:
+        ext = "png" if mime == "image/png" else "jpg"
+        return _download(data, f"invoice_{inv_id}_img_{image_id}.{ext}", mime)
+    return Response(data, media_type=mime, headers={"Cache-Control": "private, max-age=3600"})
+
+
+@router.post("/{inv_id}/imagenes/{image_id}/eliminar")
+def eliminar_imagen(inv_id: int, image_id: int):
+    if core.fetch_invoice_image(inv_id, image_id) is None:
+        return _back(inv_id, error="Esa imagen ya no existe.")
+    core.delete_invoice_image(image_id)
+    return _back(inv_id, ok="Imagen eliminada.")
+
+
+@router.post("/{inv_id}/imagenes")
+async def agregar_imagenes(inv_id: int, fotos: list[UploadFile] = File(default=[]),
+                           titulo: str = Form(""), descripcion: str = Form("")):
+    if core.get_invoice(inv_id) is None:
+        return RedirectResponse("/archivo", 303)
+    fotos = [f for f in fotos if f.filename]
+    if not fotos:
+        return _back(inv_id, error="No subiste imágenes.")
+    new, skipped = [], []
+    for f in fotos[:MAX_UPLOAD_FILES]:
+        data = await f.read(MAX_UPLOAD_BYTES + 1)
+        if len(data) > MAX_UPLOAD_BYTES:
+            skipped.append(f"«{f.filename}» pesa más de 25 MB")
+            continue
+        try:
+            new.append({"title": titulo.strip(), "desc": descripcion.strip(), "bytes": core.shrink_image(data)})
+        except ValueError:
+            skipped.append(f"«{f.filename}» no se pudo leer como imagen")
+    if len(fotos) > MAX_UPLOAD_FILES:
+        skipped.append(f"solo se aceptan {MAX_UPLOAD_FILES} imágenes a la vez")
+    if new:
+        try:
+            core.save_invoice_images(inv_id, new)
+        except Exception as e:
+            return _back(inv_id, error=f"No se pudieron guardar las imágenes: {e}")
+    flash = {}
+    if new:
+        flash["ok"] = "1 imagen agregada." if len(new) == 1 else f"{len(new)} imágenes agregadas."
+    if skipped:
+        flash["error"] = "Se omitió: " + "; ".join(skipped) + "."
+    return _back(inv_id, **flash)

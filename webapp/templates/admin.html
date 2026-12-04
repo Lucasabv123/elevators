@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">
+  <h1>Administración</h1>
+  <p class="muted">Precios de las partes y carga de datos desde Excel.</p>
+</div>
+
+{% if ok %}<p class="alert alert-ok" role="status">{{ ok }}</p>{% endif %}
+{% if error %}<p class="alert alert-error" role="alert">{{ error }}</p>{% endif %}
+
+<section class="card">
+  <h2>Precios</h2>
+  <p class="muted">Edita el costo y la venta de cada parte. El precio con IVA se recalcula solo (venta × 1.15). Una casilla vacía conserva el precio anterior.</p>
+  {% if not rows %}
+  <p class="empty">No hay partes cargadas. Usa «Cargar ahora» más abajo para traerlas desde el Excel.</p>
+  {% else %}
+  <form method="post" action="/admin/precios" class="stack" autocomplete="off">
+    <input type="hidden" name="firma" value="{{ firma }}">
+    <div class="toolbar">
+      <div class="field grow">
+        <label for="filtro">Buscar parte</label>
+        <input id="filtro" type="search" placeholder="Código o descripción" data-filter="#precios tbody tr">
+      </div>
+      <button class="btn btn-primary" type="submit">Guardar cambios</button>
+    </div>
+    <div class="table-wrap tall">
+      <table class="table prices" id="precios">
+        <thead>
+          <tr>
+            <th scope="col">Parte</th>
+            <th scope="col">Descripción</th>
+            <th scope="col" class="num">Costo</th>
+            <th scope="col" class="num">Venta</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+          <tr>
+            <td class="nowrap">{{ r.part_id }}</td>
+            <td>{{ r.description }}</td>
+            <td class="num"><input name="costo_{{ r.n }}" type="number" min="0" step="any" inputmode="decimal" value="{{ r.costo }}" aria-label="Costo de {{ r.part_id }}"></td>
+            <td class="num"><input name="venta_{{ r.n }}" type="number" min="0" step="any" inputmode="decimal" value="{{ r.venta }}" aria-label="Venta de {{ r.part_id }}"></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </form>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Cargar Excel a la base de datos</h2>
+  <p class="muted">Vuelve a cargar todas las partes desde <em>Elevators.xlsx</em>. Reemplaza la lista completa: se pierden los precios editados aquí y los motores agregados a mano.</p>
+  <form method="post" action="/admin/excel"
+        data-confirm="¿Reemplazar todas las partes con las del Excel? Se pierden los precios editados aquí y los motores agregados a mano.">
+    <button class="btn" type="submit">Cargar ahora</button>
+  </form>
+</section>
+{% endblock %}

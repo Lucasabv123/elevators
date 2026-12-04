@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a class="back" href="/archivo">← Archivo</a></p>
+<div class="page-title">
+  <h1>{{ inv.customer }}</h1>
+  <p class="muted">{{ inv.fecha }}{% if inv.ubicacion %} · {{ inv.ubicacion }}{% endif %}</p>
+</div>
+
+{% if ok %}<p class="alert alert-ok" role="status">{{ ok }}</p>{% endif %}
+{% if error %}<p class="alert alert-error" role="alert">{{ error }}</p>{% endif %}
+
+<section class="card">
+  <h2>Cotización</h2>
+  <p>{{ inv.equipo }}</p>
+  <dl class="totals">
+    <div><dt>Total sin IVA</dt><dd>{{ inv.subtotal }}</dd></div>
+    <div><dt>Total con IVA</dt><dd>{{ inv.total }}</dd></div>
+  </dl>
+  {% if not inv.has_quote %}<p class="muted">Esta factura se creó antes de que el sitio guardara los datos de la cotización, por eso no se puede reabrir.</p>{% endif %}
+  <div class="toolbar">
+    <a class="btn btn-primary" href="/archivo/{{ inv.id }}/word" download>Descargar Word</a>
+    {% if inv.has_quote %}<a class="btn" href="/?desde={{ inv.id }}">Reabrir y modificar</a>{% endif %}
+    <span class="muted grow">{{ inv.filename }}</span>
+    <form method="post" action="/archivo/{{ inv.id }}/eliminar"
+          data-confirm="¿Eliminar la factura de {{ inv.customer }}? No se puede deshacer.">
+      <button class="btn btn-danger" type="submit">Eliminar factura</button>
+    </form>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Imágenes guardadas</h2>
+  {% if not images %}
+  <p class="empty">Esta factura no tiene imágenes guardadas.</p>
+  {% else %}
+  <ul class="gallery">
+    {% for im in images %}
+    <li>
+      <a href="/archivo/{{ inv.id }}/imagenes/{{ im.id }}" target="_blank" rel="noopener">
+        <img src="/archivo/{{ inv.id }}/imagenes/{{ im.id }}" alt="{{ im.title or 'Imagen de la factura' }}" loading="lazy">
+      </a>
+      {% if im.title or im.description %}
+      <p class="caption"><strong>{{ im.title }}</strong>{% if im.title and im.description %} — {% endif %}{{ im.description }}</p>
+      {% endif %}
+      <div class="toolbar">
+        <a class="btn btn-small" href="/archivo/{{ inv.id }}/imagenes/{{ im.id }}?descargar=1">Descargar</a>
+        <form method="post" action="/archivo/{{ inv.id }}/imagenes/{{ im.id }}/eliminar"
+              data-confirm="¿Eliminar esta imagen? No se puede deshacer.">
+          <button class="btn btn-small btn-danger" type="submit">Eliminar</button>
+        </form>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  <details class="expander">
+    <summary>Agregar imágenes a esta factura</summary>
+    <form class="stack" method="post" action="/archivo/{{ inv.id }}/imagenes" enctype="multipart/form-data">
+      <div class="field">
+        <label for="fotos">Imágenes (hasta {{ max_files }}, PNG o JPG)</label>
+        <input id="fotos" name="fotos" type="file" accept="image/png,image/jpeg" multiple required>
+      </div>
+      <div class="field">
+        <label for="titulo">Título (opcional)</label>
+        <input id="titulo" name="titulo" type="text" maxlength="200">
+      </div>
+      <div class="field">
+        <label for="descripcion">Descripción (opcional)</label>
+        <textarea id="descripcion" name="descripcion" rows="2" maxlength="2000"></textarea>
+      </div>
+      <div><button class="btn btn-primary" type="submit">Guardar imágenes</button></div>
+    </form>
+  </details>
+</section>
+{% endblock %}

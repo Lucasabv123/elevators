@@ -2,6 +2,30 @@
 
 Streamlit-based invoice generator for elevator components.
 
+## Layout
+
+- `core.py`: the rules, database and Word export. No Streamlit in it.
+- `invoice_app.py`: the Streamlit screens, built on `core.py`.
+- `etl.py`: loads `Elevators.xlsx` into the database.
+- `webapp/`: the new website (FastAPI + plain HTML pages) that will replace the
+  Streamlit screens. It has the same three sections (Generar factura, Archivo,
+  Admin). It is not served yet; the Docker image still starts Streamlit.
+
+## New website
+
+```bash
+SITE_PASSWORD=algo uvicorn webapp.main:app --reload    # http://localhost:8000
+```
+
+- `SITE_PASSWORD`: asked before any page is shown. Falls back to `APP_PASSWORD`.
+  With neither set the site stays closed; `ALLOW_NO_LOGIN=1` opens it for local work.
+- `APP_PASSWORD`: if set and different from `SITE_PASSWORD`, the Admin page asks for it.
+- `SECRET_KEY` (optional): signs the login cookie. Derived from the password if unset.
+- To run it on Render next to the Streamlit site, create a second web service
+  from this repo and set its Docker command to
+  `uvicorn webapp.main:app --host 0.0.0.0 --port $PORT`, with the same
+  `DATABASE_URL` as the first service.
+
 ## Running locally
 
 1. Install dependencies:
@@ -41,11 +65,15 @@ Render deploy hook.
 ## Tests
 
 ```bash
-pip install pytest
+pip install pytest httpx
 pytest -q
 ```
 
 The tests run the app headlessly against a temporary SQLite database.
+`tests/test_core.py` also pins 1,008 quotes (totals, motor, capacity) computed
+from a frozen copy of the parts table, so a code change cannot move a price by
+accident. After a deliberate change to the rules, rebuild them with
+`python tests/quote_cases.py`.
 
 ## Hosting notes
 

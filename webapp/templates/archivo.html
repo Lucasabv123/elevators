@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">
+  <h1>Archivo de facturas</h1>
+  <p class="muted">Consulta, descarga o elimina las cotizaciones guardadas.</p>
+</div>
+
+{% if eliminada %}<p class="alert alert-ok" role="status">Se eliminó la factura de {{ eliminada }}.</p>{% endif %}
+{% if error %}<p class="alert alert-error" role="alert">{{ error }}</p>{% endif %}
+
+<section class="card">
+  <form class="toolbar" method="get" action="/archivo" role="search">
+    <div class="field grow">
+      <label for="q">Buscar por cliente</label>
+      <input id="q" name="q" type="search" value="{{ q }}" placeholder="Nombre del cliente" autocomplete="off">
+    </div>
+    <button class="btn" type="submit">Buscar</button>
+    {% if q %}<a class="btn btn-quiet" href="/archivo">Ver todas</a>{% endif %}
+  </form>
+
+  {% if not rows %}
+    <p class="empty">
+      {% if q %}Ninguna factura guardada tiene un cliente que contenga «{{ q }}».
+      {% elif total == 0 and not error %}Todavía no hay facturas guardadas. Las que generes en «Generar factura» aparecerán aquí.
+      {% endif %}
+    </p>
+  {% else %}
+  <div class="table-wrap">
+    <table class="table table-cards">
+      <thead>
+        <tr>
+          <th scope="col">Fecha</th>
+          <th scope="col">Cliente</th>
+          <th scope="col">Equipo</th>
+          <th scope="col" class="num">Subtotal</th>
+          <th scope="col" class="num">Total con IVA</th>
+          <th scope="col"><span class="sr-only">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td data-label="Fecha" class="nowrap">{{ r.fecha }}</td>
+          <td data-label="Cliente" class="cell-main">
+            <a class="row-link" href="/archivo/{{ r.id }}">{{ r.customer }}</a>
+            {% if r.ubicacion %}<div class="muted">{{ r.ubicacion }}</div>{% endif %}
+          </td>
+          <td data-label="Equipo" class="muted">{{ r.equipo }}</td>
+          <td data-label="Subtotal" class="num">{{ r.subtotal }}</td>
+          <td data-label="Total con IVA" class="num strong">{{ r.total }}</td>
+          <td class="actions">
+            <a class="btn btn-small" href="/archivo/{{ r.id }}/word" download>Descargar Word</a>
+            {% if r.has_quote %}<a class="btn btn-small" href="/?desde={{ r.id }}">Reabrir</a>{% endif %}
+            <a class="btn btn-small btn-quiet" href="/archivo/{{ r.id }}">Ver</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="toolbar">
+    <p class="muted">
+      {% if q %}{{ rows|length }} con «{{ q }}»{% else %}Mostrando {{ rows|length }} de {{ total }}{% endif %}
+    </p>
+    {% if more %}<a class="btn" href="/archivo?n={{ more }}{% if q %}&q={{ q|urlencode }}{% endif %}">Ver más</a>{% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

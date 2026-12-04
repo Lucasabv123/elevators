@@ -1,0 +1,79 @@
+part_id,description,costo,venta,iva,qty_formula,condition_expr,prompt_key,weight,unit_weight
+AKIS 6.1KW GEAR,MOTOR 1000KG 6.1KW GEARLEES,1622.23,3022.22,3475.5529999999994,1,gearless and not hydraulic_cylinder and (not machine_room),not machine_room,1000kg,1000.0
+AKIS 7.8 GEAR,MOTOR 1275KG 1M/S GEARLESS,1786.9,3200.0,3679.9999999999995,1,gearless and not hydraulic_cylinder and (not machine_room),not machine_room,1275kg,1275.0
+AKIS-MF1- 7.5KW,MOTOR 1 M/S 800KG 220-380V/50HZ 400*5*10 Gearbox,1024.57,3111.11,3577.7765,1,(not gearless) and not hydraulic_cylinder and machine_room,machine_room,800kg,800.0
+AKIS-MR2 3.9KW,MOTOR AKIS IMANES PERMANENTES 630 KG 1 M/S 3.9 KW GEARLESS,1446.253333,2682.72,3085.1279999999997,1,gearless and not hydraulic_cylinder and (not machine_room),not machine_room,630kg,630.0
+AKIS-VF3 9KW,MOTOR 1M/S 1125KG 220/380V/50HZ 500*6*10 GearBOx,1480.34,3466.67,3986.6704999999997,1,(not gearless) and not hydraulic_cylinder and machine_room,machine_room,1125kg,1125.0
+AKIS-VF3X 9KW,MOTOR 0.71M/S 990KG DOBLE TAMBOR 400*10 no buufer plasrtico,2534.173333,3913.04,4499.995999999999,1 if 6 < P < 10 else 0,machine_room and not hydraulic_cylinder,machine_room,990kg,990.0
+AKIS-ZF603KW/DT,MOTOR DOBLE TAMBOR 0.46M/S 250KG no buffer plastico,1036.77,2044.45,2351.1175,1 if P <=3 else 0,machine_room and not hydraulic_cylinder,machine_room,250kg,250.0
+AKISMF15.5KW380,MOTOR 1 M/S 630 KG 220V/380V 50 HZ 425*5*10MM GEARBOX,1157.705,2500.0,2875.0,1,(not gearless) and not hydraulic_cylinder and machine_room,machine_room,630kg,630.0
+MASC01,MOTOR DE TRACCION 250KG ;0.4M/S 220V ; 50HZ,1115.56,2200.0,2530.0,1,(not gearless) and not hydraulic_cylinder and (not machine_room),not machine_room,250kg,250.0
+MCK100,MOTOR GEARLESS 450KG- 220V 1.0M/S,1046.06,2500.0,2875.0,1,gearless and not hydraulic_cylinder and (not machine_room),not machine_room,450kg,450.0
+MF200,MOTOR GEARLESS 450KG CON CUARTO DE MAQUINAS,1077.39,2591.3,2979.995,1,gearless and not hydraulic_cylinder and machine_room,machine_room,450kg,450.0
+MF201,MOTOR GEARLESS 630KG CON CUARTO DE MAQUINAS,1143.35,2678.27,3080.0105,1,gearless and not hydraulic_cylinder and machine_room,machine_room,630kg,630.0
+MF300,MOTOR GEARLESS 800KG CON CUARTO DE MAQUINAS,1181.83,2765.22,3180.0029999999997,1,gearless and not hydraulic_cylinder and machine_room,machine_room,800kg,800.0
+MF301,MOTOR GEARLESS 1000KG CON CUARTO DE MAQUINAS,1221.0,2852.17,3279.9955,1,gearless and not hydraulic_cylinder and machine_room,machine_room,1000kg,1000.0
+MCK200,MOTOR GEARLESS 630KG- 220V 1.0M/S,1154.93,2290.14,2633.6609999999996,1,gearless and not hydraulic_cylinder and (not machine_room),not machine_room,630kg,630.0
+CONT002,CONTROL HEYTECH 7.5kw sin encoder,1170.92,1614.16,1856.2839999999999,1,"control_type == ""Heytech"" and not hydraulic_cylinder and not encoder",encoder_option,,
+CONT004,Control Heytech para hidraulico,532.89,764.51,879.1864999999999,1,"control_type == ""Heytech"" and hydraulic_cylinder",,,
+CONT003,CONTROL HEYTECH 7.5kw con encoder,1444.15,1856.4,2134.86,1,"control_type == ""Heytech"" and not hydraulic_cylinder and encoder",encoder_option,,
+NICE-CBI-B-4007,CONTROL MONARCH DE CABINA  5.5KW 220V  NICE L-C-4007 - 3000,1170.92,1940.0,2231.0,1 if 2<P<=6 else 0,"control_type ==  ""Monarch""",encoder_option,,
+NICE-CBI-B-F15,CONTROL MONARCH DE CABINA  7.5KW 3 FASES 220V  NICE L-C-4015 - 3000,1190.0,2869.57,3300.0054999999998,1 if 7<= P < 13 else 0,"control_type ==  ""Monarch""",encoder_option,,
+SOYAL,CONTROL MONARCH DE CABINA  11KW 3 FASES 220V  NICE L-C-4018 - 3000,1163.49,2956.52,3399.9979999999996,1 if 12 < P <14 else 0,"control_type ==  ""Monarch""",encoder_option,,
+SOYAL,CONTROL DE ACCESO MARCA SOYAL CON TARJETAS INTERNAS + INSTALACION,290.0,380.0,436.99999999999994,1,1,acces_control ,,
+PGUAYLLABAMBA,PUERTAS MANUALES + MARCOS PARA ENTRADA DE 700,201.5,403.0,463.45,F,"door_type == ""manuales""",,,
+ON-01 LIFT CAM,CUÑA RETRACTIL,69.69,231.11,265.7765,1,"F>=3 and door_type==""manuales""",,,
+ASC130,MONARCH  MCTC-PG-A2  ENCODER con cuarto,36.6,67.34,77.441,1,"control_type ==  ""Monarch"" and machine_room",machine_room,,
+ASC 056,POLEA DEFLACTORA 400*5*10 METALICA sin cuarto,109.0,200.56,230.64399999999998,2 if (hydraulic_cylinder or ((P <= 3) or (6 < P < 10))) else 3,(not machine_room) and is_double_drum,,,
+ASCP136,MARCOS+PUERTAS CABECERO IZQUIERDO 1000,182.813333,375.0,431.24999999999994,F,"door_type == ""automaticas""",,,
+ASC052,OPERADOR 1000 MM  IZQ  MITSU,533.625,1304.35,1500.0024999999998,1,"door_type == ""automaticas""",,,
+ASCP052,PUERTAS OPERADOR 1000 MM IZQUIERDO,99.29,275.0,316.25,1,"door_type == ""automaticas""",,,
+ASC136,CABECERO 1000 MM  IZQUIERDO MITSUBISHI,126.9125,326.93,375.9695,F,"door_type == ""automaticas""",,,
+03.G5.AAM94.BIV,"CORTINA  INFRAROJA MARCA WECO  17 DIODOS, ALIMENTACION 110V Y 220V",50.15873,114.0,131.1,1,1,,,
+05.BNE.END.KIT.,KIT DE CONECTORES PARA LUZ LED,4.2275,9.2,10.579999999999998,1,1,,,
+ALGAL14,ALAMBRE GALVANIZADO #14 2.15MM,2.2,4.07,4.6805,1,1,,,
+ASC 002,CLIP RIELES PLANAS,0.3,0.8,0.9199999999999999,ceil(4*F),1,,,
+ASC 001,SERVICIO DE EMERGENCIA  DE ASCENSORES,19.0,34.96,40.204,1,1,,,
+ASC086,INDUCTOR TIPO LAPIZ MONOESTABLE,13.708636,32.86,37.788999999999994,2,1,,,
+ASC089,BANCADA DE MOTOR,460.0,460.0,529.0,0 if hydraulic_cylinder else 1,1,,,
+ASC112,GUIA DE CABLE AMARILLO,2.99,13.4,15.409999999999998,2,1,,,
+ASC131,CABLE DE ACERO # 8 MM,0.44,1.6,1.8399999999999999,8.33*F,not machine_room,,,
+ASC132,CABLE DE ACERO # 10 MM,2.27,4.19,4.8185,1.4*F,machine_room,,,
+ASC151,MCTC-CTW-A9 CAJA DE INSPECCION,157.993333,401.79,462.0585,1,1,,,
+ASC217,VENTILADOR 110V,13.10875,53.57,61.60549999999999,1,1,,,
+ASC287,INTERCOMUNICADOR DOBLE,56.095,98.57,113.35549999999998,0 if hydraulic_cylinder else 1,1,,,
+ASC475,BOTONERA DE HALL FLECHA ARRIBA,45.5,100.0,114.99999999999999,F,1,,,
+ASC492,FINAL DE CARRERA  CONTACTO CERRADO,2.3318,7.83,9.0045,6,1,,,
+ASC522,ARD 11 KW,427.0,736.0,846.4,0 if hydraulic_cylinder else 1,1,,,
+ASC564,BATERIA RECARGABLE,14.5,40.87,47.000499999999995,1,1,,,
+ASCC3,CONECTORES DE BOTONES,0.016983,2.23,2.5645,ceil(3*F),1,,,
+ASCO005,IMAN POR METROS,1.159999,16.43,18.894499999999997,ceil(0.5*F),1,,,
+BRA001, BRACKET DE CONTRAPESO,13.8,17.95,20.6425,0 if (hydraulic_cylinder or (P <= 3 or (6 < P < 10))) else 12,True and is_double_drum,,,
+BRA002, BRACKET DE CARRO,13.8,17.96,20.654,12,1,,,
+BTD-55,CILINDRO HIDRAULICO 70/5/RS/DU/1/2000,1012.0,1914.0,2201.1,1 if  P <=3 and F <=3 else 0,hydraulic_cylinder ,,,
+CAJANAC,STOP PARA FOSO,15.65,35.71,41.0665,0 if hydraulic_cylinder else 1,1,,,
+CAMS01,CAMISA DE TRABAJO JEAN,11.55,12.24,14.075999999999999,2,1,,,
+ELEASC002,CORTINAS  INFRAROJOS MZ 220,60.0,120.0,138.0,1,1,,,
+ELEASC020,CABLE  VIAJERO 24 HILOS,3.694472,8.52,9.797999999999998,ceil(5*F),1,,,
+ESBASC028,BUFER PLASTICO,7.25,31.25,35.9375,1 if not hydraulic_cylinder and ((P <= 3) or (6 < P < 10)) else 0,1,,,
+ESBASC029,BUFER HIDRAULICO 1M/S,31.195667,84.82,97.54299999999998,0 if hydraulic_cylinder else 1,1,,,
+ESMASC001,EQUIPO DE SEGURIDAD(MORDAZA)  10 MM,100.704865,321.74,370.001,0 if hydraulic_cylinder else 1,1,,,
+ESRASC109,REGULADOR DE VELOCIDAD 1M/S,82.357,357.14,410.71099999999996,0 if hydraulic_cylinder else 1,1,,,
+FEASC013,TEMPLADORES M8,3.872404,16.07,18.4805,2 if (hydraulic_cylinder or (P <= 3 or (6 < P < 10))) else 10,machine_room and is_double_drum,,,
+FEASC014,TEMPLADORES M10,3.12,19.57,22.505499999999998,10,machine_room,,,
+FEASC022,RIEL DE 10MM*75MM*62MM (RIEL) CABINA + EMPALME +  TORNILLOS,36.583019,104.35,120.00249999999998,0 if (not hydraulic_cylinder or (P <= 3 or (6 < P < 10))) else ceil(1.4 * F),True and is_double_drum,,,
+FEASC023,RIEL  DE 16MM*90MM*78MM + ACOPLES + TORNILLOS,56.479195,140.18,161.207,ceil(1.4 * F) if (not hydraulic_cylinder or (P <= 3 or (6 < P < 10))) else 0,True and is_double_drum,,,
+GYE02,INSTALACION MECANICA ASCENSOR HIDRAULICO,350.0,350.0,350.0,2 if hydraulic_cylinder else 0,1,,,
+GYE01,INSTALACION MECANICA ASCENSOR,400.0,400.0,400.0,0 if hydraulic_cylinder else F,1,,,
+HOT122,BOTONERA DE CABINA,240.5,358.8,412.62,1,1,,,
+ICM-402,PROTECTOR DE FASES SUPERV.3F,112.0,112.32,129.16799999999998,0 if hydraulic_cylinder else 1,1,,,
+LURI 24,CAUCHOS ALZA CABINA LLANTA,13.5,16.56,19.043999999999997,4,1,,,
+LURI 33,"TEMPLADOR OJO Y GANCHO TOOLCRAFT 3/8"" 20",5.89,8.28,9.521999999999998,2,1,,,
+LURI 7,TRANSFORMADOR 220 UPR / 110  USEC /120U,60.0,134.78,154.99699999999999,1,1,,,
+ONKP-01CAR,ZAPATA DE CARRO 10MM,8.71,21.74,25.000999999999998,4,1,,,
+ONY-01,ACEITERO PEQUEÑO,3.55,8.48,9.751999999999999,2 if hydraulic_cylinder or ((P <= 3) or (6 < P < 10)) else 4,True and is_double_drum,,,
+TARJ20,TARJETA DE PROXIMIDAD ESTANDAR 256L,0.5,2.5,2.875,0 if (hydraulic_cylinder or (P <= 3 or (6 < P < 10))) else 20,True and is_double_drum,,,
+PESASKMON,PESAS,80.0,80.0,92.0,0 if (hydraulic_cylinder or ((P <= 3) or (6 < P < 10))) else F,True and is_double_drum,,,
+QT005,ACEITE 90,3.5,6.0,6.8999999999999995,1,1,,,
+ELE,PARTE LECTRICA,250.0,250.0,250.0,F,1,,,
+ACETH,Aceite hidraulico L,3.0,6.0,6.8999999999999995,40 if hydraulic_cylinder else 0,1,,,

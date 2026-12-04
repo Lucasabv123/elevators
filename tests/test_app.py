@@ -24,10 +24,12 @@ def db(tmp_path, monkeypatch):
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{path}")
     monkeypatch.delenv("APP_PASSWORD", raising=False)
     sys.modules.pop("etl", None)          # etl builds the engine at import time
+    sys.modules.pop("core", None)         # core keeps a reference to that engine
     st.cache_data.clear()
     st.cache_resource.clear()
     yield str(path)
     sys.modules.pop("etl", None)
+    sys.modules.pop("core", None)
     st.cache_data.clear()
     st.cache_resource.clear()
 

@@ -1,0 +1,8066 @@
+{
+"P1 F2 room=0 gearless=0 automaticas Heytech enc=0 hyd=0": [
+13740.73,
+15410.11,
+44,
+111,
+250.0,
+"MASC01"
+],
+"P1 F2 room=0 gearless=0 automaticas Heytech enc=0 hyd=1": [
+10967.53,
+12235.93,
+37,
+143,
+null,
+""
+],
+"P1 F2 room=0 gearless=0 automaticas Heytech enc=1 hyd=0": [
+13982.97,
+15688.69,
+44,
+111,
+250.0,
+"MASC01"
+],
+"P1 F2 room=0 gearless=0 automaticas Heytech enc=1 hyd=1": [
+10967.53,
+12235.93,
+37,
+143,
+null,
+""
+],
+"P1 F2 room=0 gearless=0 automaticas Monarch enc=0 hyd=0": [
+12126.57,
+13553.83,
+43,
+110,
+250.0,
+"MASC01"
+],
+"P1 F2 room=0 gearless=0 automaticas Monarch enc=0 hyd=1": [
+10203.02,
+11356.75,
+36,
+142,
+null,
+""
+],
+"P1 F2 room=0 gearless=0 manuales Heytech enc=0 hyd=0": [
+11563.52,
+12906.32,
+41,
+107,
+250.0,
+"MASC01"
+],
+"P1 F2 room=0 gearless=0 manuales Heytech enc=0 hyd=1": [
+8790.32,
+9732.14,
+34,
+139,
+null,
+""
+],
+"P1 F2 room=0 gearless=0 manuales Heytech enc=1 hyd=0": [
+11805.76,
+13184.9,
+41,
+107,
+250.0,
+"MASC01"
+],
+"P1 F2 room=0 gearless=0 manuales Heytech enc=1 hyd=1": [
+8790.32,
+9732.14,
+34,
+139,
+null,
+""
+],
+"P1 F2 room=0 gearless=0 manuales Monarch enc=0 hyd=0": [
+9949.36,
+11050.04,
+40,
+106,
+250.0,
+"MASC01"
+],
+"P1 F2 room=0 gearless=0 manuales Monarch enc=0 hyd=1": [
+8025.81,
+8852.96,
+33,
+138,
+null,
+""
+],
+"P1 F2 room=0 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+10757.52,
+11979.42,
+40,
+105,
+250.0,
+"MASC01"
+],
+"P1 F2 room=0 gearless=0 sin_puertas Heytech enc=0 hyd=1": [
+7984.32,
+8805.24,
+33,
+137,
+null,
+""
+],
+"P1 F2 room=0 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+10999.76,
+12258.0,
+40,
+105,
+250.0,
+"MASC01"
+],
+"P1 F2 room=0 gearless=0 sin_puertas Heytech enc=1 hyd=1": [
+7984.32,
+8805.24,
+33,
+137,
+null,
+""
+],
+"P1 F2 room=0 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+9143.36,
+10123.14,
+39,
+104,
+250.0,
+"MASC01"
+],
+"P1 F2 room=0 gearless=0 sin_puertas Monarch enc=0 hyd=1": [
+7219.81,
+7926.06,
+32,
+136,
+null,
+""
+],
+"P1 F2 room=0 gearless=1 automaticas Heytech enc=0 hyd=0": [
+14040.73,
+15755.11,
+44,
+111,
+450.0,
+"MCK100"
+],
+"P1 F2 room=0 gearless=1 automaticas Heytech enc=0 hyd=1": [
+10967.53,
+12235.93,
+37,
+143,
+null,
+""
+],
+"P1 F2 room=0 gearless=1 automaticas Heytech enc=1 hyd=0": [
+14282.97,
+16033.69,
+44,
+111,
+450.0,
+"MCK100"
+],
+"P1 F2 room=0 gearless=1 automaticas Heytech enc=1 hyd=1": [
+10967.53,
+12235.93,
+37,
+143,
+null,
+""
+],
+"P1 F2 room=0 gearless=1 automaticas Monarch enc=0 hyd=0": [
+12426.57,
+13898.83,
+43,
+110,
+450.0,
+"MCK100"
+],
+"P1 F2 room=0 gearless=1 automaticas Monarch enc=0 hyd=1": [
+10203.02,
+11356.75,
+36,
+142,
+null,
+""
+],
+"P1 F2 room=0 gearless=1 manuales Heytech enc=0 hyd=0": [
+11863.52,
+13251.32,
+41,
+107,
+450.0,
+"MCK100"
+],
+"P1 F2 room=0 gearless=1 manuales Heytech enc=0 hyd=1": [
+8790.32,
+9732.14,
+34,
+139,
+null,
+""
+],
+"P1 F2 room=0 gearless=1 manuales Heytech enc=1 hyd=0": [
+12105.76,
+13529.9,
+41,
+107,
+450.0,
+"MCK100"
+],
+"P1 F2 room=0 gearless=1 manuales Heytech enc=1 hyd=1": [
+8790.32,
+9732.14,
+34,
+139,
+null,
+""
+],
+"P1 F2 room=0 gearless=1 manuales Monarch enc=0 hyd=0": [
+10249.36,
+11395.04,
+40,
+106,
+450.0,
+"MCK100"
+],
+"P1 F2 room=0 gearless=1 manuales Monarch enc=0 hyd=1": [
+8025.81,
+8852.96,
+33,
+138,
+null,
+""
+],
+"P1 F2 room=0 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+11057.52,
+12324.42,
+40,
+105,
+450.0,
+"MCK100"
+],
+"P1 F2 room=0 gearless=1 sin_puertas Heytech enc=0 hyd=1": [
+7984.32,
+8805.24,
+33,
+137,
+null,
+""
+],
+"P1 F2 room=0 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+11299.76,
+12603.0,
+40,
+105,
+450.0,
+"MCK100"
+],
+"P1 F2 room=0 gearless=1 sin_puertas Heytech enc=1 hyd=1": [
+7984.32,
+8805.24,
+33,
+137,
+null,
+""
+],
+"P1 F2 room=0 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+9443.36,
+10468.14,
+39,
+104,
+450.0,
+"MCK100"
+],
+"P1 F2 room=0 gearless=1 sin_puertas Monarch enc=0 hyd=1": [
+7219.81,
+7926.06,
+32,
+136,
+null,
+""
+],
+"P1 F2 room=1 gearless=0 automaticas Heytech enc=0 hyd=0": [
+14233.3,
+15976.57,
+48,
+114,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F2 room=1 gearless=0 automaticas Heytech enc=0 hyd=1": [
+11146.01,
+12441.19,
+38,
+139,
+null,
+""
+],
+"P1 F2 room=1 gearless=0 automaticas Heytech enc=1 hyd=0": [
+14475.54,
+16255.15,
+48,
+114,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F2 room=1 gearless=0 automaticas Heytech enc=1 hyd=1": [
+11146.01,
+12441.19,
+38,
+139,
+null,
+""
+],
+"P1 F2 room=1 gearless=0 automaticas Monarch enc=0 hyd=0": [
+12686.48,
+14197.73,
+48,
+114,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F2 room=1 gearless=0 automaticas Monarch enc=0 hyd=1": [
+10448.84,
+11639.44,
+38,
+139,
+null,
+""
+],
+"P1 F2 room=1 gearless=0 manuales Heytech enc=0 hyd=0": [
+12056.09,
+13472.78,
+45,
+110,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F2 room=1 gearless=0 manuales Heytech enc=0 hyd=1": [
+8968.8,
+9937.4,
+35,
+135,
+null,
+""
+],
+"P1 F2 room=1 gearless=0 manuales Heytech enc=1 hyd=0": [
+12298.33,
+13751.35,
+45,
+110,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F2 room=1 gearless=0 manuales Heytech enc=1 hyd=1": [
+8968.8,
+9937.4,
+35,
+135,
+null,
+""
+],
+"P1 F2 room=1 gearless=0 manuales Monarch enc=0 hyd=0": [
+10509.27,
+11693.94,
+45,
+110,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F2 room=1 gearless=0 manuales Monarch enc=0 hyd=1": [
+8271.63,
+9135.65,
+35,
+135,
+null,
+""
+],
+"P1 F2 room=1 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+11250.09,
+12545.88,
+44,
+108,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F2 room=1 gearless=0 sin_puertas Heytech enc=0 hyd=1": [
+8162.8,
+9010.49,
+34,
+133,
+null,
+""
+],
+"P1 F2 room=1 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+11492.33,
+12824.45,
+44,
+108,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F2 room=1 gearless=0 sin_puertas Heytech enc=1 hyd=1": [
+8162.8,
+9010.49,
+34,
+133,
+null,
+""
+],
+"P1 F2 room=1 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+9703.27,
+10767.04,
+44,
+108,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F2 room=1 gearless=0 sin_puertas Monarch enc=0 hyd=1": [
+7465.63,
+8208.75,
+34,
+133,
+null,
+""
+],
+"P1 F2 room=1 gearless=1 automaticas Heytech enc=0 hyd=0": [
+14233.3,
+15976.57,
+48,
+114,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F2 room=1 gearless=1 automaticas Heytech enc=0 hyd=1": [
+11146.01,
+12441.19,
+38,
+139,
+null,
+""
+],
+"P1 F2 room=1 gearless=1 automaticas Heytech enc=1 hyd=0": [
+14475.54,
+16255.15,
+48,
+114,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F2 room=1 gearless=1 automaticas Heytech enc=1 hyd=1": [
+11146.01,
+12441.19,
+38,
+139,
+null,
+""
+],
+"P1 F2 room=1 gearless=1 automaticas Monarch enc=0 hyd=0": [
+12686.48,
+14197.73,
+48,
+114,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F2 room=1 gearless=1 automaticas Monarch enc=0 hyd=1": [
+10448.84,
+11639.44,
+38,
+139,
+null,
+""
+],
+"P1 F2 room=1 gearless=1 manuales Heytech enc=0 hyd=0": [
+12056.09,
+13472.78,
+45,
+110,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F2 room=1 gearless=1 manuales Heytech enc=0 hyd=1": [
+8968.8,
+9937.4,
+35,
+135,
+null,
+""
+],
+"P1 F2 room=1 gearless=1 manuales Heytech enc=1 hyd=0": [
+12298.33,
+13751.35,
+45,
+110,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F2 room=1 gearless=1 manuales Heytech enc=1 hyd=1": [
+8968.8,
+9937.4,
+35,
+135,
+null,
+""
+],
+"P1 F2 room=1 gearless=1 manuales Monarch enc=0 hyd=0": [
+10509.27,
+11693.94,
+45,
+110,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F2 room=1 gearless=1 manuales Monarch enc=0 hyd=1": [
+8271.63,
+9135.65,
+35,
+135,
+null,
+""
+],
+"P1 F2 room=1 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+11250.09,
+12545.88,
+44,
+108,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F2 room=1 gearless=1 sin_puertas Heytech enc=0 hyd=1": [
+8162.8,
+9010.49,
+34,
+133,
+null,
+""
+],
+"P1 F2 room=1 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+11492.33,
+12824.45,
+44,
+108,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F2 room=1 gearless=1 sin_puertas Heytech enc=1 hyd=1": [
+8162.8,
+9010.49,
+34,
+133,
+null,
+""
+],
+"P1 F2 room=1 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+9703.27,
+10767.04,
+44,
+108,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F2 room=1 gearless=1 sin_puertas Monarch enc=0 hyd=1": [
+7465.63,
+8208.75,
+34,
+133,
+null,
+""
+],
+"P1 F3 room=0 gearless=0 automaticas Heytech enc=0 hyd=0": [
+15274.38,
+17076.31,
+44,
+137,
+250.0,
+"MASC01"
+],
+"P1 F3 room=0 gearless=0 automaticas Heytech enc=0 hyd=1": [
+12101.18,
+13502.13,
+37,
+168,
+null,
+""
+],
+"P1 F3 room=0 gearless=0 automaticas Heytech enc=1 hyd=0": [
+15516.62,
+17354.89,
+44,
+137,
+250.0,
+"MASC01"
+],
+"P1 F3 room=0 gearless=0 automaticas Heytech enc=1 hyd=1": [
+12101.18,
+13502.13,
+37,
+168,
+null,
+""
+],
+"P1 F3 room=0 gearless=0 automaticas Monarch enc=0 hyd=0": [
+13660.22,
+15220.03,
+43,
+136,
+250.0,
+"MASC01"
+],
+"P1 F3 room=0 gearless=0 automaticas Monarch enc=0 hyd=1": [
+11336.67,
+12622.95,
+36,
+167,
+null,
+""
+],
+"P1 F3 room=0 gearless=0 manuales Heytech enc=0 hyd=0": [
+13029.35,
+14494.53,
+42,
+133,
+250.0,
+"MASC01"
+],
+"P1 F3 room=0 gearless=0 manuales Heytech enc=0 hyd=1": [
+9856.15,
+10920.35,
+35,
+164,
+null,
+""
+],
+"P1 F3 room=0 gearless=0 manuales Heytech enc=1 hyd=0": [
+13271.59,
+14773.1,
+42,
+133,
+250.0,
+"MASC01"
+],
+"P1 F3 room=0 gearless=0 manuales Heytech enc=1 hyd=1": [
+9856.15,
+10920.35,
+35,
+164,
+null,
+""
+],
+"P1 F3 room=0 gearless=0 manuales Monarch enc=0 hyd=0": [
+11415.19,
+12638.24,
+41,
+132,
+250.0,
+"MASC01"
+],
+"P1 F3 room=0 gearless=0 manuales Monarch enc=0 hyd=1": [
+9091.64,
+10041.16,
+34,
+163,
+null,
+""
+],
+"P1 F3 room=0 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+11589.24,
+12838.4,
+40,
+129,
+250.0,
+"MASC01"
+],
+"P1 F3 room=0 gearless=0 sin_puertas Heytech enc=0 hyd=1": [
+8416.04,
+9264.22,
+33,
+160,
+null,
+""
+],
+"P1 F3 room=0 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+11831.48,
+13116.98,
+40,
+129,
+250.0,
+"MASC01"
+],
+"P1 F3 room=0 gearless=0 sin_puertas Heytech enc=1 hyd=1": [
+8416.04,
+9264.22,
+33,
+160,
+null,
+""
+],
+"P1 F3 room=0 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+9975.08,
+10982.12,
+39,
+128,
+250.0,
+"MASC01"
+],
+"P1 F3 room=0 gearless=0 sin_puertas Monarch enc=0 hyd=1": [
+7651.53,
+8385.03,
+32,
+159,
+null,
+""
+],
+"P1 F3 room=0 gearless=1 automaticas Heytech enc=0 hyd=0": [
+15574.38,
+17421.31,
+44,
+137,
+450.0,
+"MCK100"
+],
+"P1 F3 room=0 gearless=1 automaticas Heytech enc=0 hyd=1": [
+12101.18,
+13502.13,
+37,
+168,
+null,
+""
+],
+"P1 F3 room=0 gearless=1 automaticas Heytech enc=1 hyd=0": [
+15816.62,
+17699.89,
+44,
+137,
+450.0,
+"MCK100"
+],
+"P1 F3 room=0 gearless=1 automaticas Heytech enc=1 hyd=1": [
+12101.18,
+13502.13,
+37,
+168,
+null,
+""
+],
+"P1 F3 room=0 gearless=1 automaticas Monarch enc=0 hyd=0": [
+13960.22,
+15565.03,
+43,
+136,
+450.0,
+"MCK100"
+],
+"P1 F3 room=0 gearless=1 automaticas Monarch enc=0 hyd=1": [
+11336.67,
+12622.95,
+36,
+167,
+null,
+""
+],
+"P1 F3 room=0 gearless=1 manuales Heytech enc=0 hyd=0": [
+13329.35,
+14839.53,
+42,
+133,
+450.0,
+"MCK100"
+],
+"P1 F3 room=0 gearless=1 manuales Heytech enc=0 hyd=1": [
+9856.15,
+10920.35,
+35,
+164,
+null,
+""
+],
+"P1 F3 room=0 gearless=1 manuales Heytech enc=1 hyd=0": [
+13571.59,
+15118.1,
+42,
+133,
+450.0,
+"MCK100"
+],
+"P1 F3 room=0 gearless=1 manuales Heytech enc=1 hyd=1": [
+9856.15,
+10920.35,
+35,
+164,
+null,
+""
+],
+"P1 F3 room=0 gearless=1 manuales Monarch enc=0 hyd=0": [
+11715.19,
+12983.24,
+41,
+132,
+450.0,
+"MCK100"
+],
+"P1 F3 room=0 gearless=1 manuales Monarch enc=0 hyd=1": [
+9091.64,
+10041.16,
+34,
+163,
+null,
+""
+],
+"P1 F3 room=0 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+11889.24,
+13183.4,
+40,
+129,
+450.0,
+"MCK100"
+],
+"P1 F3 room=0 gearless=1 sin_puertas Heytech enc=0 hyd=1": [
+8416.04,
+9264.22,
+33,
+160,
+null,
+""
+],
+"P1 F3 room=0 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+12131.48,
+13461.98,
+40,
+129,
+450.0,
+"MCK100"
+],
+"P1 F3 room=0 gearless=1 sin_puertas Heytech enc=1 hyd=1": [
+8416.04,
+9264.22,
+33,
+160,
+null,
+""
+],
+"P1 F3 room=0 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+10275.08,
+11327.12,
+39,
+128,
+450.0,
+"MCK100"
+],
+"P1 F3 room=0 gearless=1 sin_puertas Monarch enc=0 hyd=1": [
+7651.53,
+8385.03,
+32,
+159,
+null,
+""
+],
+"P1 F3 room=1 gearless=0 automaticas Heytech enc=0 hyd=0": [
+16042.89,
+17960.1,
+48,
+136,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F3 room=1 gearless=0 automaticas Heytech enc=0 hyd=1": [
+12275.24,
+13702.3,
+38,
+158,
+null,
+""
+],
+"P1 F3 room=1 gearless=0 automaticas Heytech enc=1 hyd=0": [
+16285.13,
+18238.67,
+48,
+136,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F3 room=1 gearless=0 automaticas Heytech enc=1 hyd=1": [
+12275.24,
+13702.3,
+38,
+158,
+null,
+""
+],
+"P1 F3 room=1 gearless=0 automaticas Monarch enc=0 hyd=0": [
+14496.07,
+16181.26,
+48,
+136,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F3 room=1 gearless=0 automaticas Monarch enc=0 hyd=1": [
+11578.07,
+12900.56,
+38,
+158,
+null,
+""
+],
+"P1 F3 room=1 gearless=0 manuales Heytech enc=0 hyd=0": [
+13797.86,
+15378.31,
+46,
+132,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F3 room=1 gearless=0 manuales Heytech enc=0 hyd=1": [
+10030.21,
+11120.52,
+36,
+154,
+null,
+""
+],
+"P1 F3 room=1 gearless=0 manuales Heytech enc=1 hyd=0": [
+14040.1,
+15656.89,
+46,
+132,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F3 room=1 gearless=0 manuales Heytech enc=1 hyd=1": [
+10030.21,
+11120.52,
+36,
+154,
+null,
+""
+],
+"P1 F3 room=1 gearless=0 manuales Monarch enc=0 hyd=0": [
+12251.04,
+13599.47,
+46,
+132,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F3 room=1 gearless=0 manuales Monarch enc=0 hyd=1": [
+9333.04,
+10318.77,
+36,
+154,
+null,
+""
+],
+"P1 F3 room=1 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+12357.75,
+13722.19,
+44,
+128,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F3 room=1 gearless=0 sin_puertas Heytech enc=0 hyd=1": [
+8590.1,
+9464.39,
+34,
+150,
+null,
+""
+],
+"P1 F3 room=1 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+12599.99,
+14000.76,
+44,
+128,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F3 room=1 gearless=0 sin_puertas Heytech enc=1 hyd=1": [
+8590.1,
+9464.39,
+34,
+150,
+null,
+""
+],
+"P1 F3 room=1 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+10810.93,
+11943.34,
+44,
+128,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F3 room=1 gearless=0 sin_puertas Monarch enc=0 hyd=1": [
+7892.93,
+8662.64,
+34,
+150,
+null,
+""
+],
+"P1 F3 room=1 gearless=1 automaticas Heytech enc=0 hyd=0": [
+16042.89,
+17960.1,
+48,
+136,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F3 room=1 gearless=1 automaticas Heytech enc=0 hyd=1": [
+12275.24,
+13702.3,
+38,
+158,
+null,
+""
+],
+"P1 F3 room=1 gearless=1 automaticas Heytech enc=1 hyd=0": [
+16285.13,
+18238.67,
+48,
+136,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F3 room=1 gearless=1 automaticas Heytech enc=1 hyd=1": [
+12275.24,
+13702.3,
+38,
+158,
+null,
+""
+],
+"P1 F3 room=1 gearless=1 automaticas Monarch enc=0 hyd=0": [
+14496.07,
+16181.26,
+48,
+136,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F3 room=1 gearless=1 automaticas Monarch enc=0 hyd=1": [
+11578.07,
+12900.56,
+38,
+158,
+null,
+""
+],
+"P1 F3 room=1 gearless=1 manuales Heytech enc=0 hyd=0": [
+13797.86,
+15378.31,
+46,
+132,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F3 room=1 gearless=1 manuales Heytech enc=0 hyd=1": [
+10030.21,
+11120.52,
+36,
+154,
+null,
+""
+],
+"P1 F3 room=1 gearless=1 manuales Heytech enc=1 hyd=0": [
+14040.1,
+15656.89,
+46,
+132,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F3 room=1 gearless=1 manuales Heytech enc=1 hyd=1": [
+10030.21,
+11120.52,
+36,
+154,
+null,
+""
+],
+"P1 F3 room=1 gearless=1 manuales Monarch enc=0 hyd=0": [
+12251.04,
+13599.47,
+46,
+132,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F3 room=1 gearless=1 manuales Monarch enc=0 hyd=1": [
+9333.04,
+10318.77,
+36,
+154,
+null,
+""
+],
+"P1 F3 room=1 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+12357.75,
+13722.19,
+44,
+128,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F3 room=1 gearless=1 sin_puertas Heytech enc=0 hyd=1": [
+8590.1,
+9464.39,
+34,
+150,
+null,
+""
+],
+"P1 F3 room=1 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+12599.99,
+14000.76,
+44,
+128,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F3 room=1 gearless=1 sin_puertas Heytech enc=1 hyd=1": [
+8590.1,
+9464.39,
+34,
+150,
+null,
+""
+],
+"P1 F3 room=1 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+10810.93,
+11943.34,
+44,
+128,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F3 room=1 gearless=1 sin_puertas Monarch enc=0 hyd=1": [
+7892.93,
+8662.64,
+34,
+150,
+null,
+""
+],
+"P1 F9 room=0 gearless=0 automaticas Heytech enc=0 hyd=0": [
+24430.19,
+27020.49,
+44,
+292,
+250.0,
+"MASC01"
+],
+"P1 F9 room=0 gearless=0 automaticas Heytech enc=1 hyd=0": [
+24672.43,
+27299.07,
+44,
+292,
+250.0,
+"MASC01"
+],
+"P1 F9 room=0 gearless=0 automaticas Monarch enc=0 hyd=0": [
+22816.03,
+25164.21,
+43,
+291,
+250.0,
+"MASC01"
+],
+"P1 F9 room=0 gearless=0 manuales Heytech enc=0 hyd=0": [
+20391.58,
+22376.09,
+42,
+282,
+250.0,
+"MASC01"
+],
+"P1 F9 room=0 gearless=0 manuales Heytech enc=1 hyd=0": [
+20633.82,
+22654.67,
+42,
+282,
+250.0,
+"MASC01"
+],
+"P1 F9 room=0 gearless=0 manuales Monarch enc=0 hyd=0": [
+18777.42,
+20519.81,
+41,
+281,
+250.0,
+"MASC01"
+],
+"P1 F9 room=0 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+16533.47,
+17939.27,
+40,
+272,
+250.0,
+"MASC01"
+],
+"P1 F9 room=0 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+16775.71,
+18217.84,
+40,
+272,
+250.0,
+"MASC01"
+],
+"P1 F9 room=0 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+14919.31,
+16082.98,
+39,
+271,
+250.0,
+"MASC01"
+],
+"P1 F9 room=0 gearless=1 automaticas Heytech enc=0 hyd=0": [
+24730.19,
+27365.49,
+44,
+292,
+450.0,
+"MCK100"
+],
+"P1 F9 room=0 gearless=1 automaticas Heytech enc=1 hyd=0": [
+24972.43,
+27644.07,
+44,
+292,
+450.0,
+"MCK100"
+],
+"P1 F9 room=0 gearless=1 automaticas Monarch enc=0 hyd=0": [
+23116.03,
+25509.21,
+43,
+291,
+450.0,
+"MCK100"
+],
+"P1 F9 room=0 gearless=1 manuales Heytech enc=0 hyd=0": [
+20691.58,
+22721.09,
+42,
+282,
+450.0,
+"MCK100"
+],
+"P1 F9 room=0 gearless=1 manuales Heytech enc=1 hyd=0": [
+20933.82,
+22999.67,
+42,
+282,
+450.0,
+"MCK100"
+],
+"P1 F9 room=0 gearless=1 manuales Monarch enc=0 hyd=0": [
+19077.42,
+20864.81,
+41,
+281,
+450.0,
+"MCK100"
+],
+"P1 F9 room=0 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+16833.47,
+18284.27,
+40,
+272,
+450.0,
+"MCK100"
+],
+"P1 F9 room=0 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+17075.71,
+18562.84,
+40,
+272,
+450.0,
+"MCK100"
+],
+"P1 F9 room=0 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+15219.31,
+16427.98,
+39,
+271,
+450.0,
+"MCK100"
+],
+"P1 F9 room=1 gearless=0 automaticas Heytech enc=0 hyd=0": [
+26273.66,
+29140.48,
+48,
+257,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F9 room=1 gearless=0 automaticas Heytech enc=1 hyd=0": [
+26515.9,
+29419.06,
+48,
+257,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F9 room=1 gearless=0 automaticas Monarch enc=0 hyd=0": [
+24726.84,
+27361.64,
+48,
+257,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F9 room=1 gearless=0 manuales Heytech enc=0 hyd=0": [
+22235.05,
+24496.08,
+46,
+247,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F9 room=1 gearless=0 manuales Heytech enc=1 hyd=0": [
+22477.29,
+24774.66,
+46,
+247,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F9 room=1 gearless=0 manuales Monarch enc=0 hyd=0": [
+20688.23,
+22717.24,
+46,
+247,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F9 room=1 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+18376.94,
+20059.26,
+44,
+237,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F9 room=1 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+18619.18,
+20337.83,
+44,
+237,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F9 room=1 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+16830.12,
+18280.41,
+44,
+237,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F9 room=1 gearless=1 automaticas Heytech enc=0 hyd=0": [
+26273.66,
+29140.48,
+48,
+257,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F9 room=1 gearless=1 automaticas Heytech enc=1 hyd=0": [
+26515.9,
+29419.06,
+48,
+257,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F9 room=1 gearless=1 automaticas Monarch enc=0 hyd=0": [
+24726.84,
+27361.64,
+48,
+257,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F9 room=1 gearless=1 manuales Heytech enc=0 hyd=0": [
+22235.05,
+24496.08,
+46,
+247,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F9 room=1 gearless=1 manuales Heytech enc=1 hyd=0": [
+22477.29,
+24774.66,
+46,
+247,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F9 room=1 gearless=1 manuales Monarch enc=0 hyd=0": [
+20688.23,
+22717.24,
+46,
+247,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F9 room=1 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+18376.94,
+20059.26,
+44,
+237,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F9 room=1 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+18619.18,
+20337.83,
+44,
+237,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P1 F9 room=1 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+16830.12,
+18280.41,
+44,
+237,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P10 F2 room=0 gearless=0 automaticas Heytech enc=0 hyd=0": [
+14169.48,
+15903.18,
+44,
+111,
+250.0,
+""
+],
+"P10 F2 room=0 gearless=0 automaticas Heytech enc=1 hyd=0": [
+14411.72,
+16181.75,
+44,
+111,
+250.0,
+""
+],
+"P10 F2 room=0 gearless=0 automaticas Monarch enc=0 hyd=0": [
+15424.89,
+17346.9,
+44,
+111,
+250.0,
+""
+],
+"P10 F2 room=0 gearless=0 manuales Heytech enc=0 hyd=0": [
+11992.27,
+13399.39,
+41,
+107,
+250.0,
+""
+],
+"P10 F2 room=0 gearless=0 manuales Heytech enc=1 hyd=0": [
+12234.51,
+13677.96,
+41,
+107,
+250.0,
+""
+],
+"P10 F2 room=0 gearless=0 manuales Monarch enc=0 hyd=0": [
+13247.68,
+14843.11,
+41,
+107,
+250.0,
+""
+],
+"P10 F2 room=0 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+11186.27,
+12472.49,
+40,
+105,
+250.0,
+""
+],
+"P10 F2 room=0 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+11428.51,
+12751.06,
+40,
+105,
+250.0,
+""
+],
+"P10 F2 room=0 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+12441.68,
+13916.21,
+40,
+105,
+250.0,
+""
+],
+"P10 F2 room=0 gearless=1 automaticas Heytech enc=0 hyd=0": [
+14531.7,
+16319.73,
+43,
+110,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P10 F2 room=0 gearless=1 automaticas Heytech enc=1 hyd=0": [
+14773.94,
+16598.31,
+43,
+110,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P10 F2 room=0 gearless=1 automaticas Monarch enc=0 hyd=0": [
+15787.11,
+17763.45,
+43,
+110,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P10 F2 room=0 gearless=1 manuales Heytech enc=0 hyd=0": [
+12354.49,
+13815.94,
+40,
+106,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P10 F2 room=0 gearless=1 manuales Heytech enc=1 hyd=0": [
+12596.73,
+14094.51,
+40,
+106,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P10 F2 room=0 gearless=1 manuales Monarch enc=0 hyd=0": [
+13609.9,
+15259.66,
+40,
+106,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P10 F2 room=0 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+11548.49,
+12889.04,
+39,
+104,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P10 F2 room=0 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+11790.73,
+13167.61,
+39,
+104,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P10 F2 room=0 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+12803.9,
+14332.76,
+39,
+104,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P10 F2 room=1 gearless=0 automaticas Heytech enc=0 hyd=0": [
+14799.07,
+16627.21,
+44,
+106,
+800.0,
+"AKIS-MF1- 7.5KW"
+],
+"P10 F2 room=1 gearless=0 automaticas Heytech enc=1 hyd=0": [
+15041.31,
+16905.78,
+44,
+106,
+800.0,
+"AKIS-MF1- 7.5KW"
+],
+"P10 F2 room=1 gearless=0 automaticas Monarch enc=0 hyd=0": [
+16121.82,
+18148.37,
+45,
+107,
+800.0,
+"AKIS-MF1- 7.5KW"
+],
+"P10 F2 room=1 gearless=0 manuales Heytech enc=0 hyd=0": [
+12621.86,
+14123.41,
+41,
+102,
+800.0,
+"AKIS-MF1- 7.5KW"
+],
+"P10 F2 room=1 gearless=0 manuales Heytech enc=1 hyd=0": [
+12864.1,
+14401.99,
+41,
+102,
+800.0,
+"AKIS-MF1- 7.5KW"
+],
+"P10 F2 room=1 gearless=0 manuales Monarch enc=0 hyd=0": [
+13944.61,
+15644.58,
+42,
+103,
+800.0,
+"AKIS-MF1- 7.5KW"
+],
+"P10 F2 room=1 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+11815.86,
+13196.51,
+40,
+100,
+800.0,
+"AKIS-MF1- 7.5KW"
+],
+"P10 F2 room=1 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+12058.1,
+13475.09,
+40,
+100,
+800.0,
+"AKIS-MF1- 7.5KW"
+],
+"P10 F2 room=1 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+13138.61,
+14717.68,
+41,
+101,
+800.0,
+"AKIS-MF1- 7.5KW"
+],
+"P10 F2 room=1 gearless=1 automaticas Heytech enc=0 hyd=0": [
+14453.18,
+16229.43,
+44,
+106,
+800.0,
+"MF300"
+],
+"P10 F2 room=1 gearless=1 automaticas Heytech enc=1 hyd=0": [
+14695.42,
+16508.01,
+44,
+106,
+800.0,
+"MF300"
+],
+"P10 F2 room=1 gearless=1 automaticas Monarch enc=0 hyd=0": [
+15775.93,
+17750.59,
+45,
+107,
+800.0,
+"MF300"
+],
+"P10 F2 room=1 gearless=1 manuales Heytech enc=0 hyd=0": [
+12275.97,
+13725.64,
+41,
+102,
+800.0,
+"MF300"
+],
+"P10 F2 room=1 gearless=1 manuales Heytech enc=1 hyd=0": [
+12518.21,
+14004.22,
+41,
+102,
+800.0,
+"MF300"
+],
+"P10 F2 room=1 gearless=1 manuales Monarch enc=0 hyd=0": [
+13598.72,
+15246.8,
+42,
+103,
+800.0,
+"MF300"
+],
+"P10 F2 room=1 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+11469.97,
+12798.74,
+40,
+100,
+800.0,
+"MF300"
+],
+"P10 F2 room=1 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+11712.21,
+13077.32,
+40,
+100,
+800.0,
+"MF300"
+],
+"P10 F2 room=1 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+12792.72,
+14319.9,
+41,
+101,
+800.0,
+"MF300"
+],
+"P10 F3 room=0 gearless=0 automaticas Heytech enc=0 hyd=0": [
+15703.13,
+17569.37,
+44,
+137,
+250.0,
+""
+],
+"P10 F3 room=0 gearless=0 automaticas Heytech enc=1 hyd=0": [
+15945.37,
+17847.95,
+44,
+137,
+250.0,
+""
+],
+"P10 F3 room=0 gearless=0 automaticas Monarch enc=0 hyd=0": [
+16958.54,
+19013.1,
+44,
+137,
+250.0,
+""
+],
+"P10 F3 room=0 gearless=0 manuales Heytech enc=0 hyd=0": [
+13458.1,
+14987.59,
+42,
+133,
+250.0,
+""
+],
+"P10 F3 room=0 gearless=0 manuales Heytech enc=1 hyd=0": [
+13700.34,
+15266.17,
+42,
+133,
+250.0,
+""
+],
+"P10 F3 room=0 gearless=0 manuales Monarch enc=0 hyd=0": [
+14713.51,
+16431.31,
+42,
+133,
+250.0,
+""
+],
+"P10 F3 room=0 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+12017.99,
+13331.46,
+40,
+129,
+250.0,
+""
+],
+"P10 F3 room=0 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+12260.23,
+13610.04,
+40,
+129,
+250.0,
+""
+],
+"P10 F3 room=0 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+13273.4,
+14775.18,
+40,
+129,
+250.0,
+""
+],
+"P10 F3 room=0 gearless=1 automaticas Heytech enc=0 hyd=0": [
+16065.35,
+17985.93,
+43,
+136,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P10 F3 room=0 gearless=1 automaticas Heytech enc=1 hyd=0": [
+16307.59,
+18264.5,
+43,
+136,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P10 F3 room=0 gearless=1 automaticas Monarch enc=0 hyd=0": [
+17320.76,
+19429.65,
+43,
+136,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P10 F3 room=0 gearless=1 manuales Heytech enc=0 hyd=0": [
+13820.32,
+15404.14,
+41,
+132,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P10 F3 room=0 gearless=1 manuales Heytech enc=1 hyd=0": [
+14062.56,
+15682.72,
+41,
+132,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P10 F3 room=0 gearless=1 manuales Monarch enc=0 hyd=0": [
+15075.73,
+16847.86,
+41,
+132,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P10 F3 room=0 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+12380.21,
+13748.02,
+39,
+128,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P10 F3 room=0 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+12622.45,
+14026.59,
+39,
+128,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P10 F3 room=0 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+13635.62,
+15191.74,
+39,
+128,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P10 F3 room=1 gearless=0 automaticas Heytech enc=0 hyd=0": [
+16328.3,
+18288.32,
+44,
+126,
+800.0,
+"AKIS-MF1- 7.5KW"
+],
+"P10 F3 room=1 gearless=0 automaticas Heytech enc=1 hyd=0": [
+16570.54,
+18566.9,
+44,
+126,
+800.0,
+"AKIS-MF1- 7.5KW"
+],
+"P10 F3 room=1 gearless=0 automaticas Monarch enc=0 hyd=0": [
+17651.05,
+19809.48,
+45,
+127,
+800.0,
+"AKIS-MF1- 7.5KW"
+],
+"P10 F3 room=1 gearless=0 manuales Heytech enc=0 hyd=0": [
+14083.27,
+15706.54,
+42,
+122,
+800.0,
+"AKIS-MF1- 7.5KW"
+],
+"P10 F3 room=1 gearless=0 manuales Heytech enc=1 hyd=0": [
+14325.51,
+15985.11,
+42,
+122,
+800.0,
+"AKIS-MF1- 7.5KW"
+],
+"P10 F3 room=1 gearless=0 manuales Monarch enc=0 hyd=0": [
+15406.02,
+17227.7,
+43,
+123,
+800.0,
+"AKIS-MF1- 7.5KW"
+],
+"P10 F3 room=1 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+12643.16,
+14050.41,
+40,
+118,
+800.0,
+"AKIS-MF1- 7.5KW"
+],
+"P10 F3 room=1 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+12885.4,
+14328.99,
+40,
+118,
+800.0,
+"AKIS-MF1- 7.5KW"
+],
+"P10 F3 room=1 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+13965.91,
+15571.57,
+41,
+119,
+800.0,
+"AKIS-MF1- 7.5KW"
+],
+"P10 F3 room=1 gearless=1 automaticas Heytech enc=0 hyd=0": [
+15982.41,
+17890.55,
+44,
+126,
+800.0,
+"MF300"
+],
+"P10 F3 room=1 gearless=1 automaticas Heytech enc=1 hyd=0": [
+16224.65,
+18169.12,
+44,
+126,
+800.0,
+"MF300"
+],
+"P10 F3 room=1 gearless=1 automaticas Monarch enc=0 hyd=0": [
+17305.16,
+19411.71,
+45,
+127,
+800.0,
+"MF300"
+],
+"P10 F3 room=1 gearless=1 manuales Heytech enc=0 hyd=0": [
+13737.38,
+15308.76,
+42,
+122,
+800.0,
+"MF300"
+],
+"P10 F3 room=1 gearless=1 manuales Heytech enc=1 hyd=0": [
+13979.62,
+15587.34,
+42,
+122,
+800.0,
+"MF300"
+],
+"P10 F3 room=1 gearless=1 manuales Monarch enc=0 hyd=0": [
+15060.13,
+16829.92,
+43,
+123,
+800.0,
+"MF300"
+],
+"P10 F3 room=1 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+12297.27,
+13652.64,
+40,
+118,
+800.0,
+"MF300"
+],
+"P10 F3 room=1 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+12539.51,
+13931.21,
+40,
+118,
+800.0,
+"MF300"
+],
+"P10 F3 room=1 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+13620.02,
+15173.8,
+41,
+119,
+800.0,
+"MF300"
+],
+"P10 F9 room=0 gearless=0 automaticas Heytech enc=0 hyd=0": [
+24858.94,
+27513.56,
+44,
+292,
+250.0,
+""
+],
+"P10 F9 room=0 gearless=0 automaticas Heytech enc=1 hyd=0": [
+25101.18,
+27792.13,
+44,
+292,
+250.0,
+""
+],
+"P10 F9 room=0 gearless=0 automaticas Monarch enc=0 hyd=0": [
+26114.35,
+28957.28,
+44,
+292,
+250.0,
+""
+],
+"P10 F9 room=0 gearless=0 manuales Heytech enc=0 hyd=0": [
+20820.33,
+22869.15,
+42,
+282,
+250.0,
+""
+],
+"P10 F9 room=0 gearless=0 manuales Heytech enc=1 hyd=0": [
+21062.57,
+23147.73,
+42,
+282,
+250.0,
+""
+],
+"P10 F9 room=0 gearless=0 manuales Monarch enc=0 hyd=0": [
+22075.74,
+24312.88,
+42,
+282,
+250.0,
+""
+],
+"P10 F9 room=0 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+16962.22,
+18432.33,
+40,
+272,
+250.0,
+""
+],
+"P10 F9 room=0 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+17204.46,
+18710.9,
+40,
+272,
+250.0,
+""
+],
+"P10 F9 room=0 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+18217.63,
+19876.05,
+40,
+272,
+250.0,
+""
+],
+"P10 F9 room=0 gearless=1 automaticas Heytech enc=0 hyd=0": [
+25221.16,
+27930.11,
+43,
+291,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P10 F9 room=0 gearless=1 automaticas Heytech enc=1 hyd=0": [
+25463.4,
+28208.69,
+43,
+291,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P10 F9 room=0 gearless=1 automaticas Monarch enc=0 hyd=0": [
+26476.57,
+29373.83,
+43,
+291,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P10 F9 room=0 gearless=1 manuales Heytech enc=0 hyd=0": [
+21182.55,
+23285.71,
+41,
+281,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P10 F9 room=0 gearless=1 manuales Heytech enc=1 hyd=0": [
+21424.79,
+23564.28,
+41,
+281,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P10 F9 room=0 gearless=1 manuales Monarch enc=0 hyd=0": [
+22437.96,
+24729.43,
+41,
+281,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P10 F9 room=0 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+17324.44,
+18848.88,
+39,
+271,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P10 F9 room=0 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+17566.68,
+19127.46,
+39,
+271,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P10 F9 room=0 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+18579.85,
+20292.6,
+39,
+271,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P10 F9 room=1 gearless=0 automaticas Heytech enc=0 hyd=0": [
+25437.63,
+28179.05,
+44,
+239,
+800.0,
+"AKIS-MF1- 7.5KW"
+],
+"P10 F9 room=1 gearless=0 automaticas Heytech enc=1 hyd=0": [
+25679.87,
+28457.63,
+44,
+239,
+800.0,
+"AKIS-MF1- 7.5KW"
+],
+"P10 F9 room=1 gearless=0 automaticas Monarch enc=0 hyd=0": [
+26760.38,
+29700.21,
+45,
+240,
+800.0,
+"AKIS-MF1- 7.5KW"
+],
+"P10 F9 room=1 gearless=0 manuales Heytech enc=0 hyd=0": [
+21399.02,
+23534.65,
+42,
+229,
+800.0,
+"AKIS-MF1- 7.5KW"
+],
+"P10 F9 room=1 gearless=0 manuales Heytech enc=1 hyd=0": [
+21641.26,
+23813.22,
+42,
+229,
+800.0,
+"AKIS-MF1- 7.5KW"
+],
+"P10 F9 room=1 gearless=0 manuales Monarch enc=0 hyd=0": [
+22721.77,
+25055.81,
+43,
+230,
+800.0,
+"AKIS-MF1- 7.5KW"
+],
+"P10 F9 room=1 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+17540.91,
+19097.82,
+40,
+219,
+800.0,
+"AKIS-MF1- 7.5KW"
+],
+"P10 F9 room=1 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+17783.15,
+19376.4,
+40,
+219,
+800.0,
+"AKIS-MF1- 7.5KW"
+],
+"P10 F9 room=1 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+18863.66,
+20618.98,
+41,
+220,
+800.0,
+"AKIS-MF1- 7.5KW"
+],
+"P10 F9 room=1 gearless=1 automaticas Heytech enc=0 hyd=0": [
+25091.74,
+27781.28,
+44,
+239,
+800.0,
+"MF300"
+],
+"P10 F9 room=1 gearless=1 automaticas Heytech enc=1 hyd=0": [
+25333.98,
+28059.85,
+44,
+239,
+800.0,
+"MF300"
+],
+"P10 F9 room=1 gearless=1 automaticas Monarch enc=0 hyd=0": [
+26414.49,
+29302.44,
+45,
+240,
+800.0,
+"MF300"
+],
+"P10 F9 room=1 gearless=1 manuales Heytech enc=0 hyd=0": [
+21053.13,
+23136.87,
+42,
+229,
+800.0,
+"MF300"
+],
+"P10 F9 room=1 gearless=1 manuales Heytech enc=1 hyd=0": [
+21295.37,
+23415.45,
+42,
+229,
+800.0,
+"MF300"
+],
+"P10 F9 room=1 gearless=1 manuales Monarch enc=0 hyd=0": [
+22375.88,
+24658.04,
+43,
+230,
+800.0,
+"MF300"
+],
+"P10 F9 room=1 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+17195.02,
+18700.05,
+40,
+219,
+800.0,
+"MF300"
+],
+"P10 F9 room=1 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+17437.26,
+18978.62,
+40,
+219,
+800.0,
+"MF300"
+],
+"P10 F9 room=1 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+18517.77,
+20221.21,
+41,
+220,
+800.0,
+"MF300"
+],
+"P13 F2 room=0 gearless=0 automaticas Heytech enc=0 hyd=0": [
+14169.48,
+15903.18,
+44,
+111,
+250.0,
+""
+],
+"P13 F2 room=0 gearless=0 automaticas Heytech enc=1 hyd=0": [
+14411.72,
+16181.75,
+44,
+111,
+250.0,
+""
+],
+"P13 F2 room=0 gearless=0 automaticas Monarch enc=0 hyd=0": [
+15511.84,
+17446.89,
+44,
+111,
+250.0,
+""
+],
+"P13 F2 room=0 gearless=0 manuales Heytech enc=0 hyd=0": [
+11992.27,
+13399.39,
+41,
+107,
+250.0,
+""
+],
+"P13 F2 room=0 gearless=0 manuales Heytech enc=1 hyd=0": [
+12234.51,
+13677.96,
+41,
+107,
+250.0,
+""
+],
+"P13 F2 room=0 gearless=0 manuales Monarch enc=0 hyd=0": [
+13334.63,
+14943.1,
+41,
+107,
+250.0,
+""
+],
+"P13 F2 room=0 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+11186.27,
+12472.49,
+40,
+105,
+250.0,
+""
+],
+"P13 F2 room=0 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+11428.51,
+12751.06,
+40,
+105,
+250.0,
+""
+],
+"P13 F2 room=0 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+12528.63,
+14016.2,
+40,
+105,
+250.0,
+""
+],
+"P13 F2 room=0 gearless=1 automaticas Heytech enc=0 hyd=0": [
+14531.7,
+16319.73,
+43,
+110,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P13 F2 room=0 gearless=1 automaticas Heytech enc=1 hyd=0": [
+14773.94,
+16598.31,
+43,
+110,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P13 F2 room=0 gearless=1 automaticas Monarch enc=0 hyd=0": [
+15874.06,
+17863.44,
+43,
+110,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P13 F2 room=0 gearless=1 manuales Heytech enc=0 hyd=0": [
+12354.49,
+13815.94,
+40,
+106,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P13 F2 room=0 gearless=1 manuales Heytech enc=1 hyd=0": [
+12596.73,
+14094.51,
+40,
+106,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P13 F2 room=0 gearless=1 manuales Monarch enc=0 hyd=0": [
+13696.85,
+15359.65,
+40,
+106,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P13 F2 room=0 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+11548.49,
+12889.04,
+39,
+104,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P13 F2 room=0 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+11790.73,
+13167.61,
+39,
+104,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P13 F2 room=0 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+12890.85,
+14432.75,
+39,
+104,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P13 F2 room=1 gearless=0 automaticas Heytech enc=0 hyd=0": [
+12728.52,
+14246.07,
+49,
+156,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F2 room=1 gearless=0 automaticas Heytech enc=1 hyd=0": [
+12970.76,
+14524.65,
+49,
+156,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F2 room=1 gearless=0 automaticas Monarch enc=0 hyd=0": [
+14138.22,
+15867.23,
+50,
+157,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F2 room=1 gearless=0 manuales Heytech enc=0 hyd=0": [
+10551.31,
+11742.28,
+46,
+152,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F2 room=1 gearless=0 manuales Heytech enc=1 hyd=0": [
+10793.55,
+12020.86,
+46,
+152,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F2 room=1 gearless=0 manuales Monarch enc=0 hyd=0": [
+11961.01,
+13363.44,
+47,
+153,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F2 room=1 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+9745.31,
+10815.38,
+45,
+150,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F2 room=1 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+9987.55,
+11093.96,
+45,
+150,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F2 room=1 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+11155.01,
+12436.54,
+46,
+151,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F2 room=1 gearless=1 automaticas Heytech enc=0 hyd=0": [
+12728.52,
+14246.07,
+49,
+156,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F2 room=1 gearless=1 automaticas Heytech enc=1 hyd=0": [
+12970.76,
+14524.65,
+49,
+156,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F2 room=1 gearless=1 automaticas Monarch enc=0 hyd=0": [
+14138.22,
+15867.23,
+50,
+157,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F2 room=1 gearless=1 manuales Heytech enc=0 hyd=0": [
+10551.31,
+11742.28,
+46,
+152,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F2 room=1 gearless=1 manuales Heytech enc=1 hyd=0": [
+10793.55,
+12020.86,
+46,
+152,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F2 room=1 gearless=1 manuales Monarch enc=0 hyd=0": [
+11961.01,
+13363.44,
+47,
+153,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F2 room=1 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+9745.31,
+10815.38,
+45,
+150,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F2 room=1 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+9987.55,
+11093.96,
+45,
+150,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F2 room=1 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+11155.01,
+12436.54,
+46,
+151,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F3 room=0 gearless=0 automaticas Heytech enc=0 hyd=0": [
+15703.13,
+17569.37,
+44,
+137,
+250.0,
+""
+],
+"P13 F3 room=0 gearless=0 automaticas Heytech enc=1 hyd=0": [
+15945.37,
+17847.95,
+44,
+137,
+250.0,
+""
+],
+"P13 F3 room=0 gearless=0 automaticas Monarch enc=0 hyd=0": [
+17045.49,
+19113.09,
+44,
+137,
+250.0,
+""
+],
+"P13 F3 room=0 gearless=0 manuales Heytech enc=0 hyd=0": [
+13458.1,
+14987.59,
+42,
+133,
+250.0,
+""
+],
+"P13 F3 room=0 gearless=0 manuales Heytech enc=1 hyd=0": [
+13700.34,
+15266.17,
+42,
+133,
+250.0,
+""
+],
+"P13 F3 room=0 gearless=0 manuales Monarch enc=0 hyd=0": [
+14800.46,
+16531.3,
+42,
+133,
+250.0,
+""
+],
+"P13 F3 room=0 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+12017.99,
+13331.46,
+40,
+129,
+250.0,
+""
+],
+"P13 F3 room=0 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+12260.23,
+13610.04,
+40,
+129,
+250.0,
+""
+],
+"P13 F3 room=0 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+13360.35,
+14875.18,
+40,
+129,
+250.0,
+""
+],
+"P13 F3 room=0 gearless=1 automaticas Heytech enc=0 hyd=0": [
+16065.35,
+17985.93,
+43,
+136,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P13 F3 room=0 gearless=1 automaticas Heytech enc=1 hyd=0": [
+16307.59,
+18264.5,
+43,
+136,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P13 F3 room=0 gearless=1 automaticas Monarch enc=0 hyd=0": [
+17407.71,
+19529.64,
+43,
+136,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P13 F3 room=0 gearless=1 manuales Heytech enc=0 hyd=0": [
+13820.32,
+15404.14,
+41,
+132,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P13 F3 room=0 gearless=1 manuales Heytech enc=1 hyd=0": [
+14062.56,
+15682.72,
+41,
+132,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P13 F3 room=0 gearless=1 manuales Monarch enc=0 hyd=0": [
+15162.68,
+16947.86,
+41,
+132,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P13 F3 room=0 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+12380.21,
+13748.02,
+39,
+128,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P13 F3 room=0 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+12622.45,
+14026.59,
+39,
+128,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P13 F3 room=0 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+13722.57,
+15291.73,
+39,
+128,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P13 F3 room=1 gearless=0 automaticas Heytech enc=0 hyd=0": [
+14618.11,
+16321.6,
+49,
+179,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F3 room=1 gearless=0 automaticas Heytech enc=1 hyd=0": [
+14860.35,
+16600.18,
+49,
+179,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F3 room=1 gearless=0 automaticas Monarch enc=0 hyd=0": [
+16027.81,
+17942.76,
+50,
+180,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F3 room=1 gearless=0 manuales Heytech enc=0 hyd=0": [
+12373.08,
+13739.82,
+47,
+175,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F3 room=1 gearless=0 manuales Heytech enc=1 hyd=0": [
+12615.32,
+14018.39,
+47,
+175,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F3 room=1 gearless=0 manuales Monarch enc=0 hyd=0": [
+13782.78,
+15360.97,
+48,
+176,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F3 room=1 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+10932.97,
+12083.69,
+45,
+171,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F3 room=1 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+11175.21,
+12362.27,
+45,
+171,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F3 room=1 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+12342.67,
+13704.85,
+46,
+172,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F3 room=1 gearless=1 automaticas Heytech enc=0 hyd=0": [
+14618.11,
+16321.6,
+49,
+179,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F3 room=1 gearless=1 automaticas Heytech enc=1 hyd=0": [
+14860.35,
+16600.18,
+49,
+179,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F3 room=1 gearless=1 automaticas Monarch enc=0 hyd=0": [
+16027.81,
+17942.76,
+50,
+180,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F3 room=1 gearless=1 manuales Heytech enc=0 hyd=0": [
+12373.08,
+13739.82,
+47,
+175,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F3 room=1 gearless=1 manuales Heytech enc=1 hyd=0": [
+12615.32,
+14018.39,
+47,
+175,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F3 room=1 gearless=1 manuales Monarch enc=0 hyd=0": [
+13782.78,
+15360.97,
+48,
+176,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F3 room=1 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+10932.97,
+12083.69,
+45,
+171,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F3 room=1 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+11175.21,
+12362.27,
+45,
+171,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F3 room=1 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+12342.67,
+13704.85,
+46,
+172,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F9 room=0 gearless=0 automaticas Heytech enc=0 hyd=0": [
+24858.94,
+27513.56,
+44,
+292,
+250.0,
+""
+],
+"P13 F9 room=0 gearless=0 automaticas Heytech enc=1 hyd=0": [
+25101.18,
+27792.13,
+44,
+292,
+250.0,
+""
+],
+"P13 F9 room=0 gearless=0 automaticas Monarch enc=0 hyd=0": [
+26201.3,
+29057.27,
+44,
+292,
+250.0,
+""
+],
+"P13 F9 room=0 gearless=0 manuales Heytech enc=0 hyd=0": [
+20820.33,
+22869.15,
+42,
+282,
+250.0,
+""
+],
+"P13 F9 room=0 gearless=0 manuales Heytech enc=1 hyd=0": [
+21062.57,
+23147.73,
+42,
+282,
+250.0,
+""
+],
+"P13 F9 room=0 gearless=0 manuales Monarch enc=0 hyd=0": [
+22162.69,
+24412.87,
+42,
+282,
+250.0,
+""
+],
+"P13 F9 room=0 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+16962.22,
+18432.33,
+40,
+272,
+250.0,
+""
+],
+"P13 F9 room=0 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+17204.46,
+18710.9,
+40,
+272,
+250.0,
+""
+],
+"P13 F9 room=0 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+18304.58,
+19976.04,
+40,
+272,
+250.0,
+""
+],
+"P13 F9 room=0 gearless=1 automaticas Heytech enc=0 hyd=0": [
+25221.16,
+27930.11,
+43,
+291,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P13 F9 room=0 gearless=1 automaticas Heytech enc=1 hyd=0": [
+25463.4,
+28208.69,
+43,
+291,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P13 F9 room=0 gearless=1 automaticas Monarch enc=0 hyd=0": [
+26563.52,
+29473.82,
+43,
+291,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P13 F9 room=0 gearless=1 manuales Heytech enc=0 hyd=0": [
+21182.55,
+23285.71,
+41,
+281,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P13 F9 room=0 gearless=1 manuales Heytech enc=1 hyd=0": [
+21424.79,
+23564.28,
+41,
+281,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P13 F9 room=0 gearless=1 manuales Monarch enc=0 hyd=0": [
+22524.91,
+24829.42,
+41,
+281,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P13 F9 room=0 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+17324.44,
+18848.88,
+39,
+271,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P13 F9 room=0 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+17566.68,
+19127.46,
+39,
+271,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P13 F9 room=0 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+18666.8,
+20392.59,
+39,
+271,
+1000.0,
+"AKIS 6.1KW GEAR"
+],
+"P13 F9 room=1 gearless=0 automaticas Heytech enc=0 hyd=0": [
+25328.88,
+28053.99,
+49,
+306,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F9 room=1 gearless=0 automaticas Heytech enc=1 hyd=0": [
+25571.12,
+28332.56,
+49,
+306,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F9 room=1 gearless=0 automaticas Monarch enc=0 hyd=0": [
+26738.58,
+29675.14,
+50,
+307,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F9 room=1 gearless=0 manuales Heytech enc=0 hyd=0": [
+21290.27,
+23409.59,
+47,
+296,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F9 room=1 gearless=0 manuales Heytech enc=1 hyd=0": [
+21532.51,
+23688.16,
+47,
+296,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F9 room=1 gearless=0 manuales Monarch enc=0 hyd=0": [
+22699.97,
+25030.74,
+48,
+297,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F9 room=1 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+17432.16,
+18972.76,
+45,
+286,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F9 room=1 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+17674.4,
+19251.33,
+45,
+286,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F9 room=1 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+18841.86,
+20593.91,
+46,
+287,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F9 room=1 gearless=1 automaticas Heytech enc=0 hyd=0": [
+25328.88,
+28053.99,
+49,
+306,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F9 room=1 gearless=1 automaticas Heytech enc=1 hyd=0": [
+25571.12,
+28332.56,
+49,
+306,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F9 room=1 gearless=1 automaticas Monarch enc=0 hyd=0": [
+26738.58,
+29675.14,
+50,
+307,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F9 room=1 gearless=1 manuales Heytech enc=0 hyd=0": [
+21290.27,
+23409.59,
+47,
+296,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F9 room=1 gearless=1 manuales Heytech enc=1 hyd=0": [
+21532.51,
+23688.16,
+47,
+296,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F9 room=1 gearless=1 manuales Monarch enc=0 hyd=0": [
+22699.97,
+25030.74,
+48,
+297,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F9 room=1 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+17432.16,
+18972.76,
+45,
+286,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F9 room=1 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+17674.4,
+19251.33,
+45,
+286,
+null,
+"AKIS-VF3X 9KW"
+],
+"P13 F9 room=1 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+18841.86,
+20593.91,
+46,
+287,
+null,
+"AKIS-VF3X 9KW"
+],
+"P17 F2 room=0 gearless=0 automaticas Heytech enc=0 hyd=0": [
+14169.48,
+15903.18,
+44,
+111,
+250.0,
+""
+],
+"P17 F2 room=0 gearless=0 automaticas Heytech enc=1 hyd=0": [
+14411.72,
+16181.75,
+44,
+111,
+250.0,
+""
+],
+"P17 F2 room=0 gearless=0 automaticas Monarch enc=0 hyd=0": [
+12555.32,
+14046.89,
+43,
+110,
+250.0,
+""
+],
+"P17 F2 room=0 gearless=0 manuales Heytech enc=0 hyd=0": [
+11992.27,
+13399.39,
+41,
+107,
+250.0,
+""
+],
+"P17 F2 room=0 gearless=0 manuales Heytech enc=1 hyd=0": [
+12234.51,
+13677.96,
+41,
+107,
+250.0,
+""
+],
+"P17 F2 room=0 gearless=0 manuales Monarch enc=0 hyd=0": [
+10378.11,
+11543.1,
+40,
+106,
+250.0,
+""
+],
+"P17 F2 room=0 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+11186.27,
+12472.49,
+40,
+105,
+250.0,
+""
+],
+"P17 F2 room=0 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+11428.51,
+12751.06,
+40,
+105,
+250.0,
+""
+],
+"P17 F2 room=0 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+9572.11,
+10616.2,
+39,
+104,
+250.0,
+""
+],
+"P17 F2 room=0 gearless=1 automaticas Heytech enc=0 hyd=0": [
+14709.48,
+16524.18,
+43,
+110,
+1275.0,
+"AKIS 7.8 GEAR"
+],
+"P17 F2 room=0 gearless=1 automaticas Heytech enc=1 hyd=0": [
+14951.72,
+16802.75,
+43,
+110,
+1275.0,
+"AKIS 7.8 GEAR"
+],
+"P17 F2 room=0 gearless=1 automaticas Monarch enc=0 hyd=0": [
+13095.32,
+14667.89,
+42,
+109,
+1275.0,
+"AKIS 7.8 GEAR"
+],
+"P17 F2 room=0 gearless=1 manuales Heytech enc=0 hyd=0": [
+12532.27,
+14020.39,
+40,
+106,
+1275.0,
+"AKIS 7.8 GEAR"
+],
+"P17 F2 room=0 gearless=1 manuales Heytech enc=1 hyd=0": [
+12774.51,
+14298.96,
+40,
+106,
+1275.0,
+"AKIS 7.8 GEAR"
+],
+"P17 F2 room=0 gearless=1 manuales Monarch enc=0 hyd=0": [
+10918.11,
+12164.1,
+39,
+105,
+1275.0,
+"AKIS 7.8 GEAR"
+],
+"P17 F2 room=0 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+11726.27,
+13093.49,
+39,
+104,
+1275.0,
+"AKIS 7.8 GEAR"
+],
+"P17 F2 room=0 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+11968.51,
+13372.06,
+39,
+104,
+1275.0,
+"AKIS 7.8 GEAR"
+],
+"P17 F2 room=0 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+10112.11,
+11237.2,
+38,
+103,
+1275.0,
+"AKIS 7.8 GEAR"
+],
+"P17 F2 room=1 gearless=0 automaticas Heytech enc=0 hyd=0": [
+21225.74,
+24017.88,
+47,
+109,
+1125.0,
+""
+],
+"P17 F2 room=1 gearless=0 automaticas Heytech enc=1 hyd=0": [
+21467.98,
+24296.45,
+47,
+109,
+1125.0,
+""
+],
+"P17 F2 room=1 gearless=0 automaticas Monarch enc=0 hyd=0": [
+19678.92,
+22239.03,
+47,
+109,
+1125.0,
+""
+],
+"P17 F2 room=1 gearless=0 manuales Heytech enc=0 hyd=0": [
+19048.53,
+21514.08,
+44,
+105,
+1125.0,
+""
+],
+"P17 F2 room=1 gearless=0 manuales Heytech enc=1 hyd=0": [
+19290.77,
+21792.66,
+44,
+105,
+1125.0,
+""
+],
+"P17 F2 room=1 gearless=0 manuales Monarch enc=0 hyd=0": [
+17501.71,
+19735.24,
+44,
+105,
+1125.0,
+""
+],
+"P17 F2 room=1 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+18242.53,
+20587.18,
+43,
+103,
+1125.0,
+""
+],
+"P17 F2 room=1 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+18484.77,
+20865.76,
+43,
+103,
+1125.0,
+""
+],
+"P17 F2 room=1 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+16695.71,
+18808.34,
+43,
+103,
+1125.0,
+""
+],
+"P17 F2 room=1 gearless=1 automaticas Heytech enc=0 hyd=0": [
+23034.92,
+26098.43,
+48,
+110,
+1000.0,
+""
+],
+"P17 F2 room=1 gearless=1 automaticas Heytech enc=1 hyd=0": [
+23277.16,
+26377.01,
+48,
+110,
+1000.0,
+""
+],
+"P17 F2 room=1 gearless=1 automaticas Monarch enc=0 hyd=0": [
+21488.1,
+24319.59,
+48,
+110,
+1000.0,
+""
+],
+"P17 F2 room=1 gearless=1 manuales Heytech enc=0 hyd=0": [
+20857.71,
+23594.64,
+45,
+106,
+1000.0,
+""
+],
+"P17 F2 room=1 gearless=1 manuales Heytech enc=1 hyd=0": [
+21099.95,
+23873.22,
+45,
+106,
+1000.0,
+""
+],
+"P17 F2 room=1 gearless=1 manuales Monarch enc=0 hyd=0": [
+19310.89,
+21815.8,
+45,
+106,
+1000.0,
+""
+],
+"P17 F2 room=1 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+20051.71,
+22667.74,
+44,
+104,
+1000.0,
+""
+],
+"P17 F2 room=1 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+20293.95,
+22946.32,
+44,
+104,
+1000.0,
+""
+],
+"P17 F2 room=1 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+18504.89,
+20888.9,
+44,
+104,
+1000.0,
+""
+],
+"P17 F3 room=0 gearless=0 automaticas Heytech enc=0 hyd=0": [
+15703.13,
+17569.37,
+44,
+137,
+250.0,
+""
+],
+"P17 F3 room=0 gearless=0 automaticas Heytech enc=1 hyd=0": [
+15945.37,
+17847.95,
+44,
+137,
+250.0,
+""
+],
+"P17 F3 room=0 gearless=0 automaticas Monarch enc=0 hyd=0": [
+14088.97,
+15713.09,
+43,
+136,
+250.0,
+""
+],
+"P17 F3 room=0 gearless=0 manuales Heytech enc=0 hyd=0": [
+13458.1,
+14987.59,
+42,
+133,
+250.0,
+""
+],
+"P17 F3 room=0 gearless=0 manuales Heytech enc=1 hyd=0": [
+13700.34,
+15266.17,
+42,
+133,
+250.0,
+""
+],
+"P17 F3 room=0 gearless=0 manuales Monarch enc=0 hyd=0": [
+11843.94,
+13131.31,
+41,
+132,
+250.0,
+""
+],
+"P17 F3 room=0 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+12017.99,
+13331.46,
+40,
+129,
+250.0,
+""
+],
+"P17 F3 room=0 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+12260.23,
+13610.04,
+40,
+129,
+250.0,
+""
+],
+"P17 F3 room=0 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+10403.83,
+11475.18,
+39,
+128,
+250.0,
+""
+],
+"P17 F3 room=0 gearless=1 automaticas Heytech enc=0 hyd=0": [
+16243.13,
+18190.37,
+43,
+136,
+1275.0,
+"AKIS 7.8 GEAR"
+],
+"P17 F3 room=0 gearless=1 automaticas Heytech enc=1 hyd=0": [
+16485.37,
+18468.95,
+43,
+136,
+1275.0,
+"AKIS 7.8 GEAR"
+],
+"P17 F3 room=0 gearless=1 automaticas Monarch enc=0 hyd=0": [
+14628.97,
+16334.09,
+42,
+135,
+1275.0,
+"AKIS 7.8 GEAR"
+],
+"P17 F3 room=0 gearless=1 manuales Heytech enc=0 hyd=0": [
+13998.1,
+15608.59,
+41,
+132,
+1275.0,
+"AKIS 7.8 GEAR"
+],
+"P17 F3 room=0 gearless=1 manuales Heytech enc=1 hyd=0": [
+14240.34,
+15887.17,
+41,
+132,
+1275.0,
+"AKIS 7.8 GEAR"
+],
+"P17 F3 room=0 gearless=1 manuales Monarch enc=0 hyd=0": [
+12383.94,
+13752.31,
+40,
+131,
+1275.0,
+"AKIS 7.8 GEAR"
+],
+"P17 F3 room=0 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+12557.99,
+13952.46,
+39,
+128,
+1275.0,
+"AKIS 7.8 GEAR"
+],
+"P17 F3 room=0 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+12800.23,
+14231.04,
+39,
+128,
+1275.0,
+"AKIS 7.8 GEAR"
+],
+"P17 F3 room=0 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+10943.83,
+12096.18,
+38,
+127,
+1275.0,
+"AKIS 7.8 GEAR"
+],
+"P17 F3 room=1 gearless=0 automaticas Heytech enc=0 hyd=0": [
+22754.97,
+25678.99,
+47,
+129,
+1125.0,
+""
+],
+"P17 F3 room=1 gearless=0 automaticas Heytech enc=1 hyd=0": [
+22997.21,
+25957.57,
+47,
+129,
+1125.0,
+""
+],
+"P17 F3 room=1 gearless=0 automaticas Monarch enc=0 hyd=0": [
+21208.15,
+23900.15,
+47,
+129,
+1125.0,
+""
+],
+"P17 F3 room=1 gearless=0 manuales Heytech enc=0 hyd=0": [
+20509.94,
+23097.21,
+45,
+125,
+1125.0,
+""
+],
+"P17 F3 room=1 gearless=0 manuales Heytech enc=1 hyd=0": [
+20752.18,
+23375.78,
+45,
+125,
+1125.0,
+""
+],
+"P17 F3 room=1 gearless=0 manuales Monarch enc=0 hyd=0": [
+18963.12,
+21318.36,
+45,
+125,
+1125.0,
+""
+],
+"P17 F3 room=1 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+19069.83,
+21441.08,
+43,
+121,
+1125.0,
+""
+],
+"P17 F3 room=1 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+19312.07,
+21719.66,
+43,
+121,
+1125.0,
+""
+],
+"P17 F3 room=1 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+17523.01,
+19662.24,
+43,
+121,
+1125.0,
+""
+],
+"P17 F3 room=1 gearless=1 automaticas Heytech enc=0 hyd=0": [
+24564.15,
+27759.55,
+48,
+130,
+1000.0,
+""
+],
+"P17 F3 room=1 gearless=1 automaticas Heytech enc=1 hyd=0": [
+24806.39,
+28038.12,
+48,
+130,
+1000.0,
+""
+],
+"P17 F3 room=1 gearless=1 automaticas Monarch enc=0 hyd=0": [
+23017.33,
+25980.7,
+48,
+130,
+1000.0,
+""
+],
+"P17 F3 room=1 gearless=1 manuales Heytech enc=0 hyd=0": [
+22319.12,
+25177.76,
+46,
+126,
+1000.0,
+""
+],
+"P17 F3 room=1 gearless=1 manuales Heytech enc=1 hyd=0": [
+22561.36,
+25456.34,
+46,
+126,
+1000.0,
+""
+],
+"P17 F3 room=1 gearless=1 manuales Monarch enc=0 hyd=0": [
+20772.3,
+23398.92,
+46,
+126,
+1000.0,
+""
+],
+"P17 F3 room=1 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+20879.01,
+23521.64,
+44,
+122,
+1000.0,
+""
+],
+"P17 F3 room=1 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+21121.25,
+23800.21,
+44,
+122,
+1000.0,
+""
+],
+"P17 F3 room=1 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+19332.19,
+21742.79,
+44,
+122,
+1000.0,
+""
+],
+"P17 F9 room=0 gearless=0 automaticas Heytech enc=0 hyd=0": [
+24858.94,
+27513.56,
+44,
+292,
+250.0,
+""
+],
+"P17 F9 room=0 gearless=0 automaticas Heytech enc=1 hyd=0": [
+25101.18,
+27792.13,
+44,
+292,
+250.0,
+""
+],
+"P17 F9 room=0 gearless=0 automaticas Monarch enc=0 hyd=0": [
+23244.78,
+25657.27,
+43,
+291,
+250.0,
+""
+],
+"P17 F9 room=0 gearless=0 manuales Heytech enc=0 hyd=0": [
+20820.33,
+22869.15,
+42,
+282,
+250.0,
+""
+],
+"P17 F9 room=0 gearless=0 manuales Heytech enc=1 hyd=0": [
+21062.57,
+23147.73,
+42,
+282,
+250.0,
+""
+],
+"P17 F9 room=0 gearless=0 manuales Monarch enc=0 hyd=0": [
+19206.17,
+21012.87,
+41,
+281,
+250.0,
+""
+],
+"P17 F9 room=0 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+16962.22,
+18432.33,
+40,
+272,
+250.0,
+""
+],
+"P17 F9 room=0 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+17204.46,
+18710.9,
+40,
+272,
+250.0,
+""
+],
+"P17 F9 room=0 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+15348.06,
+16576.04,
+39,
+271,
+250.0,
+""
+],
+"P17 F9 room=0 gearless=1 automaticas Heytech enc=0 hyd=0": [
+25398.94,
+28134.56,
+43,
+291,
+1275.0,
+"AKIS 7.8 GEAR"
+],
+"P17 F9 room=0 gearless=1 automaticas Heytech enc=1 hyd=0": [
+25641.18,
+28413.13,
+43,
+291,
+1275.0,
+"AKIS 7.8 GEAR"
+],
+"P17 F9 room=0 gearless=1 automaticas Monarch enc=0 hyd=0": [
+23784.78,
+26278.27,
+42,
+290,
+1275.0,
+"AKIS 7.8 GEAR"
+],
+"P17 F9 room=0 gearless=1 manuales Heytech enc=0 hyd=0": [
+21360.33,
+23490.15,
+41,
+281,
+1275.0,
+"AKIS 7.8 GEAR"
+],
+"P17 F9 room=0 gearless=1 manuales Heytech enc=1 hyd=0": [
+21602.57,
+23768.73,
+41,
+281,
+1275.0,
+"AKIS 7.8 GEAR"
+],
+"P17 F9 room=0 gearless=1 manuales Monarch enc=0 hyd=0": [
+19746.17,
+21633.87,
+40,
+280,
+1275.0,
+"AKIS 7.8 GEAR"
+],
+"P17 F9 room=0 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+17502.22,
+19053.33,
+39,
+271,
+1275.0,
+"AKIS 7.8 GEAR"
+],
+"P17 F9 room=0 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+17744.46,
+19331.9,
+39,
+271,
+1275.0,
+"AKIS 7.8 GEAR"
+],
+"P17 F9 room=0 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+15888.06,
+17197.04,
+38,
+270,
+1275.0,
+"AKIS 7.8 GEAR"
+],
+"P17 F9 room=1 gearless=0 automaticas Heytech enc=0 hyd=0": [
+31864.3,
+35569.72,
+47,
+242,
+1125.0,
+""
+],
+"P17 F9 room=1 gearless=0 automaticas Heytech enc=1 hyd=0": [
+32106.54,
+35848.3,
+47,
+242,
+1125.0,
+""
+],
+"P17 F9 room=1 gearless=0 automaticas Monarch enc=0 hyd=0": [
+30317.48,
+33790.88,
+47,
+242,
+1125.0,
+""
+],
+"P17 F9 room=1 gearless=0 manuales Heytech enc=0 hyd=0": [
+27825.69,
+30925.32,
+45,
+232,
+1125.0,
+""
+],
+"P17 F9 room=1 gearless=0 manuales Heytech enc=1 hyd=0": [
+28067.93,
+31203.89,
+45,
+232,
+1125.0,
+""
+],
+"P17 F9 room=1 gearless=0 manuales Monarch enc=0 hyd=0": [
+26278.87,
+29146.48,
+45,
+232,
+1125.0,
+""
+],
+"P17 F9 room=1 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+23967.58,
+26488.49,
+43,
+222,
+1125.0,
+""
+],
+"P17 F9 room=1 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+24209.82,
+26767.07,
+43,
+222,
+1125.0,
+""
+],
+"P17 F9 room=1 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+22420.76,
+24709.65,
+43,
+222,
+1125.0,
+""
+],
+"P17 F9 room=1 gearless=1 automaticas Heytech enc=0 hyd=0": [
+33673.48,
+37650.28,
+48,
+243,
+1000.0,
+""
+],
+"P17 F9 room=1 gearless=1 automaticas Heytech enc=1 hyd=0": [
+33915.72,
+37928.85,
+48,
+243,
+1000.0,
+""
+],
+"P17 F9 room=1 gearless=1 automaticas Monarch enc=0 hyd=0": [
+32126.66,
+35871.43,
+48,
+243,
+1000.0,
+""
+],
+"P17 F9 room=1 gearless=1 manuales Heytech enc=0 hyd=0": [
+29634.87,
+33005.88,
+46,
+233,
+1000.0,
+""
+],
+"P17 F9 room=1 gearless=1 manuales Heytech enc=1 hyd=0": [
+29877.11,
+33284.45,
+46,
+233,
+1000.0,
+""
+],
+"P17 F9 room=1 gearless=1 manuales Monarch enc=0 hyd=0": [
+28088.05,
+31227.03,
+46,
+233,
+1000.0,
+""
+],
+"P17 F9 room=1 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+25776.76,
+28569.05,
+44,
+223,
+1000.0,
+""
+],
+"P17 F9 room=1 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+26019.0,
+28847.63,
+44,
+223,
+1000.0,
+""
+],
+"P17 F9 room=1 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+24229.94,
+26790.21,
+44,
+223,
+1000.0,
+""
+],
+"P3 F2 room=0 gearless=0 automaticas Heytech enc=0 hyd=0": [
+13740.73,
+15410.11,
+44,
+111,
+250.0,
+"MASC01"
+],
+"P3 F2 room=0 gearless=0 automaticas Heytech enc=0 hyd=1": [
+10967.53,
+12235.93,
+37,
+143,
+null,
+""
+],
+"P3 F2 room=0 gearless=0 automaticas Heytech enc=1 hyd=0": [
+13982.97,
+15688.69,
+44,
+111,
+250.0,
+"MASC01"
+],
+"P3 F2 room=0 gearless=0 automaticas Heytech enc=1 hyd=1": [
+10967.53,
+12235.93,
+37,
+143,
+null,
+""
+],
+"P3 F2 room=0 gearless=0 automaticas Monarch enc=0 hyd=0": [
+14066.57,
+15784.83,
+44,
+111,
+250.0,
+"MASC01"
+],
+"P3 F2 room=0 gearless=0 automaticas Monarch enc=0 hyd=1": [
+12143.02,
+13587.75,
+37,
+143,
+null,
+""
+],
+"P3 F2 room=0 gearless=0 manuales Heytech enc=0 hyd=0": [
+11563.52,
+12906.32,
+41,
+107,
+250.0,
+"MASC01"
+],
+"P3 F2 room=0 gearless=0 manuales Heytech enc=0 hyd=1": [
+8790.32,
+9732.14,
+34,
+139,
+null,
+""
+],
+"P3 F2 room=0 gearless=0 manuales Heytech enc=1 hyd=0": [
+11805.76,
+13184.9,
+41,
+107,
+250.0,
+"MASC01"
+],
+"P3 F2 room=0 gearless=0 manuales Heytech enc=1 hyd=1": [
+8790.32,
+9732.14,
+34,
+139,
+null,
+""
+],
+"P3 F2 room=0 gearless=0 manuales Monarch enc=0 hyd=0": [
+11889.36,
+13281.04,
+41,
+107,
+250.0,
+"MASC01"
+],
+"P3 F2 room=0 gearless=0 manuales Monarch enc=0 hyd=1": [
+9965.81,
+11083.96,
+34,
+139,
+null,
+""
+],
+"P3 F2 room=0 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+10757.52,
+11979.42,
+40,
+105,
+250.0,
+"MASC01"
+],
+"P3 F2 room=0 gearless=0 sin_puertas Heytech enc=0 hyd=1": [
+7984.32,
+8805.24,
+33,
+137,
+null,
+""
+],
+"P3 F2 room=0 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+10999.76,
+12258.0,
+40,
+105,
+250.0,
+"MASC01"
+],
+"P3 F2 room=0 gearless=0 sin_puertas Heytech enc=1 hyd=1": [
+7984.32,
+8805.24,
+33,
+137,
+null,
+""
+],
+"P3 F2 room=0 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+11083.36,
+12354.14,
+40,
+105,
+250.0,
+"MASC01"
+],
+"P3 F2 room=0 gearless=0 sin_puertas Monarch enc=0 hyd=1": [
+9159.81,
+10157.06,
+33,
+137,
+null,
+""
+],
+"P3 F2 room=0 gearless=1 automaticas Heytech enc=0 hyd=0": [
+14040.73,
+15755.11,
+44,
+111,
+450.0,
+"MCK100"
+],
+"P3 F2 room=0 gearless=1 automaticas Heytech enc=0 hyd=1": [
+10967.53,
+12235.93,
+37,
+143,
+null,
+""
+],
+"P3 F2 room=0 gearless=1 automaticas Heytech enc=1 hyd=0": [
+14282.97,
+16033.69,
+44,
+111,
+450.0,
+"MCK100"
+],
+"P3 F2 room=0 gearless=1 automaticas Heytech enc=1 hyd=1": [
+10967.53,
+12235.93,
+37,
+143,
+null,
+""
+],
+"P3 F2 room=0 gearless=1 automaticas Monarch enc=0 hyd=0": [
+14366.57,
+16129.83,
+44,
+111,
+450.0,
+"MCK100"
+],
+"P3 F2 room=0 gearless=1 automaticas Monarch enc=0 hyd=1": [
+12143.02,
+13587.75,
+37,
+143,
+null,
+""
+],
+"P3 F2 room=0 gearless=1 manuales Heytech enc=0 hyd=0": [
+11863.52,
+13251.32,
+41,
+107,
+450.0,
+"MCK100"
+],
+"P3 F2 room=0 gearless=1 manuales Heytech enc=0 hyd=1": [
+8790.32,
+9732.14,
+34,
+139,
+null,
+""
+],
+"P3 F2 room=0 gearless=1 manuales Heytech enc=1 hyd=0": [
+12105.76,
+13529.9,
+41,
+107,
+450.0,
+"MCK100"
+],
+"P3 F2 room=0 gearless=1 manuales Heytech enc=1 hyd=1": [
+8790.32,
+9732.14,
+34,
+139,
+null,
+""
+],
+"P3 F2 room=0 gearless=1 manuales Monarch enc=0 hyd=0": [
+12189.36,
+13626.04,
+41,
+107,
+450.0,
+"MCK100"
+],
+"P3 F2 room=0 gearless=1 manuales Monarch enc=0 hyd=1": [
+9965.81,
+11083.96,
+34,
+139,
+null,
+""
+],
+"P3 F2 room=0 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+11057.52,
+12324.42,
+40,
+105,
+450.0,
+"MCK100"
+],
+"P3 F2 room=0 gearless=1 sin_puertas Heytech enc=0 hyd=1": [
+7984.32,
+8805.24,
+33,
+137,
+null,
+""
+],
+"P3 F2 room=0 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+11299.76,
+12603.0,
+40,
+105,
+450.0,
+"MCK100"
+],
+"P3 F2 room=0 gearless=1 sin_puertas Heytech enc=1 hyd=1": [
+7984.32,
+8805.24,
+33,
+137,
+null,
+""
+],
+"P3 F2 room=0 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+11383.36,
+12699.14,
+40,
+105,
+450.0,
+"MCK100"
+],
+"P3 F2 room=0 gearless=1 sin_puertas Monarch enc=0 hyd=1": [
+9159.81,
+10157.06,
+33,
+137,
+null,
+""
+],
+"P3 F2 room=1 gearless=0 automaticas Heytech enc=0 hyd=0": [
+14233.3,
+15976.57,
+48,
+114,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F2 room=1 gearless=0 automaticas Heytech enc=0 hyd=1": [
+11146.01,
+12441.19,
+38,
+139,
+null,
+""
+],
+"P3 F2 room=1 gearless=0 automaticas Heytech enc=1 hyd=0": [
+14475.54,
+16255.15,
+48,
+114,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F2 room=1 gearless=0 automaticas Heytech enc=1 hyd=1": [
+11146.01,
+12441.19,
+38,
+139,
+null,
+""
+],
+"P3 F2 room=1 gearless=0 automaticas Monarch enc=0 hyd=0": [
+14626.48,
+16428.73,
+49,
+115,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F2 room=1 gearless=0 automaticas Monarch enc=0 hyd=1": [
+12388.84,
+13870.44,
+39,
+140,
+null,
+""
+],
+"P3 F2 room=1 gearless=0 manuales Heytech enc=0 hyd=0": [
+12056.09,
+13472.78,
+45,
+110,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F2 room=1 gearless=0 manuales Heytech enc=0 hyd=1": [
+8968.8,
+9937.4,
+35,
+135,
+null,
+""
+],
+"P3 F2 room=1 gearless=0 manuales Heytech enc=1 hyd=0": [
+12298.33,
+13751.35,
+45,
+110,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F2 room=1 gearless=0 manuales Heytech enc=1 hyd=1": [
+8968.8,
+9937.4,
+35,
+135,
+null,
+""
+],
+"P3 F2 room=1 gearless=0 manuales Monarch enc=0 hyd=0": [
+12449.27,
+13924.94,
+46,
+111,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F2 room=1 gearless=0 manuales Monarch enc=0 hyd=1": [
+10211.63,
+11366.65,
+36,
+136,
+null,
+""
+],
+"P3 F2 room=1 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+11250.09,
+12545.88,
+44,
+108,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F2 room=1 gearless=0 sin_puertas Heytech enc=0 hyd=1": [
+8162.8,
+9010.49,
+34,
+133,
+null,
+""
+],
+"P3 F2 room=1 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+11492.33,
+12824.45,
+44,
+108,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F2 room=1 gearless=0 sin_puertas Heytech enc=1 hyd=1": [
+8162.8,
+9010.49,
+34,
+133,
+null,
+""
+],
+"P3 F2 room=1 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+11643.27,
+12998.04,
+45,
+109,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F2 room=1 gearless=0 sin_puertas Monarch enc=0 hyd=1": [
+9405.63,
+10439.75,
+35,
+134,
+null,
+""
+],
+"P3 F2 room=1 gearless=1 automaticas Heytech enc=0 hyd=0": [
+14233.3,
+15976.57,
+48,
+114,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F2 room=1 gearless=1 automaticas Heytech enc=0 hyd=1": [
+11146.01,
+12441.19,
+38,
+139,
+null,
+""
+],
+"P3 F2 room=1 gearless=1 automaticas Heytech enc=1 hyd=0": [
+14475.54,
+16255.15,
+48,
+114,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F2 room=1 gearless=1 automaticas Heytech enc=1 hyd=1": [
+11146.01,
+12441.19,
+38,
+139,
+null,
+""
+],
+"P3 F2 room=1 gearless=1 automaticas Monarch enc=0 hyd=0": [
+14626.48,
+16428.73,
+49,
+115,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F2 room=1 gearless=1 automaticas Monarch enc=0 hyd=1": [
+12388.84,
+13870.44,
+39,
+140,
+null,
+""
+],
+"P3 F2 room=1 gearless=1 manuales Heytech enc=0 hyd=0": [
+12056.09,
+13472.78,
+45,
+110,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F2 room=1 gearless=1 manuales Heytech enc=0 hyd=1": [
+8968.8,
+9937.4,
+35,
+135,
+null,
+""
+],
+"P3 F2 room=1 gearless=1 manuales Heytech enc=1 hyd=0": [
+12298.33,
+13751.35,
+45,
+110,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F2 room=1 gearless=1 manuales Heytech enc=1 hyd=1": [
+8968.8,
+9937.4,
+35,
+135,
+null,
+""
+],
+"P3 F2 room=1 gearless=1 manuales Monarch enc=0 hyd=0": [
+12449.27,
+13924.94,
+46,
+111,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F2 room=1 gearless=1 manuales Monarch enc=0 hyd=1": [
+10211.63,
+11366.65,
+36,
+136,
+null,
+""
+],
+"P3 F2 room=1 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+11250.09,
+12545.88,
+44,
+108,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F2 room=1 gearless=1 sin_puertas Heytech enc=0 hyd=1": [
+8162.8,
+9010.49,
+34,
+133,
+null,
+""
+],
+"P3 F2 room=1 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+11492.33,
+12824.45,
+44,
+108,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F2 room=1 gearless=1 sin_puertas Heytech enc=1 hyd=1": [
+8162.8,
+9010.49,
+34,
+133,
+null,
+""
+],
+"P3 F2 room=1 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+11643.27,
+12998.04,
+45,
+109,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F2 room=1 gearless=1 sin_puertas Monarch enc=0 hyd=1": [
+9405.63,
+10439.75,
+35,
+134,
+null,
+""
+],
+"P3 F3 room=0 gearless=0 automaticas Heytech enc=0 hyd=0": [
+15274.38,
+17076.31,
+44,
+137,
+250.0,
+"MASC01"
+],
+"P3 F3 room=0 gearless=0 automaticas Heytech enc=0 hyd=1": [
+12101.18,
+13502.13,
+37,
+168,
+null,
+""
+],
+"P3 F3 room=0 gearless=0 automaticas Heytech enc=1 hyd=0": [
+15516.62,
+17354.89,
+44,
+137,
+250.0,
+"MASC01"
+],
+"P3 F3 room=0 gearless=0 automaticas Heytech enc=1 hyd=1": [
+12101.18,
+13502.13,
+37,
+168,
+null,
+""
+],
+"P3 F3 room=0 gearless=0 automaticas Monarch enc=0 hyd=0": [
+15600.22,
+17451.03,
+44,
+137,
+250.0,
+"MASC01"
+],
+"P3 F3 room=0 gearless=0 automaticas Monarch enc=0 hyd=1": [
+13276.67,
+14853.95,
+37,
+168,
+null,
+""
+],
+"P3 F3 room=0 gearless=0 manuales Heytech enc=0 hyd=0": [
+13029.35,
+14494.53,
+42,
+133,
+250.0,
+"MASC01"
+],
+"P3 F3 room=0 gearless=0 manuales Heytech enc=0 hyd=1": [
+9856.15,
+10920.35,
+35,
+164,
+null,
+""
+],
+"P3 F3 room=0 gearless=0 manuales Heytech enc=1 hyd=0": [
+13271.59,
+14773.1,
+42,
+133,
+250.0,
+"MASC01"
+],
+"P3 F3 room=0 gearless=0 manuales Heytech enc=1 hyd=1": [
+9856.15,
+10920.35,
+35,
+164,
+null,
+""
+],
+"P3 F3 room=0 gearless=0 manuales Monarch enc=0 hyd=0": [
+13355.19,
+14869.24,
+42,
+133,
+250.0,
+"MASC01"
+],
+"P3 F3 room=0 gearless=0 manuales Monarch enc=0 hyd=1": [
+11031.64,
+12272.16,
+35,
+164,
+null,
+""
+],
+"P3 F3 room=0 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+11589.24,
+12838.4,
+40,
+129,
+250.0,
+"MASC01"
+],
+"P3 F3 room=0 gearless=0 sin_puertas Heytech enc=0 hyd=1": [
+8416.04,
+9264.22,
+33,
+160,
+null,
+""
+],
+"P3 F3 room=0 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+11831.48,
+13116.98,
+40,
+129,
+250.0,
+"MASC01"
+],
+"P3 F3 room=0 gearless=0 sin_puertas Heytech enc=1 hyd=1": [
+8416.04,
+9264.22,
+33,
+160,
+null,
+""
+],
+"P3 F3 room=0 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+11915.08,
+13213.12,
+40,
+129,
+250.0,
+"MASC01"
+],
+"P3 F3 room=0 gearless=0 sin_puertas Monarch enc=0 hyd=1": [
+9591.53,
+10616.03,
+33,
+160,
+null,
+""
+],
+"P3 F3 room=0 gearless=1 automaticas Heytech enc=0 hyd=0": [
+15574.38,
+17421.31,
+44,
+137,
+450.0,
+"MCK100"
+],
+"P3 F3 room=0 gearless=1 automaticas Heytech enc=0 hyd=1": [
+12101.18,
+13502.13,
+37,
+168,
+null,
+""
+],
+"P3 F3 room=0 gearless=1 automaticas Heytech enc=1 hyd=0": [
+15816.62,
+17699.89,
+44,
+137,
+450.0,
+"MCK100"
+],
+"P3 F3 room=0 gearless=1 automaticas Heytech enc=1 hyd=1": [
+12101.18,
+13502.13,
+37,
+168,
+null,
+""
+],
+"P3 F3 room=0 gearless=1 automaticas Monarch enc=0 hyd=0": [
+15900.22,
+17796.03,
+44,
+137,
+450.0,
+"MCK100"
+],
+"P3 F3 room=0 gearless=1 automaticas Monarch enc=0 hyd=1": [
+13276.67,
+14853.95,
+37,
+168,
+null,
+""
+],
+"P3 F3 room=0 gearless=1 manuales Heytech enc=0 hyd=0": [
+13329.35,
+14839.53,
+42,
+133,
+450.0,
+"MCK100"
+],
+"P3 F3 room=0 gearless=1 manuales Heytech enc=0 hyd=1": [
+9856.15,
+10920.35,
+35,
+164,
+null,
+""
+],
+"P3 F3 room=0 gearless=1 manuales Heytech enc=1 hyd=0": [
+13571.59,
+15118.1,
+42,
+133,
+450.0,
+"MCK100"
+],
+"P3 F3 room=0 gearless=1 manuales Heytech enc=1 hyd=1": [
+9856.15,
+10920.35,
+35,
+164,
+null,
+""
+],
+"P3 F3 room=0 gearless=1 manuales Monarch enc=0 hyd=0": [
+13655.19,
+15214.24,
+42,
+133,
+450.0,
+"MCK100"
+],
+"P3 F3 room=0 gearless=1 manuales Monarch enc=0 hyd=1": [
+11031.64,
+12272.16,
+35,
+164,
+null,
+""
+],
+"P3 F3 room=0 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+11889.24,
+13183.4,
+40,
+129,
+450.0,
+"MCK100"
+],
+"P3 F3 room=0 gearless=1 sin_puertas Heytech enc=0 hyd=1": [
+8416.04,
+9264.22,
+33,
+160,
+null,
+""
+],
+"P3 F3 room=0 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+12131.48,
+13461.98,
+40,
+129,
+450.0,
+"MCK100"
+],
+"P3 F3 room=0 gearless=1 sin_puertas Heytech enc=1 hyd=1": [
+8416.04,
+9264.22,
+33,
+160,
+null,
+""
+],
+"P3 F3 room=0 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+12215.08,
+13558.12,
+40,
+129,
+450.0,
+"MCK100"
+],
+"P3 F3 room=0 gearless=1 sin_puertas Monarch enc=0 hyd=1": [
+9591.53,
+10616.03,
+33,
+160,
+null,
+""
+],
+"P3 F3 room=1 gearless=0 automaticas Heytech enc=0 hyd=0": [
+16042.89,
+17960.1,
+48,
+136,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F3 room=1 gearless=0 automaticas Heytech enc=0 hyd=1": [
+12275.24,
+13702.3,
+38,
+158,
+null,
+""
+],
+"P3 F3 room=1 gearless=0 automaticas Heytech enc=1 hyd=0": [
+16285.13,
+18238.67,
+48,
+136,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F3 room=1 gearless=0 automaticas Heytech enc=1 hyd=1": [
+12275.24,
+13702.3,
+38,
+158,
+null,
+""
+],
+"P3 F3 room=1 gearless=0 automaticas Monarch enc=0 hyd=0": [
+16436.07,
+18412.26,
+49,
+137,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F3 room=1 gearless=0 automaticas Monarch enc=0 hyd=1": [
+13518.07,
+15131.56,
+39,
+159,
+null,
+""
+],
+"P3 F3 room=1 gearless=0 manuales Heytech enc=0 hyd=0": [
+13797.86,
+15378.31,
+46,
+132,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F3 room=1 gearless=0 manuales Heytech enc=0 hyd=1": [
+10030.21,
+11120.52,
+36,
+154,
+null,
+""
+],
+"P3 F3 room=1 gearless=0 manuales Heytech enc=1 hyd=0": [
+14040.1,
+15656.89,
+46,
+132,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F3 room=1 gearless=0 manuales Heytech enc=1 hyd=1": [
+10030.21,
+11120.52,
+36,
+154,
+null,
+""
+],
+"P3 F3 room=1 gearless=0 manuales Monarch enc=0 hyd=0": [
+14191.04,
+15830.47,
+47,
+133,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F3 room=1 gearless=0 manuales Monarch enc=0 hyd=1": [
+11273.04,
+12549.77,
+37,
+155,
+null,
+""
+],
+"P3 F3 room=1 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+12357.75,
+13722.19,
+44,
+128,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F3 room=1 gearless=0 sin_puertas Heytech enc=0 hyd=1": [
+8590.1,
+9464.39,
+34,
+150,
+null,
+""
+],
+"P3 F3 room=1 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+12599.99,
+14000.76,
+44,
+128,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F3 room=1 gearless=0 sin_puertas Heytech enc=1 hyd=1": [
+8590.1,
+9464.39,
+34,
+150,
+null,
+""
+],
+"P3 F3 room=1 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+12750.93,
+14174.34,
+45,
+129,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F3 room=1 gearless=0 sin_puertas Monarch enc=0 hyd=1": [
+9832.93,
+10893.64,
+35,
+151,
+null,
+""
+],
+"P3 F3 room=1 gearless=1 automaticas Heytech enc=0 hyd=0": [
+16042.89,
+17960.1,
+48,
+136,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F3 room=1 gearless=1 automaticas Heytech enc=0 hyd=1": [
+12275.24,
+13702.3,
+38,
+158,
+null,
+""
+],
+"P3 F3 room=1 gearless=1 automaticas Heytech enc=1 hyd=0": [
+16285.13,
+18238.67,
+48,
+136,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F3 room=1 gearless=1 automaticas Heytech enc=1 hyd=1": [
+12275.24,
+13702.3,
+38,
+158,
+null,
+""
+],
+"P3 F3 room=1 gearless=1 automaticas Monarch enc=0 hyd=0": [
+16436.07,
+18412.26,
+49,
+137,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F3 room=1 gearless=1 automaticas Monarch enc=0 hyd=1": [
+13518.07,
+15131.56,
+39,
+159,
+null,
+""
+],
+"P3 F3 room=1 gearless=1 manuales Heytech enc=0 hyd=0": [
+13797.86,
+15378.31,
+46,
+132,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F3 room=1 gearless=1 manuales Heytech enc=0 hyd=1": [
+10030.21,
+11120.52,
+36,
+154,
+null,
+""
+],
+"P3 F3 room=1 gearless=1 manuales Heytech enc=1 hyd=0": [
+14040.1,
+15656.89,
+46,
+132,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F3 room=1 gearless=1 manuales Heytech enc=1 hyd=1": [
+10030.21,
+11120.52,
+36,
+154,
+null,
+""
+],
+"P3 F3 room=1 gearless=1 manuales Monarch enc=0 hyd=0": [
+14191.04,
+15830.47,
+47,
+133,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F3 room=1 gearless=1 manuales Monarch enc=0 hyd=1": [
+11273.04,
+12549.77,
+37,
+155,
+null,
+""
+],
+"P3 F3 room=1 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+12357.75,
+13722.19,
+44,
+128,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F3 room=1 gearless=1 sin_puertas Heytech enc=0 hyd=1": [
+8590.1,
+9464.39,
+34,
+150,
+null,
+""
+],
+"P3 F3 room=1 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+12599.99,
+14000.76,
+44,
+128,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F3 room=1 gearless=1 sin_puertas Heytech enc=1 hyd=1": [
+8590.1,
+9464.39,
+34,
+150,
+null,
+""
+],
+"P3 F3 room=1 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+12750.93,
+14174.34,
+45,
+129,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F3 room=1 gearless=1 sin_puertas Monarch enc=0 hyd=1": [
+9832.93,
+10893.64,
+35,
+151,
+null,
+""
+],
+"P3 F9 room=0 gearless=0 automaticas Heytech enc=0 hyd=0": [
+24430.19,
+27020.49,
+44,
+292,
+250.0,
+"MASC01"
+],
+"P3 F9 room=0 gearless=0 automaticas Heytech enc=1 hyd=0": [
+24672.43,
+27299.07,
+44,
+292,
+250.0,
+"MASC01"
+],
+"P3 F9 room=0 gearless=0 automaticas Monarch enc=0 hyd=0": [
+24756.03,
+27395.21,
+44,
+292,
+250.0,
+"MASC01"
+],
+"P3 F9 room=0 gearless=0 manuales Heytech enc=0 hyd=0": [
+20391.58,
+22376.09,
+42,
+282,
+250.0,
+"MASC01"
+],
+"P3 F9 room=0 gearless=0 manuales Heytech enc=1 hyd=0": [
+20633.82,
+22654.67,
+42,
+282,
+250.0,
+"MASC01"
+],
+"P3 F9 room=0 gearless=0 manuales Monarch enc=0 hyd=0": [
+20717.42,
+22750.81,
+42,
+282,
+250.0,
+"MASC01"
+],
+"P3 F9 room=0 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+16533.47,
+17939.27,
+40,
+272,
+250.0,
+"MASC01"
+],
+"P3 F9 room=0 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+16775.71,
+18217.84,
+40,
+272,
+250.0,
+"MASC01"
+],
+"P3 F9 room=0 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+16859.31,
+18313.98,
+40,
+272,
+250.0,
+"MASC01"
+],
+"P3 F9 room=0 gearless=1 automaticas Heytech enc=0 hyd=0": [
+24730.19,
+27365.49,
+44,
+292,
+450.0,
+"MCK100"
+],
+"P3 F9 room=0 gearless=1 automaticas Heytech enc=1 hyd=0": [
+24972.43,
+27644.07,
+44,
+292,
+450.0,
+"MCK100"
+],
+"P3 F9 room=0 gearless=1 automaticas Monarch enc=0 hyd=0": [
+25056.03,
+27740.21,
+44,
+292,
+450.0,
+"MCK100"
+],
+"P3 F9 room=0 gearless=1 manuales Heytech enc=0 hyd=0": [
+20691.58,
+22721.09,
+42,
+282,
+450.0,
+"MCK100"
+],
+"P3 F9 room=0 gearless=1 manuales Heytech enc=1 hyd=0": [
+20933.82,
+22999.67,
+42,
+282,
+450.0,
+"MCK100"
+],
+"P3 F9 room=0 gearless=1 manuales Monarch enc=0 hyd=0": [
+21017.42,
+23095.81,
+42,
+282,
+450.0,
+"MCK100"
+],
+"P3 F9 room=0 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+16833.47,
+18284.27,
+40,
+272,
+450.0,
+"MCK100"
+],
+"P3 F9 room=0 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+17075.71,
+18562.84,
+40,
+272,
+450.0,
+"MCK100"
+],
+"P3 F9 room=0 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+17159.31,
+18658.98,
+40,
+272,
+450.0,
+"MCK100"
+],
+"P3 F9 room=1 gearless=0 automaticas Heytech enc=0 hyd=0": [
+26273.66,
+29140.48,
+48,
+257,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F9 room=1 gearless=0 automaticas Heytech enc=1 hyd=0": [
+26515.9,
+29419.06,
+48,
+257,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F9 room=1 gearless=0 automaticas Monarch enc=0 hyd=0": [
+26666.84,
+29592.64,
+49,
+258,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F9 room=1 gearless=0 manuales Heytech enc=0 hyd=0": [
+22235.05,
+24496.08,
+46,
+247,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F9 room=1 gearless=0 manuales Heytech enc=1 hyd=0": [
+22477.29,
+24774.66,
+46,
+247,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F9 room=1 gearless=0 manuales Monarch enc=0 hyd=0": [
+22628.23,
+24948.24,
+47,
+248,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F9 room=1 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+18376.94,
+20059.26,
+44,
+237,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F9 room=1 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+18619.18,
+20337.83,
+44,
+237,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F9 room=1 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+18770.12,
+20511.41,
+45,
+238,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F9 room=1 gearless=1 automaticas Heytech enc=0 hyd=0": [
+26273.66,
+29140.48,
+48,
+257,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F9 room=1 gearless=1 automaticas Heytech enc=1 hyd=0": [
+26515.9,
+29419.06,
+48,
+257,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F9 room=1 gearless=1 automaticas Monarch enc=0 hyd=0": [
+26666.84,
+29592.64,
+49,
+258,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F9 room=1 gearless=1 manuales Heytech enc=0 hyd=0": [
+22235.05,
+24496.08,
+46,
+247,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F9 room=1 gearless=1 manuales Heytech enc=1 hyd=0": [
+22477.29,
+24774.66,
+46,
+247,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F9 room=1 gearless=1 manuales Monarch enc=0 hyd=0": [
+22628.23,
+24948.24,
+47,
+248,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F9 room=1 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+18376.94,
+20059.26,
+44,
+237,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F9 room=1 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+18619.18,
+20337.83,
+44,
+237,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P3 F9 room=1 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+18770.12,
+20511.41,
+45,
+238,
+250.0,
+"AKIS-ZF603KW/DT"
+],
+"P4 F2 room=0 gearless=0 automaticas Heytech enc=0 hyd=0": [
+14169.48,
+15903.18,
+44,
+111,
+250.0,
+""
+],
+"P4 F2 room=0 gearless=0 automaticas Heytech enc=1 hyd=0": [
+14411.72,
+16181.75,
+44,
+111,
+250.0,
+""
+],
+"P4 F2 room=0 gearless=0 automaticas Monarch enc=0 hyd=0": [
+14495.32,
+16277.89,
+44,
+111,
+250.0,
+""
+],
+"P4 F2 room=0 gearless=0 manuales Heytech enc=0 hyd=0": [
+11992.27,
+13399.39,
+41,
+107,
+250.0,
+""
+],
+"P4 F2 room=0 gearless=0 manuales Heytech enc=1 hyd=0": [
+12234.51,
+13677.96,
+41,
+107,
+250.0,
+""
+],
+"P4 F2 room=0 gearless=0 manuales Monarch enc=0 hyd=0": [
+12318.11,
+13774.1,
+41,
+107,
+250.0,
+""
+],
+"P4 F2 room=0 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+11186.27,
+12472.49,
+40,
+105,
+250.0,
+""
+],
+"P4 F2 room=0 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+11428.51,
+12751.06,
+40,
+105,
+250.0,
+""
+],
+"P4 F2 room=0 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+11512.11,
+12847.2,
+40,
+105,
+250.0,
+""
+],
+"P4 F2 room=0 gearless=1 automaticas Heytech enc=0 hyd=0": [
+14009.48,
+15719.18,
+43,
+110,
+450.0,
+"MCK100"
+],
+"P4 F2 room=0 gearless=1 automaticas Heytech enc=1 hyd=0": [
+14251.72,
+15997.75,
+43,
+110,
+450.0,
+"MCK100"
+],
+"P4 F2 room=0 gearless=1 automaticas Monarch enc=0 hyd=0": [
+14335.32,
+16093.89,
+43,
+110,
+450.0,
+"MCK100"
+],
+"P4 F2 room=0 gearless=1 manuales Heytech enc=0 hyd=0": [
+11832.27,
+13215.39,
+40,
+106,
+450.0,
+"MCK100"
+],
+"P4 F2 room=0 gearless=1 manuales Heytech enc=1 hyd=0": [
+12074.51,
+13493.96,
+40,
+106,
+450.0,
+"MCK100"
+],
+"P4 F2 room=0 gearless=1 manuales Monarch enc=0 hyd=0": [
+12158.11,
+13590.1,
+40,
+106,
+450.0,
+"MCK100"
+],
+"P4 F2 room=0 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+11026.27,
+12288.49,
+39,
+104,
+450.0,
+"MCK100"
+],
+"P4 F2 room=0 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+11268.51,
+12567.06,
+39,
+104,
+450.0,
+"MCK100"
+],
+"P4 F2 room=0 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+11352.11,
+12663.2,
+39,
+104,
+450.0,
+"MCK100"
+],
+"P4 F2 room=1 gearless=0 automaticas Heytech enc=0 hyd=0": [
+14187.96,
+15924.43,
+44,
+106,
+630.0,
+"AKISMF15.5KW380"
+],
+"P4 F2 room=1 gearless=0 automaticas Heytech enc=1 hyd=0": [
+14430.2,
+16203.0,
+44,
+106,
+630.0,
+"AKISMF15.5KW380"
+],
+"P4 F2 room=1 gearless=0 automaticas Monarch enc=0 hyd=0": [
+14581.14,
+16376.59,
+45,
+107,
+630.0,
+"AKISMF15.5KW380"
+],
+"P4 F2 room=1 gearless=0 manuales Heytech enc=0 hyd=0": [
+12010.75,
+13420.64,
+41,
+102,
+630.0,
+"AKISMF15.5KW380"
+],
+"P4 F2 room=1 gearless=0 manuales Heytech enc=1 hyd=0": [
+12252.99,
+13699.21,
+41,
+102,
+630.0,
+"AKISMF15.5KW380"
+],
+"P4 F2 room=1 gearless=0 manuales Monarch enc=0 hyd=0": [
+12403.93,
+13872.79,
+42,
+103,
+630.0,
+"AKISMF15.5KW380"
+],
+"P4 F2 room=1 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+11204.75,
+12493.74,
+40,
+100,
+630.0,
+"AKISMF15.5KW380"
+],
+"P4 F2 room=1 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+11446.99,
+12772.31,
+40,
+100,
+630.0,
+"AKISMF15.5KW380"
+],
+"P4 F2 room=1 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+11597.93,
+12945.89,
+41,
+101,
+630.0,
+"AKISMF15.5KW380"
+],
+"P4 F2 room=1 gearless=1 automaticas Heytech enc=0 hyd=0": [
+14279.26,
+16029.42,
+44,
+106,
+450.0,
+"MF200"
+],
+"P4 F2 room=1 gearless=1 automaticas Heytech enc=1 hyd=0": [
+14521.5,
+16308.0,
+44,
+106,
+450.0,
+"MF200"
+],
+"P4 F2 room=1 gearless=1 automaticas Monarch enc=0 hyd=0": [
+14672.44,
+16481.58,
+45,
+107,
+450.0,
+"MF200"
+],
+"P4 F2 room=1 gearless=1 manuales Heytech enc=0 hyd=0": [
+12102.05,
+13525.63,
+41,
+102,
+450.0,
+"MF200"
+],
+"P4 F2 room=1 gearless=1 manuales Heytech enc=1 hyd=0": [
+12344.29,
+13804.21,
+41,
+102,
+450.0,
+"MF200"
+],
+"P4 F2 room=1 gearless=1 manuales Monarch enc=0 hyd=0": [
+12495.23,
+13977.79,
+42,
+103,
+450.0,
+"MF200"
+],
+"P4 F2 room=1 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+11296.05,
+12598.73,
+40,
+100,
+450.0,
+"MF200"
+],
+"P4 F2 room=1 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+11538.29,
+12877.31,
+40,
+100,
+450.0,
+"MF200"
+],
+"P4 F2 room=1 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+11689.23,
+13050.89,
+41,
+101,
+450.0,
+"MF200"
+],
+"P4 F3 room=0 gearless=0 automaticas Heytech enc=0 hyd=0": [
+15703.13,
+17569.37,
+44,
+137,
+250.0,
+""
+],
+"P4 F3 room=0 gearless=0 automaticas Heytech enc=1 hyd=0": [
+15945.37,
+17847.95,
+44,
+137,
+250.0,
+""
+],
+"P4 F3 room=0 gearless=0 automaticas Monarch enc=0 hyd=0": [
+16028.97,
+17944.09,
+44,
+137,
+250.0,
+""
+],
+"P4 F3 room=0 gearless=0 manuales Heytech enc=0 hyd=0": [
+13458.1,
+14987.59,
+42,
+133,
+250.0,
+""
+],
+"P4 F3 room=0 gearless=0 manuales Heytech enc=1 hyd=0": [
+13700.34,
+15266.17,
+42,
+133,
+250.0,
+""
+],
+"P4 F3 room=0 gearless=0 manuales Monarch enc=0 hyd=0": [
+13783.94,
+15362.31,
+42,
+133,
+250.0,
+""
+],
+"P4 F3 room=0 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+12017.99,
+13331.46,
+40,
+129,
+250.0,
+""
+],
+"P4 F3 room=0 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+12260.23,
+13610.04,
+40,
+129,
+250.0,
+""
+],
+"P4 F3 room=0 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+12343.83,
+13706.18,
+40,
+129,
+250.0,
+""
+],
+"P4 F3 room=0 gearless=1 automaticas Heytech enc=0 hyd=0": [
+15543.13,
+17385.37,
+43,
+136,
+450.0,
+"MCK100"
+],
+"P4 F3 room=0 gearless=1 automaticas Heytech enc=1 hyd=0": [
+15785.37,
+17663.95,
+43,
+136,
+450.0,
+"MCK100"
+],
+"P4 F3 room=0 gearless=1 automaticas Monarch enc=0 hyd=0": [
+15868.97,
+17760.09,
+43,
+136,
+450.0,
+"MCK100"
+],
+"P4 F3 room=0 gearless=1 manuales Heytech enc=0 hyd=0": [
+13298.1,
+14803.59,
+41,
+132,
+450.0,
+"MCK100"
+],
+"P4 F3 room=0 gearless=1 manuales Heytech enc=1 hyd=0": [
+13540.34,
+15082.17,
+41,
+132,
+450.0,
+"MCK100"
+],
+"P4 F3 room=0 gearless=1 manuales Monarch enc=0 hyd=0": [
+13623.94,
+15178.31,
+41,
+132,
+450.0,
+"MCK100"
+],
+"P4 F3 room=0 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+11857.99,
+13147.46,
+39,
+128,
+450.0,
+"MCK100"
+],
+"P4 F3 room=0 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+12100.23,
+13426.04,
+39,
+128,
+450.0,
+"MCK100"
+],
+"P4 F3 room=0 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+12183.83,
+13522.18,
+39,
+128,
+450.0,
+"MCK100"
+],
+"P4 F3 room=1 gearless=0 automaticas Heytech enc=0 hyd=0": [
+15717.19,
+17585.54,
+44,
+126,
+630.0,
+"AKISMF15.5KW380"
+],
+"P4 F3 room=1 gearless=0 automaticas Heytech enc=1 hyd=0": [
+15959.43,
+17864.12,
+44,
+126,
+630.0,
+"AKISMF15.5KW380"
+],
+"P4 F3 room=1 gearless=0 automaticas Monarch enc=0 hyd=0": [
+16110.37,
+18037.7,
+45,
+127,
+630.0,
+"AKISMF15.5KW380"
+],
+"P4 F3 room=1 gearless=0 manuales Heytech enc=0 hyd=0": [
+13472.16,
+15003.76,
+42,
+122,
+630.0,
+"AKISMF15.5KW380"
+],
+"P4 F3 room=1 gearless=0 manuales Heytech enc=1 hyd=0": [
+13714.4,
+15282.33,
+42,
+122,
+630.0,
+"AKISMF15.5KW380"
+],
+"P4 F3 room=1 gearless=0 manuales Monarch enc=0 hyd=0": [
+13865.34,
+15455.92,
+43,
+123,
+630.0,
+"AKISMF15.5KW380"
+],
+"P4 F3 room=1 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+12032.05,
+13347.63,
+40,
+118,
+630.0,
+"AKISMF15.5KW380"
+],
+"P4 F3 room=1 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+12274.29,
+13626.21,
+40,
+118,
+630.0,
+"AKISMF15.5KW380"
+],
+"P4 F3 room=1 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+12425.23,
+13799.79,
+41,
+119,
+630.0,
+"AKISMF15.5KW380"
+],
+"P4 F3 room=1 gearless=1 automaticas Heytech enc=0 hyd=0": [
+15808.49,
+17690.54,
+44,
+126,
+450.0,
+"MF200"
+],
+"P4 F3 room=1 gearless=1 automaticas Heytech enc=1 hyd=0": [
+16050.73,
+17969.11,
+44,
+126,
+450.0,
+"MF200"
+],
+"P4 F3 room=1 gearless=1 automaticas Monarch enc=0 hyd=0": [
+16201.67,
+18142.7,
+45,
+127,
+450.0,
+"MF200"
+],
+"P4 F3 room=1 gearless=1 manuales Heytech enc=0 hyd=0": [
+13563.46,
+15108.75,
+42,
+122,
+450.0,
+"MF200"
+],
+"P4 F3 room=1 gearless=1 manuales Heytech enc=1 hyd=0": [
+13805.7,
+15387.33,
+42,
+122,
+450.0,
+"MF200"
+],
+"P4 F3 room=1 gearless=1 manuales Monarch enc=0 hyd=0": [
+13956.64,
+15560.91,
+43,
+123,
+450.0,
+"MF200"
+],
+"P4 F3 room=1 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+12123.35,
+13452.63,
+40,
+118,
+450.0,
+"MF200"
+],
+"P4 F3 room=1 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+12365.59,
+13731.2,
+40,
+118,
+450.0,
+"MF200"
+],
+"P4 F3 room=1 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+12516.53,
+13904.78,
+41,
+119,
+450.0,
+"MF200"
+],
+"P4 F9 room=0 gearless=0 automaticas Heytech enc=0 hyd=0": [
+24858.94,
+27513.56,
+44,
+292,
+250.0,
+""
+],
+"P4 F9 room=0 gearless=0 automaticas Heytech enc=1 hyd=0": [
+25101.18,
+27792.13,
+44,
+292,
+250.0,
+""
+],
+"P4 F9 room=0 gearless=0 automaticas Monarch enc=0 hyd=0": [
+25184.78,
+27888.27,
+44,
+292,
+250.0,
+""
+],
+"P4 F9 room=0 gearless=0 manuales Heytech enc=0 hyd=0": [
+20820.33,
+22869.15,
+42,
+282,
+250.0,
+""
+],
+"P4 F9 room=0 gearless=0 manuales Heytech enc=1 hyd=0": [
+21062.57,
+23147.73,
+42,
+282,
+250.0,
+""
+],
+"P4 F9 room=0 gearless=0 manuales Monarch enc=0 hyd=0": [
+21146.17,
+23243.87,
+42,
+282,
+250.0,
+""
+],
+"P4 F9 room=0 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+16962.22,
+18432.33,
+40,
+272,
+250.0,
+""
+],
+"P4 F9 room=0 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+17204.46,
+18710.9,
+40,
+272,
+250.0,
+""
+],
+"P4 F9 room=0 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+17288.06,
+18807.04,
+40,
+272,
+250.0,
+""
+],
+"P4 F9 room=0 gearless=1 automaticas Heytech enc=0 hyd=0": [
+24698.94,
+27329.56,
+43,
+291,
+450.0,
+"MCK100"
+],
+"P4 F9 room=0 gearless=1 automaticas Heytech enc=1 hyd=0": [
+24941.18,
+27608.13,
+43,
+291,
+450.0,
+"MCK100"
+],
+"P4 F9 room=0 gearless=1 automaticas Monarch enc=0 hyd=0": [
+25024.78,
+27704.27,
+43,
+291,
+450.0,
+"MCK100"
+],
+"P4 F9 room=0 gearless=1 manuales Heytech enc=0 hyd=0": [
+20660.33,
+22685.15,
+41,
+281,
+450.0,
+"MCK100"
+],
+"P4 F9 room=0 gearless=1 manuales Heytech enc=1 hyd=0": [
+20902.57,
+22963.73,
+41,
+281,
+450.0,
+"MCK100"
+],
+"P4 F9 room=0 gearless=1 manuales Monarch enc=0 hyd=0": [
+20986.17,
+23059.87,
+41,
+281,
+450.0,
+"MCK100"
+],
+"P4 F9 room=0 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+16802.22,
+18248.33,
+39,
+271,
+450.0,
+"MCK100"
+],
+"P4 F9 room=0 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+17044.46,
+18526.9,
+39,
+271,
+450.0,
+"MCK100"
+],
+"P4 F9 room=0 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+17128.06,
+18623.04,
+39,
+271,
+450.0,
+"MCK100"
+],
+"P4 F9 room=1 gearless=0 automaticas Heytech enc=0 hyd=0": [
+24826.52,
+27476.27,
+44,
+239,
+630.0,
+"AKISMF15.5KW380"
+],
+"P4 F9 room=1 gearless=0 automaticas Heytech enc=1 hyd=0": [
+25068.76,
+27754.85,
+44,
+239,
+630.0,
+"AKISMF15.5KW380"
+],
+"P4 F9 room=1 gearless=0 automaticas Monarch enc=0 hyd=0": [
+25219.7,
+27928.43,
+45,
+240,
+630.0,
+"AKISMF15.5KW380"
+],
+"P4 F9 room=1 gearless=0 manuales Heytech enc=0 hyd=0": [
+20787.91,
+22831.87,
+42,
+229,
+630.0,
+"AKISMF15.5KW380"
+],
+"P4 F9 room=1 gearless=0 manuales Heytech enc=1 hyd=0": [
+21030.15,
+23110.45,
+42,
+229,
+630.0,
+"AKISMF15.5KW380"
+],
+"P4 F9 room=1 gearless=0 manuales Monarch enc=0 hyd=0": [
+21181.09,
+23284.03,
+43,
+230,
+630.0,
+"AKISMF15.5KW380"
+],
+"P4 F9 room=1 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+16929.8,
+18395.04,
+40,
+219,
+630.0,
+"AKISMF15.5KW380"
+],
+"P4 F9 room=1 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+17172.04,
+18673.62,
+40,
+219,
+630.0,
+"AKISMF15.5KW380"
+],
+"P4 F9 room=1 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+17322.98,
+18847.2,
+41,
+220,
+630.0,
+"AKISMF15.5KW380"
+],
+"P4 F9 room=1 gearless=1 automaticas Heytech enc=0 hyd=0": [
+24917.82,
+27581.27,
+44,
+239,
+450.0,
+"MF200"
+],
+"P4 F9 room=1 gearless=1 automaticas Heytech enc=1 hyd=0": [
+25160.06,
+27859.84,
+44,
+239,
+450.0,
+"MF200"
+],
+"P4 F9 room=1 gearless=1 automaticas Monarch enc=0 hyd=0": [
+25311.0,
+28033.42,
+45,
+240,
+450.0,
+"MF200"
+],
+"P4 F9 room=1 gearless=1 manuales Heytech enc=0 hyd=0": [
+20879.21,
+22936.87,
+42,
+229,
+450.0,
+"MF200"
+],
+"P4 F9 room=1 gearless=1 manuales Heytech enc=1 hyd=0": [
+21121.45,
+23215.44,
+42,
+229,
+450.0,
+"MF200"
+],
+"P4 F9 room=1 gearless=1 manuales Monarch enc=0 hyd=0": [
+21272.39,
+23389.02,
+43,
+230,
+450.0,
+"MF200"
+],
+"P4 F9 room=1 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+17021.1,
+18500.04,
+40,
+219,
+450.0,
+"MF200"
+],
+"P4 F9 room=1 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+17263.34,
+18778.62,
+40,
+219,
+450.0,
+"MF200"
+],
+"P4 F9 room=1 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+17414.28,
+18952.2,
+41,
+220,
+450.0,
+"MF200"
+],
+"P6 F2 room=0 gearless=0 automaticas Heytech enc=0 hyd=0": [
+14169.48,
+15903.18,
+44,
+111,
+250.0,
+""
+],
+"P6 F2 room=0 gearless=0 automaticas Heytech enc=1 hyd=0": [
+14411.72,
+16181.75,
+44,
+111,
+250.0,
+""
+],
+"P6 F2 room=0 gearless=0 automaticas Monarch enc=0 hyd=0": [
+14495.32,
+16277.89,
+44,
+111,
+250.0,
+""
+],
+"P6 F2 room=0 gearless=0 manuales Heytech enc=0 hyd=0": [
+11992.27,
+13399.39,
+41,
+107,
+250.0,
+""
+],
+"P6 F2 room=0 gearless=0 manuales Heytech enc=1 hyd=0": [
+12234.51,
+13677.96,
+41,
+107,
+250.0,
+""
+],
+"P6 F2 room=0 gearless=0 manuales Monarch enc=0 hyd=0": [
+12318.11,
+13774.1,
+41,
+107,
+250.0,
+""
+],
+"P6 F2 room=0 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+11186.27,
+12472.49,
+40,
+105,
+250.0,
+""
+],
+"P6 F2 room=0 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+11428.51,
+12751.06,
+40,
+105,
+250.0,
+""
+],
+"P6 F2 room=0 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+11512.11,
+12847.2,
+40,
+105,
+250.0,
+""
+],
+"P6 F2 room=0 gearless=1 automaticas Heytech enc=0 hyd=0": [
+14009.48,
+15719.18,
+43,
+110,
+450.0,
+"MCK100"
+],
+"P6 F2 room=0 gearless=1 automaticas Heytech enc=1 hyd=0": [
+14251.72,
+15997.75,
+43,
+110,
+450.0,
+"MCK100"
+],
+"P6 F2 room=0 gearless=1 automaticas Monarch enc=0 hyd=0": [
+14335.32,
+16093.89,
+43,
+110,
+450.0,
+"MCK100"
+],
+"P6 F2 room=0 gearless=1 manuales Heytech enc=0 hyd=0": [
+11832.27,
+13215.39,
+40,
+106,
+450.0,
+"MCK100"
+],
+"P6 F2 room=0 gearless=1 manuales Heytech enc=1 hyd=0": [
+12074.51,
+13493.96,
+40,
+106,
+450.0,
+"MCK100"
+],
+"P6 F2 room=0 gearless=1 manuales Monarch enc=0 hyd=0": [
+12158.11,
+13590.1,
+40,
+106,
+450.0,
+"MCK100"
+],
+"P6 F2 room=0 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+11026.27,
+12288.49,
+39,
+104,
+450.0,
+"MCK100"
+],
+"P6 F2 room=0 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+11268.51,
+12567.06,
+39,
+104,
+450.0,
+"MCK100"
+],
+"P6 F2 room=0 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+11352.11,
+12663.2,
+39,
+104,
+450.0,
+"MCK100"
+],
+"P6 F2 room=1 gearless=0 automaticas Heytech enc=0 hyd=0": [
+14187.96,
+15924.43,
+44,
+106,
+630.0,
+"AKISMF15.5KW380"
+],
+"P6 F2 room=1 gearless=0 automaticas Heytech enc=1 hyd=0": [
+14430.2,
+16203.0,
+44,
+106,
+630.0,
+"AKISMF15.5KW380"
+],
+"P6 F2 room=1 gearless=0 automaticas Monarch enc=0 hyd=0": [
+14581.14,
+16376.59,
+45,
+107,
+630.0,
+"AKISMF15.5KW380"
+],
+"P6 F2 room=1 gearless=0 manuales Heytech enc=0 hyd=0": [
+12010.75,
+13420.64,
+41,
+102,
+630.0,
+"AKISMF15.5KW380"
+],
+"P6 F2 room=1 gearless=0 manuales Heytech enc=1 hyd=0": [
+12252.99,
+13699.21,
+41,
+102,
+630.0,
+"AKISMF15.5KW380"
+],
+"P6 F2 room=1 gearless=0 manuales Monarch enc=0 hyd=0": [
+12403.93,
+13872.79,
+42,
+103,
+630.0,
+"AKISMF15.5KW380"
+],
+"P6 F2 room=1 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+11204.75,
+12493.74,
+40,
+100,
+630.0,
+"AKISMF15.5KW380"
+],
+"P6 F2 room=1 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+11446.99,
+12772.31,
+40,
+100,
+630.0,
+"AKISMF15.5KW380"
+],
+"P6 F2 room=1 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+11597.93,
+12945.89,
+41,
+101,
+630.0,
+"AKISMF15.5KW380"
+],
+"P6 F2 room=1 gearless=1 automaticas Heytech enc=0 hyd=0": [
+14279.26,
+16029.42,
+44,
+106,
+450.0,
+"MF200"
+],
+"P6 F2 room=1 gearless=1 automaticas Heytech enc=1 hyd=0": [
+14521.5,
+16308.0,
+44,
+106,
+450.0,
+"MF200"
+],
+"P6 F2 room=1 gearless=1 automaticas Monarch enc=0 hyd=0": [
+14672.44,
+16481.58,
+45,
+107,
+450.0,
+"MF200"
+],
+"P6 F2 room=1 gearless=1 manuales Heytech enc=0 hyd=0": [
+12102.05,
+13525.63,
+41,
+102,
+450.0,
+"MF200"
+],
+"P6 F2 room=1 gearless=1 manuales Heytech enc=1 hyd=0": [
+12344.29,
+13804.21,
+41,
+102,
+450.0,
+"MF200"
+],
+"P6 F2 room=1 gearless=1 manuales Monarch enc=0 hyd=0": [
+12495.23,
+13977.79,
+42,
+103,
+450.0,
+"MF200"
+],
+"P6 F2 room=1 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+11296.05,
+12598.73,
+40,
+100,
+450.0,
+"MF200"
+],
+"P6 F2 room=1 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+11538.29,
+12877.31,
+40,
+100,
+450.0,
+"MF200"
+],
+"P6 F2 room=1 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+11689.23,
+13050.89,
+41,
+101,
+450.0,
+"MF200"
+],
+"P6 F3 room=0 gearless=0 automaticas Heytech enc=0 hyd=0": [
+15703.13,
+17569.37,
+44,
+137,
+250.0,
+""
+],
+"P6 F3 room=0 gearless=0 automaticas Heytech enc=1 hyd=0": [
+15945.37,
+17847.95,
+44,
+137,
+250.0,
+""
+],
+"P6 F3 room=0 gearless=0 automaticas Monarch enc=0 hyd=0": [
+16028.97,
+17944.09,
+44,
+137,
+250.0,
+""
+],
+"P6 F3 room=0 gearless=0 manuales Heytech enc=0 hyd=0": [
+13458.1,
+14987.59,
+42,
+133,
+250.0,
+""
+],
+"P6 F3 room=0 gearless=0 manuales Heytech enc=1 hyd=0": [
+13700.34,
+15266.17,
+42,
+133,
+250.0,
+""
+],
+"P6 F3 room=0 gearless=0 manuales Monarch enc=0 hyd=0": [
+13783.94,
+15362.31,
+42,
+133,
+250.0,
+""
+],
+"P6 F3 room=0 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+12017.99,
+13331.46,
+40,
+129,
+250.0,
+""
+],
+"P6 F3 room=0 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+12260.23,
+13610.04,
+40,
+129,
+250.0,
+""
+],
+"P6 F3 room=0 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+12343.83,
+13706.18,
+40,
+129,
+250.0,
+""
+],
+"P6 F3 room=0 gearless=1 automaticas Heytech enc=0 hyd=0": [
+15543.13,
+17385.37,
+43,
+136,
+450.0,
+"MCK100"
+],
+"P6 F3 room=0 gearless=1 automaticas Heytech enc=1 hyd=0": [
+15785.37,
+17663.95,
+43,
+136,
+450.0,
+"MCK100"
+],
+"P6 F3 room=0 gearless=1 automaticas Monarch enc=0 hyd=0": [
+15868.97,
+17760.09,
+43,
+136,
+450.0,
+"MCK100"
+],
+"P6 F3 room=0 gearless=1 manuales Heytech enc=0 hyd=0": [
+13298.1,
+14803.59,
+41,
+132,
+450.0,
+"MCK100"
+],
+"P6 F3 room=0 gearless=1 manuales Heytech enc=1 hyd=0": [
+13540.34,
+15082.17,
+41,
+132,
+450.0,
+"MCK100"
+],
+"P6 F3 room=0 gearless=1 manuales Monarch enc=0 hyd=0": [
+13623.94,
+15178.31,
+41,
+132,
+450.0,
+"MCK100"
+],
+"P6 F3 room=0 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+11857.99,
+13147.46,
+39,
+128,
+450.0,
+"MCK100"
+],
+"P6 F3 room=0 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+12100.23,
+13426.04,
+39,
+128,
+450.0,
+"MCK100"
+],
+"P6 F3 room=0 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+12183.83,
+13522.18,
+39,
+128,
+450.0,
+"MCK100"
+],
+"P6 F3 room=1 gearless=0 automaticas Heytech enc=0 hyd=0": [
+15717.19,
+17585.54,
+44,
+126,
+630.0,
+"AKISMF15.5KW380"
+],
+"P6 F3 room=1 gearless=0 automaticas Heytech enc=1 hyd=0": [
+15959.43,
+17864.12,
+44,
+126,
+630.0,
+"AKISMF15.5KW380"
+],
+"P6 F3 room=1 gearless=0 automaticas Monarch enc=0 hyd=0": [
+16110.37,
+18037.7,
+45,
+127,
+630.0,
+"AKISMF15.5KW380"
+],
+"P6 F3 room=1 gearless=0 manuales Heytech enc=0 hyd=0": [
+13472.16,
+15003.76,
+42,
+122,
+630.0,
+"AKISMF15.5KW380"
+],
+"P6 F3 room=1 gearless=0 manuales Heytech enc=1 hyd=0": [
+13714.4,
+15282.33,
+42,
+122,
+630.0,
+"AKISMF15.5KW380"
+],
+"P6 F3 room=1 gearless=0 manuales Monarch enc=0 hyd=0": [
+13865.34,
+15455.92,
+43,
+123,
+630.0,
+"AKISMF15.5KW380"
+],
+"P6 F3 room=1 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+12032.05,
+13347.63,
+40,
+118,
+630.0,
+"AKISMF15.5KW380"
+],
+"P6 F3 room=1 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+12274.29,
+13626.21,
+40,
+118,
+630.0,
+"AKISMF15.5KW380"
+],
+"P6 F3 room=1 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+12425.23,
+13799.79,
+41,
+119,
+630.0,
+"AKISMF15.5KW380"
+],
+"P6 F3 room=1 gearless=1 automaticas Heytech enc=0 hyd=0": [
+15808.49,
+17690.54,
+44,
+126,
+450.0,
+"MF200"
+],
+"P6 F3 room=1 gearless=1 automaticas Heytech enc=1 hyd=0": [
+16050.73,
+17969.11,
+44,
+126,
+450.0,
+"MF200"
+],
+"P6 F3 room=1 gearless=1 automaticas Monarch enc=0 hyd=0": [
+16201.67,
+18142.7,
+45,
+127,
+450.0,
+"MF200"
+],
+"P6 F3 room=1 gearless=1 manuales Heytech enc=0 hyd=0": [
+13563.46,
+15108.75,
+42,
+122,
+450.0,
+"MF200"
+],
+"P6 F3 room=1 gearless=1 manuales Heytech enc=1 hyd=0": [
+13805.7,
+15387.33,
+42,
+122,
+450.0,
+"MF200"
+],
+"P6 F3 room=1 gearless=1 manuales Monarch enc=0 hyd=0": [
+13956.64,
+15560.91,
+43,
+123,
+450.0,
+"MF200"
+],
+"P6 F3 room=1 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+12123.35,
+13452.63,
+40,
+118,
+450.0,
+"MF200"
+],
+"P6 F3 room=1 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+12365.59,
+13731.2,
+40,
+118,
+450.0,
+"MF200"
+],
+"P6 F3 room=1 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+12516.53,
+13904.78,
+41,
+119,
+450.0,
+"MF200"
+],
+"P6 F9 room=0 gearless=0 automaticas Heytech enc=0 hyd=0": [
+24858.94,
+27513.56,
+44,
+292,
+250.0,
+""
+],
+"P6 F9 room=0 gearless=0 automaticas Heytech enc=1 hyd=0": [
+25101.18,
+27792.13,
+44,
+292,
+250.0,
+""
+],
+"P6 F9 room=0 gearless=0 automaticas Monarch enc=0 hyd=0": [
+25184.78,
+27888.27,
+44,
+292,
+250.0,
+""
+],
+"P6 F9 room=0 gearless=0 manuales Heytech enc=0 hyd=0": [
+20820.33,
+22869.15,
+42,
+282,
+250.0,
+""
+],
+"P6 F9 room=0 gearless=0 manuales Heytech enc=1 hyd=0": [
+21062.57,
+23147.73,
+42,
+282,
+250.0,
+""
+],
+"P6 F9 room=0 gearless=0 manuales Monarch enc=0 hyd=0": [
+21146.17,
+23243.87,
+42,
+282,
+250.0,
+""
+],
+"P6 F9 room=0 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+16962.22,
+18432.33,
+40,
+272,
+250.0,
+""
+],
+"P6 F9 room=0 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+17204.46,
+18710.9,
+40,
+272,
+250.0,
+""
+],
+"P6 F9 room=0 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+17288.06,
+18807.04,
+40,
+272,
+250.0,
+""
+],
+"P6 F9 room=0 gearless=1 automaticas Heytech enc=0 hyd=0": [
+24698.94,
+27329.56,
+43,
+291,
+450.0,
+"MCK100"
+],
+"P6 F9 room=0 gearless=1 automaticas Heytech enc=1 hyd=0": [
+24941.18,
+27608.13,
+43,
+291,
+450.0,
+"MCK100"
+],
+"P6 F9 room=0 gearless=1 automaticas Monarch enc=0 hyd=0": [
+25024.78,
+27704.27,
+43,
+291,
+450.0,
+"MCK100"
+],
+"P6 F9 room=0 gearless=1 manuales Heytech enc=0 hyd=0": [
+20660.33,
+22685.15,
+41,
+281,
+450.0,
+"MCK100"
+],
+"P6 F9 room=0 gearless=1 manuales Heytech enc=1 hyd=0": [
+20902.57,
+22963.73,
+41,
+281,
+450.0,
+"MCK100"
+],
+"P6 F9 room=0 gearless=1 manuales Monarch enc=0 hyd=0": [
+20986.17,
+23059.87,
+41,
+281,
+450.0,
+"MCK100"
+],
+"P6 F9 room=0 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+16802.22,
+18248.33,
+39,
+271,
+450.0,
+"MCK100"
+],
+"P6 F9 room=0 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+17044.46,
+18526.9,
+39,
+271,
+450.0,
+"MCK100"
+],
+"P6 F9 room=0 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+17128.06,
+18623.04,
+39,
+271,
+450.0,
+"MCK100"
+],
+"P6 F9 room=1 gearless=0 automaticas Heytech enc=0 hyd=0": [
+24826.52,
+27476.27,
+44,
+239,
+630.0,
+"AKISMF15.5KW380"
+],
+"P6 F9 room=1 gearless=0 automaticas Heytech enc=1 hyd=0": [
+25068.76,
+27754.85,
+44,
+239,
+630.0,
+"AKISMF15.5KW380"
+],
+"P6 F9 room=1 gearless=0 automaticas Monarch enc=0 hyd=0": [
+25219.7,
+27928.43,
+45,
+240,
+630.0,
+"AKISMF15.5KW380"
+],
+"P6 F9 room=1 gearless=0 manuales Heytech enc=0 hyd=0": [
+20787.91,
+22831.87,
+42,
+229,
+630.0,
+"AKISMF15.5KW380"
+],
+"P6 F9 room=1 gearless=0 manuales Heytech enc=1 hyd=0": [
+21030.15,
+23110.45,
+42,
+229,
+630.0,
+"AKISMF15.5KW380"
+],
+"P6 F9 room=1 gearless=0 manuales Monarch enc=0 hyd=0": [
+21181.09,
+23284.03,
+43,
+230,
+630.0,
+"AKISMF15.5KW380"
+],
+"P6 F9 room=1 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+16929.8,
+18395.04,
+40,
+219,
+630.0,
+"AKISMF15.5KW380"
+],
+"P6 F9 room=1 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+17172.04,
+18673.62,
+40,
+219,
+630.0,
+"AKISMF15.5KW380"
+],
+"P6 F9 room=1 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+17322.98,
+18847.2,
+41,
+220,
+630.0,
+"AKISMF15.5KW380"
+],
+"P6 F9 room=1 gearless=1 automaticas Heytech enc=0 hyd=0": [
+24917.82,
+27581.27,
+44,
+239,
+450.0,
+"MF200"
+],
+"P6 F9 room=1 gearless=1 automaticas Heytech enc=1 hyd=0": [
+25160.06,
+27859.84,
+44,
+239,
+450.0,
+"MF200"
+],
+"P6 F9 room=1 gearless=1 automaticas Monarch enc=0 hyd=0": [
+25311.0,
+28033.42,
+45,
+240,
+450.0,
+"MF200"
+],
+"P6 F9 room=1 gearless=1 manuales Heytech enc=0 hyd=0": [
+20879.21,
+22936.87,
+42,
+229,
+450.0,
+"MF200"
+],
+"P6 F9 room=1 gearless=1 manuales Heytech enc=1 hyd=0": [
+21121.45,
+23215.44,
+42,
+229,
+450.0,
+"MF200"
+],
+"P6 F9 room=1 gearless=1 manuales Monarch enc=0 hyd=0": [
+21272.39,
+23389.02,
+43,
+230,
+450.0,
+"MF200"
+],
+"P6 F9 room=1 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+17021.1,
+18500.04,
+40,
+219,
+450.0,
+"MF200"
+],
+"P6 F9 room=1 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+17263.34,
+18778.62,
+40,
+219,
+450.0,
+"MF200"
+],
+"P6 F9 room=1 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+17414.28,
+18952.2,
+41,
+220,
+450.0,
+"MF200"
+],
+"P8 F2 room=0 gearless=0 automaticas Heytech enc=0 hyd=0": [
+14200.73,
+15939.11,
+45,
+112,
+250.0,
+""
+],
+"P8 F2 room=0 gearless=0 automaticas Heytech enc=1 hyd=0": [
+14442.97,
+16217.69,
+45,
+112,
+250.0,
+""
+],
+"P8 F2 room=0 gearless=0 automaticas Monarch enc=0 hyd=0": [
+15456.14,
+17382.84,
+45,
+112,
+250.0,
+""
+],
+"P8 F2 room=0 gearless=0 manuales Heytech enc=0 hyd=0": [
+12023.52,
+13435.32,
+42,
+108,
+250.0,
+""
+],
+"P8 F2 room=0 gearless=0 manuales Heytech enc=1 hyd=0": [
+12265.76,
+13713.9,
+42,
+108,
+250.0,
+""
+],
+"P8 F2 room=0 gearless=0 manuales Monarch enc=0 hyd=0": [
+13278.93,
+14879.04,
+42,
+108,
+250.0,
+""
+],
+"P8 F2 room=0 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+11217.52,
+12508.42,
+41,
+106,
+250.0,
+""
+],
+"P8 F2 room=0 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+11459.76,
+12787.0,
+41,
+106,
+250.0,
+""
+],
+"P8 F2 room=0 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+12472.93,
+13952.14,
+41,
+106,
+250.0,
+""
+],
+"P8 F2 room=0 gearless=1 automaticas Heytech enc=0 hyd=0": [
+13830.87,
+15513.78,
+44,
+111,
+630.0,
+"MCK200"
+],
+"P8 F2 room=0 gearless=1 automaticas Heytech enc=1 hyd=0": [
+14073.11,
+15792.35,
+44,
+111,
+630.0,
+"MCK200"
+],
+"P8 F2 room=0 gearless=1 automaticas Monarch enc=0 hyd=0": [
+15086.28,
+16957.5,
+44,
+111,
+630.0,
+"MCK200"
+],
+"P8 F2 room=0 gearless=1 manuales Heytech enc=0 hyd=0": [
+11653.66,
+13009.98,
+41,
+107,
+630.0,
+"MCK200"
+],
+"P8 F2 room=0 gearless=1 manuales Heytech enc=1 hyd=0": [
+11895.9,
+13288.56,
+41,
+107,
+630.0,
+"MCK200"
+],
+"P8 F2 room=0 gearless=1 manuales Monarch enc=0 hyd=0": [
+12909.07,
+14453.71,
+41,
+107,
+630.0,
+"MCK200"
+],
+"P8 F2 room=0 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+10847.66,
+12083.08,
+40,
+105,
+630.0,
+"MCK200"
+],
+"P8 F2 room=0 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+11089.9,
+12361.66,
+40,
+105,
+630.0,
+"MCK200"
+],
+"P8 F2 room=0 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+12103.07,
+13526.81,
+40,
+105,
+630.0,
+"MCK200"
+],
+"P8 F2 room=1 gearless=0 automaticas Heytech enc=0 hyd=0": [
+14219.21,
+15960.37,
+45,
+107,
+630.0,
+"AKISMF15.5KW380"
+],
+"P8 F2 room=1 gearless=0 automaticas Heytech enc=1 hyd=0": [
+14461.45,
+16238.94,
+45,
+107,
+630.0,
+"AKISMF15.5KW380"
+],
+"P8 F2 room=1 gearless=0 automaticas Monarch enc=0 hyd=0": [
+15541.96,
+17481.53,
+46,
+108,
+630.0,
+"AKISMF15.5KW380"
+],
+"P8 F2 room=1 gearless=0 manuales Heytech enc=0 hyd=0": [
+12042.0,
+13456.57,
+42,
+103,
+630.0,
+"AKISMF15.5KW380"
+],
+"P8 F2 room=1 gearless=0 manuales Heytech enc=1 hyd=0": [
+12284.24,
+13735.15,
+42,
+103,
+630.0,
+"AKISMF15.5KW380"
+],
+"P8 F2 room=1 gearless=0 manuales Monarch enc=0 hyd=0": [
+13364.75,
+14977.74,
+43,
+104,
+630.0,
+"AKISMF15.5KW380"
+],
+"P8 F2 room=1 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+11236.0,
+12529.67,
+41,
+101,
+630.0,
+"AKISMF15.5KW380"
+],
+"P8 F2 room=1 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+11478.24,
+12808.25,
+41,
+101,
+630.0,
+"AKISMF15.5KW380"
+],
+"P8 F2 room=1 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+12558.75,
+14050.84,
+42,
+102,
+630.0,
+"AKISMF15.5KW380"
+],
+"P8 F2 room=1 gearless=1 automaticas Heytech enc=0 hyd=0": [
+14397.48,
+16165.38,
+45,
+107,
+630.0,
+"MF201"
+],
+"P8 F2 room=1 gearless=1 automaticas Heytech enc=1 hyd=0": [
+14639.72,
+16443.95,
+45,
+107,
+630.0,
+"MF201"
+],
+"P8 F2 room=1 gearless=1 automaticas Monarch enc=0 hyd=0": [
+15720.23,
+17686.54,
+46,
+108,
+630.0,
+"MF201"
+],
+"P8 F2 room=1 gearless=1 manuales Heytech enc=0 hyd=0": [
+12220.27,
+13661.59,
+42,
+103,
+630.0,
+"MF201"
+],
+"P8 F2 room=1 gearless=1 manuales Heytech enc=1 hyd=0": [
+12462.51,
+13940.16,
+42,
+103,
+630.0,
+"MF201"
+],
+"P8 F2 room=1 gearless=1 manuales Monarch enc=0 hyd=0": [
+13543.02,
+15182.75,
+43,
+104,
+630.0,
+"MF201"
+],
+"P8 F2 room=1 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+11414.27,
+12734.69,
+41,
+101,
+630.0,
+"MF201"
+],
+"P8 F2 room=1 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+11656.51,
+13013.26,
+41,
+101,
+630.0,
+"MF201"
+],
+"P8 F2 room=1 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+12737.02,
+14255.85,
+42,
+102,
+630.0,
+"MF201"
+],
+"P8 F3 room=0 gearless=0 automaticas Heytech enc=0 hyd=0": [
+15734.38,
+17605.31,
+45,
+138,
+250.0,
+""
+],
+"P8 F3 room=0 gearless=0 automaticas Heytech enc=1 hyd=0": [
+15976.62,
+17883.89,
+45,
+138,
+250.0,
+""
+],
+"P8 F3 room=0 gearless=0 automaticas Monarch enc=0 hyd=0": [
+16989.79,
+19049.03,
+45,
+138,
+250.0,
+""
+],
+"P8 F3 room=0 gearless=0 manuales Heytech enc=0 hyd=0": [
+13489.35,
+15023.53,
+43,
+134,
+250.0,
+""
+],
+"P8 F3 room=0 gearless=0 manuales Heytech enc=1 hyd=0": [
+13731.59,
+15302.1,
+43,
+134,
+250.0,
+""
+],
+"P8 F3 room=0 gearless=0 manuales Monarch enc=0 hyd=0": [
+14744.76,
+16467.25,
+43,
+134,
+250.0,
+""
+],
+"P8 F3 room=0 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+12049.24,
+13367.4,
+41,
+130,
+250.0,
+""
+],
+"P8 F3 room=0 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+12291.48,
+13645.98,
+41,
+130,
+250.0,
+""
+],
+"P8 F3 room=0 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+13304.65,
+14811.12,
+41,
+130,
+250.0,
+""
+],
+"P8 F3 room=0 gearless=1 automaticas Heytech enc=0 hyd=0": [
+15364.52,
+17179.97,
+44,
+137,
+630.0,
+"MCK200"
+],
+"P8 F3 room=0 gearless=1 automaticas Heytech enc=1 hyd=0": [
+15606.76,
+17458.55,
+44,
+137,
+630.0,
+"MCK200"
+],
+"P8 F3 room=0 gearless=1 automaticas Monarch enc=0 hyd=0": [
+16619.93,
+18623.69,
+44,
+137,
+630.0,
+"MCK200"
+],
+"P8 F3 room=0 gearless=1 manuales Heytech enc=0 hyd=0": [
+13119.49,
+14598.19,
+42,
+133,
+630.0,
+"MCK200"
+],
+"P8 F3 room=0 gearless=1 manuales Heytech enc=1 hyd=0": [
+13361.73,
+14876.76,
+42,
+133,
+630.0,
+"MCK200"
+],
+"P8 F3 room=0 gearless=1 manuales Monarch enc=0 hyd=0": [
+14374.9,
+16041.91,
+42,
+133,
+630.0,
+"MCK200"
+],
+"P8 F3 room=0 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+11679.38,
+12942.06,
+40,
+129,
+630.0,
+"MCK200"
+],
+"P8 F3 room=0 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+11921.62,
+13220.64,
+40,
+129,
+630.0,
+"MCK200"
+],
+"P8 F3 room=0 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+12934.79,
+14385.78,
+40,
+129,
+630.0,
+"MCK200"
+],
+"P8 F3 room=1 gearless=0 automaticas Heytech enc=0 hyd=0": [
+15748.44,
+17621.48,
+45,
+127,
+630.0,
+"AKISMF15.5KW380"
+],
+"P8 F3 room=1 gearless=0 automaticas Heytech enc=1 hyd=0": [
+15990.68,
+17900.06,
+45,
+127,
+630.0,
+"AKISMF15.5KW380"
+],
+"P8 F3 room=1 gearless=0 automaticas Monarch enc=0 hyd=0": [
+17071.19,
+19142.64,
+46,
+128,
+630.0,
+"AKISMF15.5KW380"
+],
+"P8 F3 room=1 gearless=0 manuales Heytech enc=0 hyd=0": [
+13503.41,
+15039.7,
+43,
+123,
+630.0,
+"AKISMF15.5KW380"
+],
+"P8 F3 room=1 gearless=0 manuales Heytech enc=1 hyd=0": [
+13745.65,
+15318.27,
+43,
+123,
+630.0,
+"AKISMF15.5KW380"
+],
+"P8 F3 room=1 gearless=0 manuales Monarch enc=0 hyd=0": [
+14826.16,
+16560.86,
+44,
+124,
+630.0,
+"AKISMF15.5KW380"
+],
+"P8 F3 room=1 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+12063.3,
+13383.57,
+41,
+119,
+630.0,
+"AKISMF15.5KW380"
+],
+"P8 F3 room=1 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+12305.54,
+13662.15,
+41,
+119,
+630.0,
+"AKISMF15.5KW380"
+],
+"P8 F3 room=1 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+13386.05,
+14904.73,
+42,
+120,
+630.0,
+"AKISMF15.5KW380"
+],
+"P8 F3 room=1 gearless=1 automaticas Heytech enc=0 hyd=0": [
+15926.71,
+17826.49,
+45,
+127,
+630.0,
+"MF201"
+],
+"P8 F3 room=1 gearless=1 automaticas Heytech enc=1 hyd=0": [
+16168.95,
+18105.07,
+45,
+127,
+630.0,
+"MF201"
+],
+"P8 F3 room=1 gearless=1 automaticas Monarch enc=0 hyd=0": [
+17249.46,
+19347.65,
+46,
+128,
+630.0,
+"MF201"
+],
+"P8 F3 room=1 gearless=1 manuales Heytech enc=0 hyd=0": [
+13681.68,
+15244.71,
+43,
+123,
+630.0,
+"MF201"
+],
+"P8 F3 room=1 gearless=1 manuales Heytech enc=1 hyd=0": [
+13923.92,
+15523.28,
+43,
+123,
+630.0,
+"MF201"
+],
+"P8 F3 room=1 gearless=1 manuales Monarch enc=0 hyd=0": [
+15004.43,
+16765.87,
+44,
+124,
+630.0,
+"MF201"
+],
+"P8 F3 room=1 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+12241.57,
+13588.58,
+41,
+119,
+630.0,
+"MF201"
+],
+"P8 F3 room=1 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+12483.81,
+13867.16,
+41,
+119,
+630.0,
+"MF201"
+],
+"P8 F3 room=1 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+13564.32,
+15109.74,
+42,
+120,
+630.0,
+"MF201"
+],
+"P8 F9 room=0 gearless=0 automaticas Heytech enc=0 hyd=0": [
+24890.19,
+27549.49,
+45,
+293,
+250.0,
+""
+],
+"P8 F9 room=0 gearless=0 automaticas Heytech enc=1 hyd=0": [
+25132.43,
+27828.07,
+45,
+293,
+250.0,
+""
+],
+"P8 F9 room=0 gearless=0 automaticas Monarch enc=0 hyd=0": [
+26145.6,
+28993.22,
+45,
+293,
+250.0,
+""
+],
+"P8 F9 room=0 gearless=0 manuales Heytech enc=0 hyd=0": [
+20851.58,
+22905.09,
+43,
+283,
+250.0,
+""
+],
+"P8 F9 room=0 gearless=0 manuales Heytech enc=1 hyd=0": [
+21093.82,
+23183.67,
+43,
+283,
+250.0,
+""
+],
+"P8 F9 room=0 gearless=0 manuales Monarch enc=0 hyd=0": [
+22106.99,
+24348.81,
+43,
+283,
+250.0,
+""
+],
+"P8 F9 room=0 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+16993.47,
+18468.27,
+41,
+273,
+250.0,
+""
+],
+"P8 F9 room=0 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+17235.71,
+18746.84,
+41,
+273,
+250.0,
+""
+],
+"P8 F9 room=0 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+18248.88,
+19911.99,
+41,
+273,
+250.0,
+""
+],
+"P8 F9 room=0 gearless=1 automaticas Heytech enc=0 hyd=0": [
+24520.33,
+27124.15,
+44,
+292,
+630.0,
+"MCK200"
+],
+"P8 F9 room=0 gearless=1 automaticas Heytech enc=1 hyd=0": [
+24762.57,
+27402.73,
+44,
+292,
+630.0,
+"MCK200"
+],
+"P8 F9 room=0 gearless=1 automaticas Monarch enc=0 hyd=0": [
+25775.74,
+28567.88,
+44,
+292,
+630.0,
+"MCK200"
+],
+"P8 F9 room=0 gearless=1 manuales Heytech enc=0 hyd=0": [
+20481.72,
+22479.75,
+42,
+282,
+630.0,
+"MCK200"
+],
+"P8 F9 room=0 gearless=1 manuales Heytech enc=1 hyd=0": [
+20723.96,
+22758.33,
+42,
+282,
+630.0,
+"MCK200"
+],
+"P8 F9 room=0 gearless=1 manuales Monarch enc=0 hyd=0": [
+21737.13,
+23923.47,
+42,
+282,
+630.0,
+"MCK200"
+],
+"P8 F9 room=0 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+16623.61,
+18042.93,
+40,
+272,
+630.0,
+"MCK200"
+],
+"P8 F9 room=0 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+16865.85,
+18321.5,
+40,
+272,
+630.0,
+"MCK200"
+],
+"P8 F9 room=0 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+17879.02,
+19486.65,
+40,
+272,
+630.0,
+"MCK200"
+],
+"P8 F9 room=1 gearless=0 automaticas Heytech enc=0 hyd=0": [
+24857.77,
+27512.21,
+45,
+240,
+630.0,
+"AKISMF15.5KW380"
+],
+"P8 F9 room=1 gearless=0 automaticas Heytech enc=1 hyd=0": [
+25100.01,
+27790.79,
+45,
+240,
+630.0,
+"AKISMF15.5KW380"
+],
+"P8 F9 room=1 gearless=0 automaticas Monarch enc=0 hyd=0": [
+26180.52,
+29033.37,
+46,
+241,
+630.0,
+"AKISMF15.5KW380"
+],
+"P8 F9 room=1 gearless=0 manuales Heytech enc=0 hyd=0": [
+20819.16,
+22867.81,
+43,
+230,
+630.0,
+"AKISMF15.5KW380"
+],
+"P8 F9 room=1 gearless=0 manuales Heytech enc=1 hyd=0": [
+21061.4,
+23146.39,
+43,
+230,
+630.0,
+"AKISMF15.5KW380"
+],
+"P8 F9 room=1 gearless=0 manuales Monarch enc=0 hyd=0": [
+22141.91,
+24388.97,
+44,
+231,
+630.0,
+"AKISMF15.5KW380"
+],
+"P8 F9 room=1 gearless=0 sin_puertas Heytech enc=0 hyd=0": [
+16961.05,
+18430.98,
+41,
+220,
+630.0,
+"AKISMF15.5KW380"
+],
+"P8 F9 room=1 gearless=0 sin_puertas Heytech enc=1 hyd=0": [
+17203.29,
+18709.56,
+41,
+220,
+630.0,
+"AKISMF15.5KW380"
+],
+"P8 F9 room=1 gearless=0 sin_puertas Monarch enc=0 hyd=0": [
+18283.8,
+19952.14,
+42,
+221,
+630.0,
+"AKISMF15.5KW380"
+],
+"P8 F9 room=1 gearless=1 automaticas Heytech enc=0 hyd=0": [
+25036.04,
+27717.22,
+45,
+240,
+630.0,
+"MF201"
+],
+"P8 F9 room=1 gearless=1 automaticas Heytech enc=1 hyd=0": [
+25278.28,
+27995.8,
+45,
+240,
+630.0,
+"MF201"
+],
+"P8 F9 room=1 gearless=1 automaticas Monarch enc=0 hyd=0": [
+26358.79,
+29238.38,
+46,
+241,
+630.0,
+"MF201"
+],
+"P8 F9 room=1 gearless=1 manuales Heytech enc=0 hyd=0": [
+20997.43,
+23072.82,
+43,
+230,
+630.0,
+"MF201"
+],
+"P8 F9 room=1 gearless=1 manuales Heytech enc=1 hyd=0": [
+21239.67,
+23351.4,
+43,
+230,
+630.0,
+"MF201"
+],
+"P8 F9 room=1 gearless=1 manuales Monarch enc=0 hyd=0": [
+22320.18,
+24593.98,
+44,
+231,
+630.0,
+"MF201"
+],
+"P8 F9 room=1 gearless=1 sin_puertas Heytech enc=0 hyd=0": [
+17139.32,
+18635.99,
+41,
+220,
+630.0,
+"MF201"
+],
+"P8 F9 room=1 gearless=1 sin_puertas Heytech enc=1 hyd=0": [
+17381.56,
+18914.57,
+41,
+220,
+630.0,
+"MF201"
+],
+"P8 F9 room=1 gearless=1 sin_puertas Monarch enc=0 hyd=0": [
+18462.07,
+20157.16,
+42,
+221,
+630.0,
+"MF201"
+]
+}
