@@ -9,7 +9,9 @@ Settings (environment variables):
                   APP_PASSWORD (the admin password) when it is not set.
   SECRET_KEY      optional; signs the login cookie. Derived from the password
                   when it is not set.
-  ALLOW_NO_LOGIN  set to 1 to run without a password (local development only).
+  ALLOW_NO_LOGIN  set to 1 to open the site without a password: anyone with the
+                  link can then see and delete invoices. APP_PASSWORD, if set,
+                  still protects the Admin page.
 """
 import hashlib
 import hmac
@@ -81,8 +83,9 @@ def _safe_next(target: str | None) -> str:
 
 
 def create_app() -> FastAPI:
-    password = os.getenv("SITE_PASSWORD", "") or os.getenv("APP_PASSWORD", "")
     allow_no_login = os.getenv("ALLOW_NO_LOGIN", "") == "1"
+    # ALLOW_NO_LOGIN=1 opens the site to anyone with the link, whatever else is set.
+    password = "" if allow_no_login else (os.getenv("SITE_PASSWORD", "") or os.getenv("APP_PASSWORD", ""))
     secret = os.getenv("SECRET_KEY", "") or hashlib.sha256(
         ("la-casa-del-ascensor:" + (password or "sin-password")).encode()).hexdigest()
     # Stored in the login cookie: changing the password logs everybody out.

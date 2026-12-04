@@ -1,6 +1,6 @@
 """Archivo: the saved invoices, their Word files and their photos."""
-from datetime import datetime, timedelta, timezone
-from urllib.parse import quote
+from datetime import date, datetime, timedelta, timezone
+from urllib.parse import quote, urlencode
 
 from fastapi import APIRouter, File, Form, Request, UploadFile
 from fastapi.responses import RedirectResponse, Response
@@ -10,8 +10,7 @@ import core
 router = APIRouter(prefix="/archivo")
 
 ECUADOR = timezone(timedelta(hours=-5))        # no daylight saving in Ecuador
-PAGE_SIZE = 50
-MAX_LIST = 500
+PAGE_SIZE = 25
 MAX_UPLOAD_FILES = 4
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024            # per photo, before it is shrunk
 DOOR_LABEL = {"manuales": "puertas manuales", "automaticas": "puertas automáticas",
@@ -20,16 +19,10 @@ DOOR_LABEL = {"manuales": "puertas manuales", "automaticas": "puertas automátic
 
 def _when(value) -> str:
     """The database keeps UTC; show Ecuador time."""
-    if value in (None, ""):
-        return ""
-    if not isinstance(value, datetime):
-        try:
-            value = datetime.fromisoformat(str(value))
-        except ValueError:
-            return str(value)
-    if value.tzinfo is None:
-        value = value.replace(tzinfo=timezone.utc)
-    return value.astimezone(ECUADOR).strftime("%d/%m/%Y %H:%M")
+    made = core.as_utc(value)
+    if made is None:
+        return str(value or "")
+    return made.astimezone(ECUADOR).strftime("%d/%m/%Y %H:%M")
 
 
 def _view(row) -> dict:
@@ -58,20 +51,68 @@ def _back(inv_id: int, **flash) -> RedirectResponse:
     return RedirectResponse(f"/archivo/{inv_id}" + (f"?{query}" if query else ""), 303)
 
 
+def _day(value: str):
+    """A date typed in the filter (2026-12-04, or 04/12/2026), or None."""
+    value = (value or "").strip()
+    for fmt in ("%Y-%m-%d", "%d/%m/%Y"):
+        try:
+            return datetime.strptime(value, fmt).date()
+        except ValueError:
+            pass
+    return None
+
+
+def _page_numbers(page: int, pages: int) -> list:
+    """1 … 4 5 6 … 12: first, last and the ones around the current page (None = a gap)."""
+    wanted = sorted({1, pages, *range(max(1, page - 2), min(pages, page + 2) + 1)})
+    out, last = [], 0
+    for p in wanted:
+        if p - last == 2:
+            out.append(last + 1)               # a gap of one page is just that page
+        elif p - last > 2:
+            out.append(None)
+        out.append(p)
+        last = p
+    return out
+
+
 @router.get("")
-def lista(request: Request, q: str = "", n: int = PAGE_SIZE, eliminada: str = ""):
-    n = max(1, min(int(n), MAX_LIST))
-    error = ""
+def lista(request: Request, q: str = "", lugar: str = "", desde: str = "", hasta: str = "",
+          pagina: int = 1, eliminada: str = ""):
+    q, lugar = q.strip(), lugar.strip()
+    d1, d2 = _day(desde), _day(hasta)
+    if d1 and d2 and d1 > d2:                  # typed the wrong way round
+        d1, d2 = d2, d1
+    filtros = {"q": q, "lugar": lugar, "desde": d1.isoformat() if d1 else "",
+               "hasta": d2.isoformat() if d2 else ""}
+    filtros = {k: v for k, v in filtros.items() if v}
+    find = lambda page: core.find_invoices(                                   # noqa: E731
+        limit=PAGE_SIZE, offset=(page - 1) * PAGE_SIZE, search=q, place=lugar,
+        date_from=d1, date_to=d2, tz=ECUADOR)
+    pagina, error = max(1, min(int(pagina), 100_000)), ""
     try:
-        rows = core.list_invoices(limit=n + 1, search=q)
-        total = core.count_invoices()
+        rows, found = find(pagina)
+        pages = max(1, -(-found // PAGE_SIZE))
+        if pagina > pages:                     # past the end, e.g. after deleting: show the last page
+            pagina = pages
+            rows, found = find(pagina)
     except Exception as e:
-        rows, total, error = [], 0, f"No se pudo leer el archivo de facturas: {e}"
-    more = len(rows) > n
+        rows, found, pages, pagina, error = [], 0, 1, 1, f"No se pudo leer el archivo de facturas: {e}"
+
+    def url(page: int) -> str:
+        query = urlencode({**filtros, **({"pagina": page} if page > 1 else {})})
+        return "/archivo" + (f"?{query}" if query else "")
+
+    first = (pagina - 1) * PAGE_SIZE + 1
     return request.app.state.render(
         request, "archivo.html", title="Archivo de facturas",
-        rows=[_view(r) for r in rows[:n]], q=q.strip(), total=total, error=error,
-        more=min(n + PAGE_SIZE, MAX_LIST) if more and n < MAX_LIST else 0,
+        rows=[_view(r) for r in rows], q=q, lugar=lugar,
+        desde=filtros.get("desde", ""), hasta=filtros.get("hasta", ""),
+        filtrando=bool(filtros), found=found, first=first, last=first + len(rows) - 1,
+        pagina=pagina, pages=pages, error=error,
+        numbers=[{"n": p, "url": url(p) if p else ""} for p in _page_numbers(pagina, pages)],
+        prev_url=url(pagina - 1) if pagina > 1 else "",
+        next_url=url(pagina + 1) if pagina < pages else "",
         eliminada=eliminada,
     )
 

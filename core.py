@@ -10,6 +10,7 @@ import math
 import os
 import re
 import unicodedata
+from datetime import datetime, timezone
 from math import ceil
 
 import pandas as pd
@@ -317,9 +318,28 @@ def _fold(s) -> str:
     return "".join(ch for ch in s if not unicodedata.combining(ch))
 
 
-def list_invoices(limit=50, search: str | None = None):
-    """Newest first. `search` keeps only customers containing that text."""
-    needle = _fold(search).strip()
+def as_utc(value):
+    """A stored `created_at` (datetime or text, kept in UTC) as an aware datetime, or None."""
+    if value in (None, ""):
+        return None
+    if not isinstance(value, datetime):
+        try:
+            value = datetime.fromisoformat(str(value))
+        except ValueError:
+            return None
+    return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value
+
+
+def find_invoices(limit=50, offset=0, search: str | None = None, place: str | None = None,
+                  date_from=None, date_to=None, tz=timezone.utc):
+    """One page of invoices, newest first, and how many match in all.
+
+    `search` keeps customers containing that text and `place` does the same
+    for the location. `date_from` / `date_to` (dates, both included) are days
+    as seen in the time zone `tz`.
+    """
+    needle, where = _fold(search).strip(), _fold(place).strip()
+    limit, offset = int(limit), max(0, int(offset))
     sql = f"""
         SELECT {INVOICE_LIST_COLS},
                (quote_json IS NOT NULL) AS has_quote
@@ -327,12 +347,36 @@ def list_invoices(limit=50, search: str | None = None):
         ORDER BY created_at DESC, id DESC
         """
     with engine.begin() as conn:
-        if not needle:
-            return list(conn.execute(text(sql + " LIMIT :limit"), {"limit": int(limit)}).mappings().all())
+        if not (needle or where or date_from or date_to):
+            rows = conn.execute(text(sql + " LIMIT :limit OFFSET :offset"),
+                                {"limit": limit, "offset": offset}).mappings().all()
+            total = int(conn.execute(text("SELECT COUNT(*) FROM invoices")).scalar() or 0)
+            return list(rows), total
         # Matching is done here, not in SQL: SQLite and Postgres disagree on
         # upper/lower case for accented letters. These rows carry no files.
         rows = conn.execute(text(sql)).mappings().all()
-    return [r for r in rows if needle in _fold(r["customer"])][: int(limit)]
+
+    def keep(r) -> bool:
+        if needle and needle not in _fold(r["customer"]):
+            return False
+        if where and where not in _fold(r["ubicacion"]):
+            return False
+        if date_from or date_to:
+            made = as_utc(r["created_at"])
+            if made is None:
+                return False
+            day = made.astimezone(tz).date()
+            if (date_from and day < date_from) or (date_to and day > date_to):
+                return False
+        return True
+
+    found = [r for r in rows if keep(r)]
+    return found[offset: offset + limit], len(found)
+
+
+def list_invoices(limit=50, search: str | None = None):
+    """Newest first. `search` keeps only customers containing that text."""
+    return find_invoices(limit=limit, search=search)[0]
 
 
 def count_invoices() -> int:

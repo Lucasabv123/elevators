@@ -18,7 +18,9 @@ SITE_PASSWORD=algo uvicorn webapp.main:app --reload    # http://localhost:8000
 ```
 
 - `SITE_PASSWORD`: asked before any page is shown. Falls back to `APP_PASSWORD`.
-  With neither set the site stays closed; `ALLOW_NO_LOGIN=1` opens it for local work.
+  With neither set the site stays closed.
+- `ALLOW_NO_LOGIN=1`: no password at all, whatever else is set. Anyone with the
+  link can then see and delete invoices. `APP_PASSWORD` still protects Admin.
 - `APP_PASSWORD`: if set and different from `SITE_PASSWORD`, the Admin page asks for it.
 - `SECRET_KEY` (optional): signs the login cookie. Derived from the password if unset.
 - To run it on Render next to the Streamlit site, create a second web service
