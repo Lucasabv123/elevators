@@ -1028,3 +1028,34 @@ input[type="checkbox"] {
   outline: 3px solid var(--blue-600);
   outline-offset: 2px;
 }
+
+/* ── Galería ─────────────────────────────────────────────────────────────────── */
+.pick-bar {
+  position: sticky;
+  top: 4rem;                     /* just under the top bar */
+  z-index: 2;
+  align-items: center;
+  margin: -0.5rem -0.5rem 1rem;
+  padding: 0.5rem;
+  background: #fff;
+  border-bottom: 1px solid var(--slate-200);
+}
+
+.pick-bar p {
+  margin-right: auto;
+}
+
+#gallery {
+  margin-top: 1rem;
+}
+
+#gallery .pick input {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+@media (max-width: 640px) {
+  .pick-bar {
+    top: 5.75rem;
+  }
+}

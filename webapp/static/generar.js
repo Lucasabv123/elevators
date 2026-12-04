@@ -458,6 +458,9 @@
           "aria-label": "Quitar " + (photo.titulo || "imagen " + (index + 1)),
           onclick: function () {
             if (photo.kind === "nueva") { URL.revokeObjectURL(photo.url); }
+            if (photo.kind === "guardada") {      // also untick it in the Galería
+              window.lcaPicked.write(window.lcaPicked.read().filter(function (p) { return p.id !== photo.id; }));
+            }
             state.photos.splice(index, 1);
             message("photo-warning", "");
             renderPhotos();
@@ -621,6 +624,7 @@
         if (id) { ok.appendChild(el("p", {}, [el("a", { href: "/archivo/" + id, text: "Ver en el archivo" })])); }
         show(ok, true);
         message("gen-error", aviso);
+        window.lcaPicked.write([]);              // the ticked photos have been used
       });
     }).catch(function () {
       message("gen-error", "No se pudo generar el documento. Revisa tu conexión y vuelve a intentar.");
@@ -673,6 +677,18 @@
   }
 
   if (cfg.guardada) { restore(cfg.guardada); }
+  // Photos ticked in the Galería join this quote
+  var fromGallery = window.lcaPicked.read().filter(function (p) {
+    return !state.photos.some(function (photo) { return photo.kind === "guardada" && photo.id === p.id; });
+  });
+  state.photos = state.photos.concat(fromGallery.map(function (p) {
+    return { kind: "guardada", id: p.id, url: "/imagenes/" + p.id + "/miniatura",
+      titulo: p.titulo || "", desc: p.desc || "", categoria: p.categoria || "normal" };
+  }));
+  if (fromGallery.length) {
+    message("photo-note", fromGallery.length === 1 ? "Se añadió 1 imagen marcada en la Galería."
+      : "Se añadieron " + fromGallery.length + " imágenes marcadas en la Galería.");
+  }
   state.photos.forEach(function (photo) { addCategory(photo.categoria); });
   fillCategories($("upload-cat"), false, "normal");
   fillCategories($("library-filter"), true, "all");

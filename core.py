@@ -4,6 +4,7 @@ Nothing in this file depends on Streamlit (or any web framework), so the same
 code can sit behind the current Streamlit screens and behind the new website.
 """
 import base64
+import hashlib
 import io
 import json
 import math
@@ -43,7 +44,7 @@ THUMB_SIDE     = 160
 def _ensure_invoice_images_columns():
     # Add columns older databases may be missing (works for SQLite & Postgres)
     blob_type = "BYTEA" if engine.dialect.name == "postgresql" else "BLOB"
-    wanted = {"category": "TEXT", "image_bytes": blob_type}
+    wanted = {"category": "TEXT", "image_bytes": blob_type, "sha1": "TEXT"}   # sha1: same photo, same value
     try:
         with engine.begin() as conn:
             cols = {c["name"] for c in sa.inspect(conn).get_columns("invoice_images")}
@@ -500,6 +501,7 @@ def save_invoice_images(inv_id: int, imgs: list[dict]):
             description=str(i.get("desc") or "")[:2000],
             category=(str(i.get("category") or "normal").strip() or "normal")[:40],
             image_bytes=bytes(i["bytes"]),
+            sha1=hashlib.sha1(bytes(i["bytes"])).hexdigest(),
         )
         for i in (imgs or [])
         if isinstance(i.get("bytes"), (bytes, bytearray, memoryview)) and len(i["bytes"]) > 0
@@ -509,8 +511,8 @@ def save_invoice_images(inv_id: int, imgs: list[dict]):
     with engine.begin() as conn:
         conn.execute(
             text("""
-                INSERT INTO invoice_images (invoice_id, title, description, image_bytes, category)
-                VALUES (:invoice_id, :title, :description, :image_bytes, :category)
+                INSERT INTO invoice_images (invoice_id, title, description, image_bytes, category, sha1)
+                VALUES (:invoice_id, :title, :description, :image_bytes, :category, :sha1)
             """),
             rows,
         )
@@ -1200,16 +1202,62 @@ def build_quote(parts_df_full: pd.DataFrame, ctx: dict, *, cabina_price: float =
 
 
 # ── Photo library ──────────────────────────────────────────────────────────────
-def list_recent_images(limit: int = 24) -> list[dict]:
-    """Latest saved photos (any invoice), without loading the photos themselves."""
+GALLERY_INVOICE_ID = 0          # photos added in the gallery belong to no invoice
+
+
+def _fill_image_hashes():
+    """Give older photos their sha1 (one at a time, so memory stays low)."""
     with engine.connect() as conn:
-        rows = conn.execute(
-            text("""SELECT id, title, description, category FROM invoice_images
-                    WHERE image_bytes IS NOT NULL ORDER BY id DESC LIMIT :limit"""),
-            {"limit": int(limit)}
-        ).mappings().all()
+        ids = [r[0] for r in conn.execute(text(
+            "SELECT id FROM invoice_images WHERE sha1 IS NULL AND image_bytes IS NOT NULL")).all()]
+    for image_id in ids:
+        with engine.begin() as conn:
+            row = conn.execute(text("SELECT image_bytes FROM invoice_images WHERE id = :id"),
+                               {"id": image_id}).one_or_none()
+            if row is not None and row[0] is not None:
+                conn.execute(text("UPDATE invoice_images SET sha1 = :s WHERE id = :id"),
+                             {"s": hashlib.sha1(bytes(_blob(row[0]))).hexdigest(), "id": image_id})
+
+
+def gallery_images(limit: int = 48, offset: int = 0, category: str | None = None) -> tuple[list[dict], int]:
+    """Every saved photo once (the same photo kept by several invoices counts once), newest first.
+
+    Returns one page and how many there are in all. The photos themselves are not loaded.
+    """
+    _fill_image_hashes()
+    where, params = "image_bytes IS NOT NULL", {"limit": int(limit), "offset": max(0, int(offset))}
+    if category:
+        where += " AND COALESCE(NULLIF(category, ''), 'normal') = :cat"
+        params["cat"] = category
+    with engine.connect() as conn:
+        total = int(conn.execute(text(
+            f"SELECT COUNT(DISTINCT sha1) FROM invoice_images WHERE {where}"), params).scalar() or 0)
+        rows = conn.execute(text(f"""
+            SELECT i.id, i.title, i.description, i.category FROM invoice_images i
+            JOIN (SELECT MAX(id) AS id FROM invoice_images WHERE {where} GROUP BY sha1) latest ON latest.id = i.id
+            ORDER BY i.id DESC LIMIT :limit OFFSET :offset"""), params).mappings().all()
     return [{"id": int(r["id"]), "title": r["title"] or "", "description": r["description"] or "",
-             "category": r["category"] or "normal"} for r in rows]
+             "category": r["category"] or "normal"} for r in rows], total
+
+
+def list_recent_images(limit: int = 24) -> list[dict]:
+    """Latest saved photos (any invoice, each photo once), without loading the photos themselves."""
+    return gallery_images(limit=limit)[0]
+
+
+def save_gallery_images(imgs: list[dict]):
+    save_invoice_images(GALLERY_INVOICE_ID, imgs)
+
+
+def delete_photo_everywhere(image_id: int) -> int:
+    """Remove a photo and every stored copy of it. Word files already made keep theirs."""
+    with engine.begin() as conn:
+        row = conn.execute(text("SELECT sha1 FROM invoice_images WHERE id = :id"), {"id": int(image_id)}).one_or_none()
+        if row is None:
+            return 0
+        if row[0]:
+            return conn.execute(text("DELETE FROM invoice_images WHERE sha1 = :s"), {"s": row[0]}).rowcount
+        return conn.execute(text("DELETE FROM invoice_images WHERE id = :id"), {"id": int(image_id)}).rowcount
 
 
 def thumb_jpeg(data: bytes, side: int = 320) -> bytes:

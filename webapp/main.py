@@ -27,7 +27,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 
 import core
-from webapp import admin, archivo, generar
+from webapp import admin, archivo, galeria, generar
 
 WEB_DIR = os.path.dirname(os.path.abspath(__file__))
 FONT_DIR = os.path.join(core.HERE, "static")          # Inter, shared with the Streamlit app
@@ -42,6 +42,7 @@ NAV = [
     ("/", "Generar factura"),
     ("/archivo", "Archivo"),
     ("/admin", "Admin"),
+    ("/galeria", "Galería"),
 ]
 
 class LoginGuard:
@@ -127,6 +128,7 @@ def create_app() -> FastAPI:
     app.state.admin_fingerprint = hmac.new(secret.encode(), ("admin:" + admin_password).encode(), "sha256").hexdigest()[:32]
     app.include_router(admin.router)
     app.include_router(archivo.router)
+    app.include_router(galeria.router)
     app.include_router(generar.router)
 
     @app.middleware("http")

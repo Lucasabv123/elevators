@@ -26,7 +26,7 @@ def make_client(tmp_path, monkeypatch):
     _forget_modules()
 
 
-PAGES = ["/", "/archivo", "/admin"]
+PAGES = ["/", "/archivo", "/admin", "/galeria"]
 
 
 @pytest.mark.parametrize("path", PAGES)
@@ -740,3 +740,79 @@ def test_no_login_setting_wins_but_admin_keeps_its_password(make_client):
         assert "Password de admin" in admin and "Guardar cambios" not in admin
         assert c.post("/admin/entrar", data={"password": "jefe"}).status_code == 303
         assert "Guardar cambios" in c.get("/admin").text
+
+
+# ── Galería ──────────────────────────────────────────────────────────────────
+def _gallery_ids(page: str) -> list[int]:
+    import re
+    return [int(x) for x in re.findall(r'<input type="checkbox" value="(\d+)"', page)]
+
+
+def test_gallery_shows_every_photo_once_and_takes_uploads(site):
+    c, core = site
+    assert "Todavía no hay imágenes guardadas" in c.get("/galeria").text
+    same = _photo()
+    r = c.post("/galeria", data={"titulo": "", "tipo": "hydraulic"},
+               files=[("fotos", ("Cabina <1>.jpg", same, "image/jpeg")),
+                      ("fotos", ("nota.txt", b"no soy una imagen", "text/plain"))])
+    assert r.status_code == 303 and "1%20imagen%20agregada" in r.headers["location"] and "nota.txt" in r.headers["location"]
+    inv = _invoice(core)
+    core.save_invoice_images(inv, [{"title": "De factura", "desc": "d", "bytes": same},              # the same photo again
+                                   {"title": "Otra", "desc": "", "bytes": _photo((320, 200))}])
+    page = c.get("/galeria").text
+    ids = _gallery_ids(page)
+    assert len(ids) == 2 and "1 a 2 de 2 imágenes" in page
+    assert "Cabina &lt;1&gt;" not in page and "De factura" in page       # the newest copy stands for the photo
+    assert c.get(f"/galeria/{ids[0]}").headers["content-type"] == "image/jpeg"
+    assert "attachment" in c.get(f"/galeria/{ids[0]}?descargar=1").headers["content-disposition"]
+    assert c.get("/galeria/9999").status_code == 404
+    assert c.get(f"/imagenes/{ids[0]}/miniatura").status_code == 200
+
+    r = c.post("/galeria", data={"tipo": "normal", "tipo_nuevo": "Obra civil"},
+               files=[("fotos", ("zanja.png", _photo((100, 80), "PNG"), "image/png"))])
+    assert r.status_code == 303
+    only = c.get("/galeria", params={"tipo": "Obra civil"}).text
+    assert len(_gallery_ids(only)) == 1 and "zanja" in only and 'value="Obra civil" selected' in only
+    assert "No hay imágenes de ese tipo" in c.get("/galeria", params={"tipo": "nada"}).text
+    assert c.post("/galeria", data={"tipo": "normal"}).headers["location"].startswith("/galeria?error=")
+
+
+def test_gallery_delete_removes_every_copy(site):
+    c, core = site
+    same = _photo()
+    core.save_gallery_images([{"title": "g", "bytes": same}])
+    inv = _invoice(core)
+    core.save_invoice_images(inv, [{"title": "copia", "bytes": same}, {"title": "otra", "bytes": _photo((90, 90))}])
+    ids = _gallery_ids(c.get("/galeria").text)
+    assert len(ids) == 2
+    top = [i["id"] for i in core.list_invoice_images(inv) if i["title"] == "copia"][0]
+    assert c.post(f"/galeria/{top}/eliminar").status_code == 303
+    assert len(_gallery_ids(c.get("/galeria").text)) == 1
+    assert [i["title"] for i in core.list_invoice_images(inv)] == ["otra"]
+    assert "ya%20no%20existe" in c.post(f"/galeria/{top}/eliminar").headers["location"]
+
+
+def test_gallery_gives_older_photos_their_fingerprint(site):
+    c, core = site
+    same = _photo()
+    core.save_gallery_images([{"title": "a", "bytes": same}, {"title": "b", "bytes": same}])
+    with core.engine.begin() as conn:
+        conn.execute(core.text("UPDATE invoice_images SET sha1 = NULL"))        # as stored before this change
+    assert len(_gallery_ids(c.get("/galeria").text)) == 1
+    assert len(c.get("/imagenes/biblioteca").json()["imagenes"]) == 1
+
+
+def test_gallery_photo_can_go_into_a_word_file(site):
+    c, core = site
+    c.post("/galeria", data={"tipo": "normal"}, files=[("fotos", ("cabina.jpg", _photo(), "image/jpeg"))])
+    photo = _gallery_ids(c.get("/galeria").text)[0]
+    pedido = _pedido(imagenes=[{"tipo": "guardada", "id": photo, "titulo": "cabina", "desc": "", "categoria": "normal"}])
+    r = _generate(c, pedido, files=[])
+    assert r.status_code == 200 and len(_shapes(r.content)) == 1
+    assert len(_gallery_ids(c.get("/galeria").text)) == 1                  # still one photo, not two
+
+
+def test_gallery_needs_login(make_client):
+    with make_client(SITE_PASSWORD="secreto") as c:
+        assert c.get("/galeria/1").status_code == 303
+        assert c.post("/galeria/1/eliminar").status_code == 401
