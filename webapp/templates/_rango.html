@@ -1,0 +1,13 @@
+{# A price slider with two handles. With `rows` it filters those table rows in the page
+   (each row carries data-price); with `names` its two values travel with the form. #}
+{% macro rango(id, label, s, rows="", names=false) %}
+<fieldset class="field price-range" id="{{ id }}"{% if rows %} data-rows="{{ rows }}"{% endif %}{% if not s.usable %} hidden{% endif %}>
+  <legend>{{ label }} <output class="range-text" for="{{ id }}-lo {{ id }}-hi"></output></legend>
+  <div class="range-track">
+    <input type="range" class="range-lo" id="{{ id }}-lo"{% if names %} name="min"{% endif %} aria-label="{{ label }}: mínimo"
+           min="{{ s.lo }}" max="{{ s.hi }}" step="{{ s.step }}" value="{{ s.vmin }}">
+    <input type="range" class="range-hi" id="{{ id }}-hi"{% if names %} name="max"{% endif %} aria-label="{{ label }}: máximo"
+           min="{{ s.lo }}" max="{{ s.hi }}" step="{{ s.step }}" value="{{ s.vmax }}">
+  </div>
+</fieldset>
+{% endmacro %}

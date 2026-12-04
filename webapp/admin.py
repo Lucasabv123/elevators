@@ -42,6 +42,8 @@ def _page(request: Request, status: int = 200, **ctx):
             for i, r in enumerate(parts.to_dict("records"))]
     return request.app.state.render(
         request, "admin.html", status, title="Administración", rows=rows,
+        precio=core.slider_scale(min((r["venta"] for r in rows), default=0),
+                                 max((r["venta"] for r in rows), default=0)),
         firma=_table_signature(parts) if len(parts) else "", **ctx)
 
 

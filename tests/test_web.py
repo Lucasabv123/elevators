@@ -232,6 +232,38 @@ def test_archive_filters_by_place_and_date(site):
     assert "Ninguna factura guardada coincide" in c.get("/archivo", params={"lugar": "zzz"}).text
 
 
+def test_archive_filters_by_price(site):
+    c, core = site
+    for name, total in (("Barata", 9000.0), ("Media", 16895.73), ("Cara", 41250.0)):
+        _invoice(core, customer=name, grand_total=total)
+
+    def names(**params):
+        page = c.get("/archivo", params=params).text
+        return {n for n in ("Barata", "Media", "Cara") if f">{n}</a>" in page}
+
+    page = c.get("/archivo").text
+    assert 'name="min"' in page and 'min="9000" max="41300" step="100" value="9000"' in page
+    assert "Ver todas" not in page                                   # handles at the ends: no filter
+    assert names(min="10000") == {"Media", "Cara"}
+    assert names(max="20000") == {"Barata", "Media"}
+    assert names(min="10000", max="20000") == {"Media"}
+    assert names(min="20000", max="10000") == {"Media"}              # swapped
+    assert names(min="9000", max="41300") == {"Barata", "Media", "Cara"}
+    assert names(min="abc", max="-5") == {"Barata", "Media", "Cara"}
+    found = c.get("/archivo", params={"min": "10000", "q": "a"}).text
+    assert 'value="10000"' in found and "Ver todas" in found and "con esa búsqueda" in found
+
+
+def test_price_slider_is_hidden_when_there_is_nothing_to_slide(site):
+    c, core = site
+    assert 'id="precio" hidden' in c.get("/archivo").text
+    _invoice(core)
+    assert 'id="precio" hidden' in c.get("/archivo").text            # one price only
+    assert core.slider_scale(120, 87500)["step"] == 100
+    assert core.slider_scale(3, 60) == {"lo": 3, "hi": 60, "step": 1, "vmin": 3, "vmax": 60,
+                                        "usable": True, "active": False}
+
+
 def test_archive_has_pages(site, monkeypatch):
     c, core = site
     import webapp.archivo as archivo
@@ -646,6 +678,15 @@ def test_admin_asks_for_its_own_password(make_client):
         assert r.status_code == 401 and "incorrecto" in r.text
         assert c.post("/admin/entrar", data={"password": "jefe"}).status_code == 303
         assert "Guardar cambios" in c.get("/admin").text
+
+
+def test_admin_and_quote_tables_have_price_sliders(site):
+    c, core = site
+    page = c.get("/admin").text
+    assert 'id="precio-partes" data-rows="#precios tbody tr"' in page and "<tr data-price=" in page
+    assert 'data-filter-count="#precios tbody tr"' in page
+    page = c.get("/").text
+    assert 'id="quote-price" data-rows="#quote-body tr[data-price]"' in page
 
 
 def test_admin_edits_prices(site):

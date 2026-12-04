@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_rango.html" import rango %}
 {% block content %}
 <div class="page-title">
   <h1>Archivo de facturas</h1>
@@ -26,6 +27,7 @@
       <label for="hasta">Hasta</label>
       <input id="hasta" name="hasta" type="date" value="{{ hasta }}">
     </div>
+    {{ rango("precio", "Total con IVA", precio, names=true) }}
     <button class="btn" type="submit">Buscar</button>
     {% if filtrando %}<a class="btn btn-quiet" href="/archivo">Ver todas</a>{% endif %}
   </form>
