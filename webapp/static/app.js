@@ -120,3 +120,24 @@ window.addEventListener("pageshow", function () {
   each(".price-range input[disabled], form[role=search] input[disabled]", function (input) { input.disabled = false; });
   startRanges();
 });
+
+// A <select data-autosubmit> sends its form as soon as it changes.
+document.addEventListener("change", function (event) {
+  if (event.target.hasAttribute && event.target.hasAttribute("data-autosubmit") && event.target.form) {
+    event.target.form.submit();
+  }
+});
+
+// Photos ticked in the Galería for the next Word document, remembered in this browser.
+window.lcaPicked = {
+  key: "lca-fotos-marcadas",
+  read: function () {
+    try {
+      var list = JSON.parse(window.localStorage.getItem(this.key) || "[]");
+      return Array.isArray(list) ? list.filter(function (p) { return p && typeof p.id === "number"; }) : [];
+    } catch (e) { return []; }
+  },
+  write: function (list) {
+    try { window.localStorage.setItem(this.key, JSON.stringify(list)); } catch (e) { /* private mode: nothing kept */ }
+  }
+};

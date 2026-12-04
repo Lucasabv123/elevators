@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-title">
+  <h1>Galería de imágenes</h1>
+  <p class="muted">Todas las imágenes guardadas. Marca las que quieras usar en el próximo documento Word.</p>
+</div>
+
+{% if ok %}<p class="alert alert-ok" role="status">{{ ok }}</p>{% endif %}
+{% if error %}<p class="alert alert-error" role="alert">{{ error }}</p>{% endif %}
+
+<section class="card">
+  <div class="toolbar pick-bar" id="pick-bar">
+    <p class="strong" id="pick-count" aria-live="polite">Ninguna imagen marcada</p>
+    <a class="btn btn-primary" id="pick-use" href="/" hidden>Usar en una cotización</a>
+    <button class="btn btn-quiet" type="button" id="pick-clear" hidden>Desmarcar todas</button>
+  </div>
+
+  <form class="toolbar" method="get" action="/galeria">
+    <div class="field">
+      <label for="tipo-filtro">Tipo</label>
+      <select id="tipo-filtro" name="tipo" data-autosubmit>
+        <option value="">Todas</option>
+        {% for value, label in categorias %}<option value="{{ value }}" {% if value == tipo %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <noscript><button class="btn" type="submit">Filtrar</button></noscript>
+  </form>
+
+  {% if not fotos %}
+  <p class="empty">{% if tipo %}No hay imágenes de ese tipo.{% else %}Todavía no hay imágenes guardadas. Agrega las primeras aquí abajo.{% endif %}</p>
+  {% else %}
+  <ul class="gallery" id="gallery">
+    {% for f in fotos %}
+    <li>
+      <label class="pick">
+        <input type="checkbox" value="{{ f.id }}" data-title="{{ f.title }}" data-desc="{{ f.description }}"
+               data-category="{{ f.category }}" aria-label="Usar {{ f.title or 'esta imagen' }} en el Word">
+        <img src="/imagenes/{{ f.id }}/miniatura" alt="{{ f.title or 'Imagen guardada' }}" loading="lazy">
+      </label>
+      <p class="caption"><strong>{{ f.title }}</strong>{% if f.title %} · {% endif %}{{ f.tipo }}</p>
+      <div class="toolbar">
+        <a class="btn btn-small" href="/galeria/{{ f.id }}" target="_blank" rel="noopener">Ver grande</a>
+        <form method="post" action="/galeria/{{ f.id }}/eliminar"
+              data-confirm="¿Eliminar esta imagen de la galería y de las facturas guardadas que la usan? Los Word ya generados la conservan. No se puede deshacer.">
+          <button class="btn btn-small btn-danger" type="submit">Eliminar</button>
+        </form>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  <div class="toolbar pager-bar">
+    <p class="muted">{% if found == 1 %}1 imagen{% else %}{{ first }} a {{ last }} de {{ found }} imágenes{% endif %}</p>
+    {% if pages > 1 %}
+    <nav class="pager" aria-label="Páginas">
+      {% if prev_url %}<a class="btn btn-small" href="{{ prev_url }}" rel="prev">Anterior</a>
+      {% else %}<span class="btn btn-small is-off" aria-disabled="true">Anterior</span>{% endif %}
+      {% for p in numbers %}
+        {% if not p.n %}<span class="pager-gap" aria-hidden="true">…</span>
+        {% elif p.n == pagina %}<span class="btn btn-small is-current" aria-current="page">{{ p.n }}</span>
+        {% else %}<a class="btn btn-small btn-quiet" href="{{ p.url }}" aria-label="Página {{ p.n }}">{{ p.n }}</a>{% endif %}
+      {% endfor %}
+      {% if next_url %}<a class="btn btn-small" href="{{ next_url }}" rel="next">Siguiente</a>
+      {% else %}<span class="btn btn-small is-off" aria-disabled="true">Siguiente</span>{% endif %}
+    </nav>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Agregar imágenes</h2>
+  <form class="stack" method="post" action="/galeria" enctype="multipart/form-data">
+    <div class="field">
+      <label for="fotos">Imágenes (las que quieras, PNG o JPG)</label>
+      <input id="fotos" name="fotos" type="file" accept="image/png,image/jpeg" multiple required>
+    </div>
+    <div class="grid cols-3">
+      <div class="field">
+        <label for="tipo">Tipo</label>
+        <select id="tipo" name="tipo">
+          {% for value, label in categorias %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="tipo_nuevo">O una sección nueva (opcional)</label>
+        <input id="tipo_nuevo" name="tipo_nuevo" type="text" maxlength="40" placeholder="ej. Obra civil">
+      </div>
+      <div class="field">
+        <label for="titulo">Título (opcional)</label>
+        <input id="titulo" name="titulo" type="text" maxlength="200" placeholder="Si lo dejas vacío, se usa el nombre del archivo">
+      </div>
+    </div>
+    <p class="muted">En el Word solo entran las imágenes de tipo Normales o Hidráulicas. Las demás secciones sirven para ordenar la galería.</p>
+    <div><button class="btn btn-primary" type="submit">Guardar imágenes</button></div>
+  </form>
+</section>
+<script src="/static/galeria.js" defer></script>
+{% endblock %}
