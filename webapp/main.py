@@ -114,10 +114,18 @@ def create_app() -> FastAPI:
             return allow_no_login
         return hmac.compare_digest(str(request.session.get("auth", "")), fingerprint)
 
+    # Changes whenever a script or style sheet does, so browsers never keep an old copy.
+    digest = hashlib.sha1()
+    static_dir = os.path.join(WEB_DIR, "static")
+    for filename in sorted(os.listdir(static_dir)):
+        with open(os.path.join(static_dir, filename), "rb") as f:
+            digest.update(filename.encode() + f.read())
+    static_version = digest.hexdigest()[:10]
+
     def page(request: Request, name: str, status_code: int = 200, **ctx):
         return templates.TemplateResponse(
             request, name,
-            {"nav": NAV, "path": request.url.path, "logged_in": logged_in(request),
+            {"nav": NAV, "path": request.url.path, "logged_in": logged_in(request), "v": static_version,
              "has_password": bool(password), **ctx},
             status_code=status_code,
         )
