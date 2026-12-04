@@ -895,3 +895,14 @@ def test_preview_returns_page_pictures(make_client):
         assert len(paginas) >= 3 and all(p.startswith("data:image/jpeg;base64,") for p in paginas)
         import core
         assert core.count_invoices() == 0                              # a preview saves nothing
+
+
+def test_scripts_and_styles_carry_a_version(site):
+    import re
+    c, _ = site
+    for path, files in (("/", ["app.css", "app.js", "generar.js"]), ("/galeria", ["galeria.js"])):
+        page = c.get(path).text
+        for name in files:
+            found = re.search(rf'/static/{re.escape(name)}\?v=([0-9a-f]{{10}})"', page)
+            assert found, name
+            assert c.get(f"/static/{name}?v={found.group(1)}").status_code == 200
