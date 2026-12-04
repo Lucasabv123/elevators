@@ -5,13 +5,12 @@ Streamlit-based invoice generator for elevator components.
 ## Layout
 
 - `core.py`: the rules, database and Word export. No Streamlit in it.
-- `invoice_app.py`: the Streamlit screens, built on `core.py`.
+- `invoice_app.py`: the old Streamlit screens, built on `core.py`. No longer served; kept until the new site has settled.
 - `etl.py`: loads `Elevators.xlsx` into the database.
-- `webapp/`: the new website (FastAPI + plain HTML pages) that will replace the
-  Streamlit screens. It has the same three sections (Generar factura, Archivo,
-  Admin). It is not served yet; the Docker image still starts Streamlit.
+- `webapp/`: the website (FastAPI + plain HTML pages): Generar factura, Archivo,
+  Admin and Galería. This is what the Docker image starts.
 
-## New website
+## Website
 
 ```bash
 SITE_PASSWORD=algo uvicorn webapp.main:app --reload    # http://localhost:8000
@@ -23,10 +22,6 @@ SITE_PASSWORD=algo uvicorn webapp.main:app --reload    # http://localhost:8000
   link can then see and delete invoices. `APP_PASSWORD` still protects Admin.
 - `APP_PASSWORD`: if set and different from `SITE_PASSWORD`, the Admin page asks for it.
 - `SECRET_KEY` (optional): signs the login cookie. Derived from the password if unset.
-- To run it on Render next to the Streamlit site, create a second web service
-  from this repo and set its Docker command to
-  `uvicorn webapp.main:app --host 0.0.0.0 --port $PORT`, with the same
-  `DATABASE_URL` as the first service.
 
 ## Running locally
 
@@ -38,10 +33,11 @@ SITE_PASSWORD=algo uvicorn webapp.main:app --reload    # http://localhost:8000
    ```bash
    python etl.py
    ```
-3. Start the app:
+3. Start the site:
    ```bash
-   streamlit run invoice_app.py
+   ALLOW_NO_LOGIN=1 uvicorn webapp.main:app --reload
    ```
+   (The old screens still start with `streamlit run invoice_app.py`.)
 
 Set `DATABASE_URL` to point at a PostgreSQL instance to share a single
 database across multiple users. If unset, the application falls back to a
@@ -53,10 +49,10 @@ Build and run the container:
 
 ```bash
 docker build -t elevators-app .
-docker run -p 8501:8501 -e DATABASE_URL=postgresql://user:pass@db:5432/elevators elevators-app
+docker run -p 8000:8000 -e ALLOW_NO_LOGIN=1 -e DATABASE_URL=postgresql://user:pass@db:5432/elevators elevators-app
 ```
 
-The service will be available at http://localhost:8501.
+The service will be available at http://localhost:8000.
 
 ## CI/CD
 
