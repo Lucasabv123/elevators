@@ -373,12 +373,16 @@
         "aria-label": "Quitar " + (line.desc || "fila " + (index + 1)),
         onclick: function () { state.lines.splice(index, 1); markEdited(); renderLines(); }
       })]);
-      body.appendChild(el("tr", {}, [
+      body.appendChild(el("tr", { "data-price": d.totalVenta }, [
         cell("desc", "Descripción", "text"), cell("qty", "Cantidad", "number"), cell("costo", "Costo unitario", "number"),
         out.totalCosto, out.unitIva, out.totalIva, cell("venta", "Precio unitario sin IVA", "number"), out.totalVenta, remove
       ]));
     });
     renderTotals();
+    // the slider above the table spans the prices now in it
+    var prices = state.lines.map(function (line) { return derived(line).totalVenta; });
+    window.lcaFilters.setPriceRange($("quote-price"),
+      prices.length ? Math.min.apply(null, prices) : 0, prices.length ? Math.max.apply(null, prices) : 0);
   }
 
   $("edit-toggle").addEventListener("change", renderLines);
@@ -465,7 +469,7 @@
   function addPhotos(items) {
     var room = cfg.max_imagenes - state.photos.length;
     if (items.length > room) {
-      message("photo-warning", "Solo se usan " + cfg.max_imagenes + " imágenes por factura; las demás no se añadieron.");
+      message("photo-warning", "Una factura admite hasta " + cfg.max_imagenes + " imágenes; las demás no se añadieron.");
     } else {
       message("photo-warning", "");
     }
@@ -594,10 +598,6 @@
     if (button.disabled) { return; }
     message("gen-error", "");
     show($("gen-ok"), false);
-    if (!state.photos.length) {
-      message("gen-error", "Agrega al menos 1 imagen antes de generar.");
-      return;
-    }
     button.disabled = true;
     button.textContent = "Generando…";
     fetch("/generar", { method: "POST", body: buildRequest(), credentials: "same-origin" }).then(function (response) {
@@ -672,7 +672,6 @@
     });
   }
 
-  $("max-images").textContent = cfg.max_imagenes;
   if (cfg.guardada) { restore(cfg.guardada); }
   state.photos.forEach(function (photo) { addCategory(photo.categoria); });
   fillCategories($("upload-cat"), false, "normal");

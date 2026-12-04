@@ -58,7 +58,7 @@
     <summary>Agregar imágenes a esta factura</summary>
     <form class="stack" method="post" action="/archivo/{{ inv.id }}/imagenes" enctype="multipart/form-data">
       <div class="field">
-        <label for="fotos">Imágenes (hasta {{ max_files }}, PNG o JPG)</label>
+        <label for="fotos">Imágenes (las que quieras, PNG o JPG)</label>
         <input id="fotos" name="fotos" type="file" accept="image/png,image/jpeg" multiple required>
       </div>
       <div class="field">

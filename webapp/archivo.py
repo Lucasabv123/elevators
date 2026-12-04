@@ -2,7 +2,7 @@
 from datetime import date, datetime, timedelta, timezone
 from urllib.parse import quote, urlencode
 
-from fastapi import APIRouter, File, Form, Request, UploadFile
+from fastapi import APIRouter, File, Form, Query, Request, UploadFile
 from fastapi.responses import RedirectResponse, Response
 
 import core
@@ -11,7 +11,7 @@ router = APIRouter(prefix="/archivo")
 
 ECUADOR = timezone(timedelta(hours=-5))        # no daylight saving in Ecuador
 PAGE_SIZE = 25
-MAX_UPLOAD_FILES = 4
+MAX_UPLOAD_FILES = 300                         # a ceiling against runaway requests
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024            # per photo, before it is shrunk
 DOOR_LABEL = {"manuales": "puertas manuales", "automaticas": "puertas automáticas",
               "sin_puertas": "sin puertas"}
@@ -76,8 +76,17 @@ def _page_numbers(page: int, pages: int) -> list:
     return out
 
 
+def _price(value: str):
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number if number >= 0 and number < 1e12 else None
+
+
 @router.get("")
 def lista(request: Request, q: str = "", lugar: str = "", desde: str = "", hasta: str = "",
+          precio_min: str = Query("", alias="min"), precio_max: str = Query("", alias="max"),
           pagina: int = 1, eliminada: str = ""):
     q, lugar = q.strip(), lugar.strip()
     d1, d2 = _day(desde), _day(hasta)
@@ -85,10 +94,17 @@ def lista(request: Request, q: str = "", lugar: str = "", desde: str = "", hasta
         d1, d2 = d2, d1
     filtros = {"q": q, "lugar": lugar, "desde": d1.isoformat() if d1 else "",
                "hasta": d2.isoformat() if d2 else ""}
-    filtros = {k: v for k, v in filtros.items() if v}
+    try:
+        precio = core.slider_scale(*core.invoice_price_bounds(), _price(precio_min), _price(precio_max))
+    except Exception:
+        precio = core.slider_scale(0, 0)
+    p1 = precio["vmin"] if precio["usable"] and precio["vmin"] > precio["lo"] else None   # handle at the end = no bound
+    p2 = precio["vmax"] if precio["usable"] and precio["vmax"] < precio["hi"] else None
+    filtros.update({"min": "" if p1 is None else p1, "max": "" if p2 is None else p2})
+    filtros = {k: v for k, v in filtros.items() if v != ""}
     find = lambda page: core.find_invoices(                                   # noqa: E731
         limit=PAGE_SIZE, offset=(page - 1) * PAGE_SIZE, search=q, place=lugar,
-        date_from=d1, date_to=d2, tz=ECUADOR)
+        date_from=d1, date_to=d2, tz=ECUADOR, price_min=p1, price_max=p2)
     pagina, error = max(1, min(int(pagina), 100_000)), ""
     try:
         rows, found = find(pagina)
@@ -108,7 +124,7 @@ def lista(request: Request, q: str = "", lugar: str = "", desde: str = "", hasta
         request, "archivo.html", title="Archivo de facturas",
         rows=[_view(r) for r in rows], q=q, lugar=lugar,
         desde=filtros.get("desde", ""), hasta=filtros.get("hasta", ""),
-        filtrando=bool(filtros), found=found, first=first, last=first + len(rows) - 1,
+        precio=precio, filtrando=bool(filtros), found=found, first=first, last=first + len(rows) - 1,
         pagina=pagina, pages=pages, error=error,
         numbers=[{"n": p, "url": url(p) if p else ""} for p in _page_numbers(pagina, pages)],
         prev_url=url(pagina - 1) if pagina > 1 else "",
@@ -125,7 +141,6 @@ def detalle(request: Request, inv_id: int, ok: str = "", error: str = ""):
     return request.app.state.render(
         request, "factura.html", title=f"Factura de {inv['customer'] or 'cliente'}",
         inv=_view(inv), images=core.list_invoice_images(inv_id), ok=ok, error=error,
-        max_files=MAX_UPLOAD_FILES,
     )
 
 
@@ -186,7 +201,7 @@ async def agregar_imagenes(inv_id: int, fotos: list[UploadFile] = File(default=[
         except ValueError:
             skipped.append(f"«{f.filename}» no se pudo leer como imagen")
     if len(fotos) > MAX_UPLOAD_FILES:
-        skipped.append(f"solo se aceptan {MAX_UPLOAD_FILES} imágenes a la vez")
+        skipped.append(f"se aceptan hasta {MAX_UPLOAD_FILES} imágenes a la vez")
     if new:
         try:
             core.save_invoice_images(inv_id, new)

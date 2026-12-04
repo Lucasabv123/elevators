@@ -93,7 +93,7 @@ def test_generate_without_images_keeps_page_alive(db):
     at = _run()
     _button(at, "Generar Invoice").click().run()
     assert not at.exception
-    assert any("al menos 1 imagen" in e.value for e in at.error)
+    assert not any("imagen" in e.value for e in at.error)            # photos are optional
 
 
 def test_generate_saves_and_keeps_download(db):

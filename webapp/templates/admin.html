@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_rango.html" import rango %}
 {% block content %}
 <div class="page-title">
   <h1>Administración</h1>
@@ -21,6 +22,7 @@
         <label for="filtro">Buscar parte</label>
         <input id="filtro" type="search" placeholder="Código o descripción" data-filter="#precios tbody tr">
       </div>
+      {{ rango("precio-partes", "Precio de venta", precio, rows="#precios tbody tr") }}
       <button class="btn btn-primary" type="submit">Guardar cambios</button>
     </div>
     <div class="table-wrap tall">
@@ -35,7 +37,7 @@
         </thead>
         <tbody>
           {% for r in rows %}
-          <tr>
+          <tr data-price="{{ r.venta }}">
             <td class="nowrap">{{ r.part_id }}</td>
             <td>{{ r.description }}</td>
             <td class="num"><input name="costo_{{ r.n }}" type="number" min="0" step="any" inputmode="decimal" value="{{ r.costo }}" aria-label="Costo de {{ r.part_id }}"></td>
@@ -45,6 +47,7 @@
         </tbody>
       </table>
     </div>
+    <p class="muted" data-filter-count="#precios tbody tr" hidden></p>
   </form>
   {% endif %}
 </section>

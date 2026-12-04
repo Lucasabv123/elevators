@@ -159,6 +159,6 @@ def test_images_chosen_for_the_word_file(core):
     imgs = [{"id": i, "category": c} for i, c in enumerate(["normal", "hydraulic", "normal", None, "normal", "normal"])]
     ids = lambda xs: [x["id"] for x in xs]
     assert ids(core.pick_images_for_export(imgs, "auto", hydraulic=True)) == [1]
-    assert ids(core.pick_images_for_export(imgs, "auto", hydraulic=False)) == [0, 2, 3, 4]
-    assert ids(core.pick_images_for_export(imgs, "both", hydraulic=False)) == [1, 0, 2, 3]
+    assert ids(core.pick_images_for_export(imgs, "auto", hydraulic=False)) == [0, 2, 3, 4, 5]          # no cap
+    assert ids(core.pick_images_for_export(imgs, "both", hydraulic=False)) == [1, 0, 2, 3, 4, 5]
     assert ids(core.pick_images_for_export(imgs[:1], "auto", hydraulic=True)) == [0]    # falls back

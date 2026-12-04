@@ -232,6 +232,38 @@ def test_archive_filters_by_place_and_date(site):
     assert "Ninguna factura guardada coincide" in c.get("/archivo", params={"lugar": "zzz"}).text
 
 
+def test_archive_filters_by_price(site):
+    c, core = site
+    for name, total in (("Barata", 9000.0), ("Media", 16895.73), ("Cara", 41250.0)):
+        _invoice(core, customer=name, grand_total=total)
+
+    def names(**params):
+        page = c.get("/archivo", params=params).text
+        return {n for n in ("Barata", "Media", "Cara") if f">{n}</a>" in page}
+
+    page = c.get("/archivo").text
+    assert 'name="min"' in page and 'min="9000" max="41300" step="100" value="9000"' in page
+    assert "Ver todas" not in page                                   # handles at the ends: no filter
+    assert names(min="10000") == {"Media", "Cara"}
+    assert names(max="20000") == {"Barata", "Media"}
+    assert names(min="10000", max="20000") == {"Media"}
+    assert names(min="20000", max="10000") == {"Media"}              # swapped
+    assert names(min="9000", max="41300") == {"Barata", "Media", "Cara"}
+    assert names(min="abc", max="-5") == {"Barata", "Media", "Cara"}
+    found = c.get("/archivo", params={"min": "10000", "q": "a"}).text
+    assert 'value="10000"' in found and "Ver todas" in found and "con esa búsqueda" in found
+
+
+def test_price_slider_is_hidden_when_there_is_nothing_to_slide(site):
+    c, core = site
+    assert 'id="precio" hidden' in c.get("/archivo").text
+    _invoice(core)
+    assert 'id="precio" hidden' in c.get("/archivo").text            # one price only
+    assert core.slider_scale(120, 87500)["step"] == 100
+    assert core.slider_scale(3, 60) == {"lo": 3, "hi": 60, "step": 1, "vmin": 3, "vmax": 60,
+                                        "usable": True, "active": False}
+
+
 def test_archive_has_pages(site, monkeypatch):
     c, core = site
     import webapp.archivo as archivo
@@ -498,12 +530,44 @@ def test_generate_without_saving(site):
     assert core.count_invoices() == 0
 
 
-def test_generate_needs_an_image_of_the_chosen_set(site):
+def _shapes(docx: bytes):
+    from docx import Document
+    return list(Document(io.BytesIO(docx)).inline_shapes)
+
+
+def test_generate_without_photos(site):
     c, core = site
     r = _generate(c, _pedido(imagenes=[]), files=[])
-    assert r.status_code == 400 and "al menos 1 imagen" in r.json()["error"]
+    assert r.status_code == 200, r.text
+    assert _shapes(r.content) == [] and "x-factura-aviso" not in r.headers
+    assert "{%" not in _docx_xml(r.content)
     r = _generate(c, _pedido(conjunto="hydraulic"))          # the only photo is a "normal" one
-    assert r.status_code == 400
+    assert r.status_code == 200 and _shapes(r.content) == []
+    assert "sin%20im" in r.headers["x-factura-aviso"]
+    assert core.count_invoices() == 2
+    r = _generate(c, _pedido(entrada={**ENTRADA, "persons": 3, "floors": 3, "hydraulic": True}, imagenes=[]), files=[])
+    assert r.status_code == 200 and _shapes(r.content) == []      # the hydraulic template too
+
+
+def test_generate_with_many_photos_shown_large(site):
+    c, core = site
+    n = 30
+    imagenes = [{"tipo": "nueva", "archivo": i, "titulo": f"Foto {i}", "desc": "", "categoria": "normal"}
+                for i in range(n)]
+    files = [("fotos", (f"f{i}.jpg", _photo((300, 200) if i % 2 else (200, 300)), "image/jpeg")) for i in range(n)]
+    r = _generate(c, _pedido(imagenes=imagenes), files=files)
+    assert r.status_code == 200, r.text
+    shapes = _shapes(r.content)
+    assert len(shapes) == n
+    wide, tall = shapes[1], shapes[0]
+    assert round(wide.width.mm) == 150 and round(wide.height.mm) == 100       # fills the page width
+    assert round(tall.height.mm) == 110 and round(tall.width.mm) == 73        # tall photos stop at 110 mm
+    inv = int(r.headers["x-factura-id"])
+    assert len(core.list_invoice_images(inv)) == n
+
+
+def test_generate_refuses_a_broken_photo(site):
+    c, core = site
     r = _generate(c, _pedido(), files=[("fotos", ("nota.jpg", b"no soy una imagen", "image/jpeg"))])
     assert r.status_code == 400 and "nota.jpg" in r.json()["error"]
     assert core.count_invoices() == 0
@@ -530,7 +594,7 @@ def test_generate_rejects_bad_requests(site):
     c, _ = site
     assert c.post("/generar", data={"datos": "{no es json"}).status_code == 400
     assert _generate(c, _pedido(entrada={**ENTRADA, "persons": 99})).status_code == 400
-    too_many = [{"tipo": "guardada", "id": i, "titulo": "", "desc": "", "categoria": "normal"} for i in range(5)]
+    too_many = [{"tipo": "guardada", "id": i, "titulo": "", "desc": "", "categoria": "normal"} for i in range(301)]
     assert _generate(c, _pedido(imagenes=too_many)).status_code == 400
 
 
@@ -614,6 +678,15 @@ def test_admin_asks_for_its_own_password(make_client):
         assert r.status_code == 401 and "incorrecto" in r.text
         assert c.post("/admin/entrar", data={"password": "jefe"}).status_code == 303
         assert "Guardar cambios" in c.get("/admin").text
+
+
+def test_admin_and_quote_tables_have_price_sliders(site):
+    c, core = site
+    page = c.get("/admin").text
+    assert 'id="precio-partes" data-rows="#precios tbody tr"' in page and "<tr data-price=" in page
+    assert 'data-filter-count="#precios tbody tr"' in page
+    page = c.get("/").text
+    assert 'id="quote-price" data-rows="#quote-body tr[data-price]"' in page
 
 
 def test_admin_edits_prices(site):

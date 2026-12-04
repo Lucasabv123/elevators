@@ -331,14 +331,17 @@ def as_utc(value):
 
 
 def find_invoices(limit=50, offset=0, search: str | None = None, place: str | None = None,
-                  date_from=None, date_to=None, tz=timezone.utc):
+                  date_from=None, date_to=None, tz=timezone.utc,
+                  price_min: float | None = None, price_max: float | None = None):
     """One page of invoices, newest first, and how many match in all.
 
     `search` keeps customers containing that text and `place` does the same
     for the location. `date_from` / `date_to` (dates, both included) are days
-    as seen in the time zone `tz`.
+    as seen in the time zone `tz`. `price_min` / `price_max` bound the total
+    con IVA, both included.
     """
     needle, where = _fold(search).strip(), _fold(place).strip()
+    by_price = price_min is not None or price_max is not None
     limit, offset = int(limit), max(0, int(offset))
     sql = f"""
         SELECT {INVOICE_LIST_COLS},
@@ -347,7 +350,7 @@ def find_invoices(limit=50, offset=0, search: str | None = None, place: str | No
         ORDER BY created_at DESC, id DESC
         """
     with engine.begin() as conn:
-        if not (needle or where or date_from or date_to):
+        if not (needle or where or date_from or date_to or by_price):
             rows = conn.execute(text(sql + " LIMIT :limit OFFSET :offset"),
                                 {"limit": limit, "offset": offset}).mappings().all()
             total = int(conn.execute(text("SELECT COUNT(*) FROM invoices")).scalar() or 0)
@@ -361,6 +364,10 @@ def find_invoices(limit=50, offset=0, search: str | None = None, place: str | No
             return False
         if where and where not in _fold(r["ubicacion"]):
             return False
+        if by_price:
+            total = float(r["grand_total"] or 0)
+            if (price_min is not None and total < price_min) or (price_max is not None and total > price_max):
+                return False
         if date_from or date_to:
             made = as_utc(r["created_at"])
             if made is None:
@@ -372,6 +379,34 @@ def find_invoices(limit=50, offset=0, search: str | None = None, place: str | No
 
     found = [r for r in rows if keep(r)]
     return found[offset: offset + limit], len(found)
+
+
+def invoice_price_bounds() -> tuple[float, float]:
+    """Smallest and largest total con IVA among the saved invoices (0, 0 when there are none)."""
+    with engine.connect() as conn:
+        lo, hi = conn.execute(text("SELECT MIN(grand_total), MAX(grand_total) FROM invoices")).one()
+    return float(lo or 0), float(hi or 0)
+
+
+def slider_scale(lo: float, hi: float, vmin: float | None = None, vmax: float | None = None) -> dict:
+    """Round ends and a step of about a hundredth of the span, for a price slider.
+
+    `usable` is False when every price is the same, so there is nothing to slide.
+    """
+    lo, hi = float(lo or 0), float(hi or 0)
+    span = hi - lo
+    step = max(1, 10 ** math.floor(math.log10(span / 100))) if span > 0 else 1
+    lo, hi = math.floor(lo / step) * step, math.ceil(hi / step) * step
+    vmin = lo if vmin is None else min(max(vmin, lo), hi)
+    vmax = hi if vmax is None else min(max(vmax, lo), hi)
+    if vmin > vmax:
+        vmin, vmax = vmax, vmin
+    return {"lo": int(lo), "hi": int(hi), "step": int(step), "vmin": _trim(vmin), "vmax": _trim(vmax),
+            "usable": span > 0, "active": span > 0 and (vmin > lo or vmax < hi)}
+
+
+def _trim(x: float):
+    return int(x) if float(x).is_integer() else round(float(x), 2)
 
 
 def list_invoices(limit=50, search: str | None = None):
@@ -992,7 +1027,7 @@ SPEC_KEYS_TRACTION = (
 
 
 def pick_images_for_export(imgs_all, choice: str, hydraulic: bool) -> list:
-    """Which of the invoice's images go in the Word file (at most 4)."""
+    """Which of the invoice's images go in the Word file (any number, none included)."""
     imgs_all = imgs_all or []
     imgs_h = [i for i in imgs_all if (i.get("category") or "normal") == "hydraulic"]
     imgs_n = [i for i in imgs_all if (i.get("category") or "normal") == "normal"]
@@ -1001,20 +1036,36 @@ def pick_images_for_export(imgs_all, choice: str, hydraulic: bool) -> list:
     if choice == "normal":
         return imgs_n
     if choice == "both":
-        # hydraulic first, then normal; cap at 4 total
-        return (imgs_h + imgs_n)[:4]
+        return imgs_h + imgs_n                 # hydraulic first, then normal
     # auto
     base = imgs_h if hydraulic else imgs_n
     if base:
-        return base[:4]
+        return base
     # fallback if the preferred set is empty
-    alt = imgs_n if hydraulic else imgs_h
-    return alt[:4]
+    return imgs_n if hydraulic else imgs_h
 
 
 def usable_images(images) -> list:
     return [ci for ci in (images or [])
             if isinstance(ci.get("bytes"), (bytes, bytearray)) and len(ci["bytes"]) > 0]
+
+
+# A photo in the Word file fills this box (the page's text area is 159 mm wide).
+DOC_IMAGE_MAX_W_MM = 150
+DOC_IMAGE_MAX_H_MM = 110
+
+
+def doc_image_size_mm(data: bytes) -> tuple[float, float]:
+    """Width and height for a photo in the Word file: as big as the box allows, never stretched."""
+    try:
+        with Image.open(io.BytesIO(data)) as im:
+            w, h = ImageOps.exif_transpose(im).size
+    except Exception:
+        return float(DOC_IMAGE_MAX_W_MM), 0.0
+    if w <= 0 or h <= 0:
+        return float(DOC_IMAGE_MAX_W_MM), 0.0
+    scale = min(DOC_IMAGE_MAX_W_MM / w, DOC_IMAGE_MAX_H_MM / h)
+    return round(w * scale, 1), round(h * scale, 1)
 
 
 def invoice_filename(customer: str) -> str:
@@ -1034,7 +1085,8 @@ def render_invoice_docx(
 
     images_info = []
     for ci in images:
-        inline = InlineImage(tpl, io.BytesIO(ci["bytes"]), width=Mm(50))
+        width_mm, _ = doc_image_size_mm(ci["bytes"])
+        inline = InlineImage(tpl, io.BytesIO(ci["bytes"]), width=Mm(width_mm))
         caption = str(ci.get("title") or "").strip()
         if ci.get("desc"):
             caption = (caption + " — " + str(ci["desc"]).strip()).strip(" —")

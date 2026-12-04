@@ -165,6 +165,20 @@
     <button class="btn btn-small btn-quiet" type="button" id="reset-lines" hidden>Recalcular tabla (descarta tus ediciones)</button>
     <span class="muted" id="edited-note" hidden>Tabla editada a mano</span>
   </div>
+  <div class="toolbar">
+    <div class="field grow">
+      <label for="quote-filter">Buscar parte</label>
+      <input id="quote-filter" type="search" placeholder="Descripción" autocomplete="off" data-filter="#quote-body tr[data-price]">
+    </div>
+    <fieldset class="field price-range" id="quote-price" data-rows="#quote-body tr[data-price]" hidden>
+      <legend>Total (VTA) por parte <output class="range-text" for="quote-price-lo quote-price-hi"></output></legend>
+      <div class="range-track">
+        <input type="range" class="range-lo" id="quote-price-lo" aria-label="Total (VTA) por parte: mínimo">
+        <input type="range" class="range-hi" id="quote-price-hi" aria-label="Total (VTA) por parte: máximo">
+      </div>
+    </fieldset>
+  </div>
+  <p class="muted" data-filter-count="#quote-body tr[data-price]" hidden></p>
   <div class="table-wrap" id="quote-wrap" aria-live="off">
     <table class="table quote" id="quote-table">
       <thead>
@@ -192,7 +206,7 @@
 
 <section class="card">
   <h2>Imágenes y especificaciones</h2>
-  <p class="muted">Hasta <span id="max-images">4</span> imágenes por factura. Se necesita al menos una para generar el Word.</p>
+  <p class="muted">Agrega las imágenes que quieras, o ninguna. En el Word cada una ocupa casi todo el ancho de la página.</p>
 
   <ul class="photo-list" id="photo-list"></ul>
   <p class="empty" id="photo-empty">Todavía no hay imágenes en esta factura.</p>
