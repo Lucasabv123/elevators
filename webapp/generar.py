@@ -15,7 +15,7 @@ from webapp.archivo import ECUADOR, MAX_UPLOAD_BYTES
 
 router = APIRouter()
 
-MAX_IMAGES = 4
+MAX_IMAGES = 300                # a ceiling against runaway requests, not a limit people meet
 MAX_LINES = 500
 LIBRARY_SIZE = 24
 SPEC_LABELS_HYDRAULIC = [
@@ -314,8 +314,9 @@ async def generar_word(datos: str = Form(...), fotos: list[UploadFile] = File(de
     ctx = q["ctx"]
     is_hydraulic = bool(ctx["hydraulic_cylinder"])
     usable = core.usable_images(core.pick_images_for_export(images, pedido.conjunto, is_hydraulic))
-    if not usable:
-        return _error("Agrega al menos 1 imagen del conjunto seleccionado antes de generar.")
+    aviso = ""
+    if images and not usable:
+        aviso = "El Word se generó sin imágenes: ninguna es del conjunto elegido."
 
     # --- Lines: the table edited by hand if there is one, else the computed quote ---
     source = _lines_frame(pedido.lineas) if pedido.lineas is not None else pd.DataFrame(q["lines"])
@@ -359,5 +360,7 @@ async def generar_word(datos: str = Form(...), fotos: list[UploadFile] = File(de
             headers["X-Factura-Id"] = str(inv_id)
         except Exception as e:
             # The document exists: hand it over and say the copy was not kept
-            headers["X-Factura-Aviso"] = urlquote(f"No se pudo guardar en el archivo: {e}"[:300])
+            aviso = (aviso + " " + f"No se pudo guardar en el archivo: {e}"[:300]).strip()
+    if aviso:
+        headers["X-Factura-Aviso"] = urlquote(aviso)
     return Response(doc, media_type=core.DOCX_MIME, headers=headers)

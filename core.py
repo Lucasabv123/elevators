@@ -992,7 +992,7 @@ SPEC_KEYS_TRACTION = (
 
 
 def pick_images_for_export(imgs_all, choice: str, hydraulic: bool) -> list:
-    """Which of the invoice's images go in the Word file (at most 4)."""
+    """Which of the invoice's images go in the Word file (any number, none included)."""
     imgs_all = imgs_all or []
     imgs_h = [i for i in imgs_all if (i.get("category") or "normal") == "hydraulic"]
     imgs_n = [i for i in imgs_all if (i.get("category") or "normal") == "normal"]
@@ -1001,20 +1001,36 @@ def pick_images_for_export(imgs_all, choice: str, hydraulic: bool) -> list:
     if choice == "normal":
         return imgs_n
     if choice == "both":
-        # hydraulic first, then normal; cap at 4 total
-        return (imgs_h + imgs_n)[:4]
+        return imgs_h + imgs_n                 # hydraulic first, then normal
     # auto
     base = imgs_h if hydraulic else imgs_n
     if base:
-        return base[:4]
+        return base
     # fallback if the preferred set is empty
-    alt = imgs_n if hydraulic else imgs_h
-    return alt[:4]
+    return imgs_n if hydraulic else imgs_h
 
 
 def usable_images(images) -> list:
     return [ci for ci in (images or [])
             if isinstance(ci.get("bytes"), (bytes, bytearray)) and len(ci["bytes"]) > 0]
+
+
+# A photo in the Word file fills this box (the page's text area is 159 mm wide).
+DOC_IMAGE_MAX_W_MM = 150
+DOC_IMAGE_MAX_H_MM = 110
+
+
+def doc_image_size_mm(data: bytes) -> tuple[float, float]:
+    """Width and height for a photo in the Word file: as big as the box allows, never stretched."""
+    try:
+        with Image.open(io.BytesIO(data)) as im:
+            w, h = ImageOps.exif_transpose(im).size
+    except Exception:
+        return float(DOC_IMAGE_MAX_W_MM), 0.0
+    if w <= 0 or h <= 0:
+        return float(DOC_IMAGE_MAX_W_MM), 0.0
+    scale = min(DOC_IMAGE_MAX_W_MM / w, DOC_IMAGE_MAX_H_MM / h)
+    return round(w * scale, 1), round(h * scale, 1)
 
 
 def invoice_filename(customer: str) -> str:
@@ -1034,7 +1050,8 @@ def render_invoice_docx(
 
     images_info = []
     for ci in images:
-        inline = InlineImage(tpl, io.BytesIO(ci["bytes"]), width=Mm(50))
+        width_mm, _ = doc_image_size_mm(ci["bytes"])
+        inline = InlineImage(tpl, io.BytesIO(ci["bytes"]), width=Mm(width_mm))
         caption = str(ci.get("title") or "").strip()
         if ci.get("desc"):
             caption = (caption + " — " + str(ci["desc"]).strip()).strip(" —")

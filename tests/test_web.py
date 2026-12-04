@@ -498,12 +498,44 @@ def test_generate_without_saving(site):
     assert core.count_invoices() == 0
 
 
-def test_generate_needs_an_image_of_the_chosen_set(site):
+def _shapes(docx: bytes):
+    from docx import Document
+    return list(Document(io.BytesIO(docx)).inline_shapes)
+
+
+def test_generate_without_photos(site):
     c, core = site
     r = _generate(c, _pedido(imagenes=[]), files=[])
-    assert r.status_code == 400 and "al menos 1 imagen" in r.json()["error"]
+    assert r.status_code == 200, r.text
+    assert _shapes(r.content) == [] and "x-factura-aviso" not in r.headers
+    assert "{%" not in _docx_xml(r.content)
     r = _generate(c, _pedido(conjunto="hydraulic"))          # the only photo is a "normal" one
-    assert r.status_code == 400
+    assert r.status_code == 200 and _shapes(r.content) == []
+    assert "sin%20im" in r.headers["x-factura-aviso"]
+    assert core.count_invoices() == 2
+    r = _generate(c, _pedido(entrada={**ENTRADA, "persons": 3, "floors": 3, "hydraulic": True}, imagenes=[]), files=[])
+    assert r.status_code == 200 and _shapes(r.content) == []      # the hydraulic template too
+
+
+def test_generate_with_many_photos_shown_large(site):
+    c, core = site
+    n = 30
+    imagenes = [{"tipo": "nueva", "archivo": i, "titulo": f"Foto {i}", "desc": "", "categoria": "normal"}
+                for i in range(n)]
+    files = [("fotos", (f"f{i}.jpg", _photo((300, 200) if i % 2 else (200, 300)), "image/jpeg")) for i in range(n)]
+    r = _generate(c, _pedido(imagenes=imagenes), files=files)
+    assert r.status_code == 200, r.text
+    shapes = _shapes(r.content)
+    assert len(shapes) == n
+    wide, tall = shapes[1], shapes[0]
+    assert round(wide.width.mm) == 150 and round(wide.height.mm) == 100       # fills the page width
+    assert round(tall.height.mm) == 110 and round(tall.width.mm) == 73        # tall photos stop at 110 mm
+    inv = int(r.headers["x-factura-id"])
+    assert len(core.list_invoice_images(inv)) == n
+
+
+def test_generate_refuses_a_broken_photo(site):
+    c, core = site
     r = _generate(c, _pedido(), files=[("fotos", ("nota.jpg", b"no soy una imagen", "image/jpeg"))])
     assert r.status_code == 400 and "nota.jpg" in r.json()["error"]
     assert core.count_invoices() == 0
@@ -530,7 +562,7 @@ def test_generate_rejects_bad_requests(site):
     c, _ = site
     assert c.post("/generar", data={"datos": "{no es json"}).status_code == 400
     assert _generate(c, _pedido(entrada={**ENTRADA, "persons": 99})).status_code == 400
-    too_many = [{"tipo": "guardada", "id": i, "titulo": "", "desc": "", "categoria": "normal"} for i in range(5)]
+    too_many = [{"tipo": "guardada", "id": i, "titulo": "", "desc": "", "categoria": "normal"} for i in range(301)]
     assert _generate(c, _pedido(imagenes=too_many)).status_code == 400
 
 

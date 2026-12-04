@@ -624,7 +624,7 @@ with tab_gen:
 
     img_card = card("imagenes", "Imágenes y especificaciones")
     with img_card.expander("Agregar imágenes", icon=":material/add_photo_alternate:"):
-        st.caption("Sube hasta 4 imágenes. Puedes renombrarlas antes de guardar.")
+        st.caption("Sube las imágenes que quieras. Puedes renombrarlas antes de guardar.")
 
         # NEW: selector for type; default follows current equipment
         default_cat = "hydraulic" if hydraulic_cylinder else "normal"
@@ -692,9 +692,7 @@ with tab_gen:
                             "desc":  str(r.get("desc") or ""),
                             "category": r.get("category") or "normal",
                         })
-                    if len(current) > 4:
-                        st.warning("Solo se usan 4 imágenes por factura; las demás no se añadieron.")
-                    st.session_state.custom_images = current[:4]
+                    st.session_state.custom_images = current
                     st.success(f"Guardadas. Ahora tienes {len(st.session_state.custom_images)} imagen(es).")
 
         # Edit current images (now includes category)
@@ -838,9 +836,7 @@ with tab_gen:
                                 "desc":  r["desc"],
                                 "category": r.get("category") or "normal",
                             })
-                        if len(cur) > 4:
-                            st.warning("Solo se usan 4 imágenes por factura; las demás no se añadieron.")
-                        st.session_state.custom_images = cur[:4]
+                        st.session_state.custom_images = cur
                         st.success("Imágenes añadidas a la factura.")
 
 
@@ -870,10 +866,10 @@ with tab_gen:
     # ---- Preview current custom images ----
     imgs = st.session_state.get("custom_images", [])
     if imgs:
-            img_card.markdown("**Vista previa (máx. 4):**")
+            img_card.markdown("**Vista previa:**")
             cols = img_card.columns(4)
-            for i, img in enumerate(imgs[:4]):
-                with cols[i]:
+            for i, img in enumerate(imgs):
+                with cols[i % 4]:
                     try:
                         st.image(img["bytes"], width="stretch")
                     except Exception:
@@ -911,73 +907,72 @@ with tab_gen:
 
     if doc_card.button("Generar Invoice en Word", type="primary", icon=":material/description:"):
         is_hydraulic = bool(hydraulic_cylinder)
-        # --- Images: required for BOTH modes (no defaults) ---
+        # --- Images are optional: any number, none included ---
         usable = core.usable_images(images_to_use)
-        if not usable:
-            doc_card.error("Agrega al menos 1 imagen del conjunto seleccionado antes de generar.")
+        if not usable and st.session_state.get("custom_images"):
+            doc_card.warning("El Word se generó sin imágenes: ninguna es del conjunto elegido.")
+        grand_total_num = _num(st.session_state.get("total_iva_edited", total_iva))
+        grand_venta_num = _num(st.session_state.get("total_venta_edited", total_venta))
+        # Specs are always included in the document (not saved to DB)
+        if is_hydraulic:
+            specs = {
+                "plataforma_interna": st.session_state.get("spec_plataforma_interna", ""),
+                "altura_cabina":      st.session_state.get("spec_altura_cabina_h", ""),
+                "tamano_ducto":       st.session_state.get("spec_tamano_ducto_h", ""),
+                "puerta_cabina":      st.session_state.get("spec_puerta_cabina_h", ""),
+            }
         else:
-            grand_total_num = _num(st.session_state.get("total_iva_edited", total_iva))
-            grand_venta_num = _num(st.session_state.get("total_venta_edited", total_venta))
-            # Specs are always included in the document (not saved to DB)
-            if is_hydraulic:
-                specs = {
-                    "plataforma_interna": st.session_state.get("spec_plataforma_interna", ""),
-                    "altura_cabina":      st.session_state.get("spec_altura_cabina_h", ""),
-                    "tamano_ducto":       st.session_state.get("spec_tamano_ducto_h", ""),
-                    "puerta_cabina":      st.session_state.get("spec_puerta_cabina_h", ""),
-                }
-            else:
-                specs = {k: st.session_state.get(f"spec_{k}", "") for k in core.SPEC_KEYS_TRACTION}
-            try:
-                doc_bytes = core.render_invoice_docx(
-                    is_hydraulic=is_hydraulic,
-                    images=usable,
-                    date_str=date_str,
-                    customer=customer,
-                    ubicacion=ubicacion,
-                    persons=P,
-                    floors=F,
-                    door_text=door_text,
-                    machine_room=machine,
-                    encoder=encoder,
-                    capacity=cap,                      # 'cap' from compute_lines()
-                    shipping_cost=precio_envio,
-                    lines=st.session_state.get("invoice_lines", lines),
-                    grand_total=grand_total_num,
-                    grand_venta=grand_venta_num,
-                    include_civil=include_civil,
-                    specs=specs,
-                )
-            except Exception as e:
-                doc_bytes = None
-                doc_card.error(f"❌ No se pudo generar el documento: {e}")
+            specs = {k: st.session_state.get(f"spec_{k}", "") for k in core.SPEC_KEYS_TRACTION}
+        try:
+            doc_bytes = core.render_invoice_docx(
+                is_hydraulic=is_hydraulic,
+                images=usable,
+                date_str=date_str,
+                customer=customer,
+                ubicacion=ubicacion,
+                persons=P,
+                floors=F,
+                door_text=door_text,
+                machine_room=machine,
+                encoder=encoder,
+                capacity=cap,                      # 'cap' from compute_lines()
+                shipping_cost=precio_envio,
+                lines=st.session_state.get("invoice_lines", lines),
+                grand_total=grand_total_num,
+                grand_venta=grand_venta_num,
+                include_civil=include_civil,
+                specs=specs,
+            )
+        except Exception as e:
+            doc_bytes = None
+            doc_card.error(f"❌ No se pudo generar el documento: {e}")
 
-            if doc_bytes:
-                out_name = core.invoice_filename(customer)
-                # Keep the file so the download button stays after the next click
-                st.session_state["last_doc"] = {"name": out_name, "bytes": doc_bytes}
+        if doc_bytes:
+            out_name = core.invoice_filename(customer)
+            # Keep the file so the download button stays after the next click
+            st.session_state["last_doc"] = {"name": out_name, "bytes": doc_bytes}
 
-                # Save to DB (images for BOTH modes)
-                if save_copy:
-                    try:
-                        invoice_id = save_invoice_blob(
-                            customer=customer,
-                            ubicacion=ubicacion,
-                            P=P, F=F,
-                            control=control,
-                            door_key=door_key,
-                            machine=machine,
-                            hydraulic_cylinder=hydraulic_cylinder,
-                            grand_venta=grand_venta_num,
-                            grand_total=grand_total_num,
-                            filename=out_name,
-                            file_bytes=doc_bytes,
-                        )
-                        if st.session_state.get("custom_images"):
-                            save_invoice_images(invoice_id, st.session_state.custom_images)
-                        doc_card.success("✅ Guardado en el archivo.")
-                    except Exception as e:
-                        doc_card.error(f"❌ No se pudo guardar en el archivo: {e}")
+            # Save to DB (images for BOTH modes)
+            if save_copy:
+                try:
+                    invoice_id = save_invoice_blob(
+                        customer=customer,
+                        ubicacion=ubicacion,
+                        P=P, F=F,
+                        control=control,
+                        door_key=door_key,
+                        machine=machine,
+                        hydraulic_cylinder=hydraulic_cylinder,
+                        grand_venta=grand_venta_num,
+                        grand_total=grand_total_num,
+                        filename=out_name,
+                        file_bytes=doc_bytes,
+                    )
+                    if st.session_state.get("custom_images"):
+                        save_invoice_images(invoice_id, st.session_state.custom_images)
+                    doc_card.success("✅ Guardado en el archivo.")
+                except Exception as e:
+                    doc_card.error(f"❌ No se pudo guardar en el archivo: {e}")
 
     last_doc = st.session_state.get("last_doc")
     if last_doc:
@@ -1097,13 +1092,13 @@ with tab_arch:
         # --- Add more images to this invoice ---
         with arch_sel.expander("Agregar imágenes a esta factura", icon=":material/add_photo_alternate:"):
             up_more = st.file_uploader(
-                "Sube 1–4 imágenes", type=["png","jpg","jpeg"], accept_multiple_files=True, key="arch_add_uploader"
+                "Sube las imágenes que quieras", type=["png","jpg","jpeg"], accept_multiple_files=True, key="arch_add_uploader"
             )
             add_title = st.text_input("Título (opcional)", key="arch_img_title")
             add_desc  = st.text_area("Descripción (opcional)", key="arch_img_desc")
             if st.button("Guardar imágenes", key="arch_img_save"):
                 new_imgs = []
-                for f in (up_more or [])[:4]:
+                for f in (up_more or []):
                     try:
                         new_imgs.append({"title": add_title, "desc": add_desc, "bytes": shrink_image(f.getvalue())})
                     except ValueError as e:

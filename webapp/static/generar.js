@@ -465,7 +465,7 @@
   function addPhotos(items) {
     var room = cfg.max_imagenes - state.photos.length;
     if (items.length > room) {
-      message("photo-warning", "Solo se usan " + cfg.max_imagenes + " imágenes por factura; las demás no se añadieron.");
+      message("photo-warning", "Una factura admite hasta " + cfg.max_imagenes + " imágenes; las demás no se añadieron.");
     } else {
       message("photo-warning", "");
     }
@@ -594,10 +594,6 @@
     if (button.disabled) { return; }
     message("gen-error", "");
     show($("gen-ok"), false);
-    if (!state.photos.length) {
-      message("gen-error", "Agrega al menos 1 imagen antes de generar.");
-      return;
-    }
     button.disabled = true;
     button.textContent = "Generando…";
     fetch("/generar", { method: "POST", body: buildRequest(), credentials: "same-origin" }).then(function (response) {
@@ -672,7 +668,6 @@
     });
   }
 
-  $("max-images").textContent = cfg.max_imagenes;
   if (cfg.guardada) { restore(cfg.guardada); }
   state.photos.forEach(function (photo) { addCategory(photo.categoria); });
   fillCategories($("upload-cat"), false, "normal");

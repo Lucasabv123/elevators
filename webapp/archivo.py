@@ -11,7 +11,7 @@ router = APIRouter(prefix="/archivo")
 
 ECUADOR = timezone(timedelta(hours=-5))        # no daylight saving in Ecuador
 PAGE_SIZE = 25
-MAX_UPLOAD_FILES = 4
+MAX_UPLOAD_FILES = 300                         # a ceiling against runaway requests
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024            # per photo, before it is shrunk
 DOOR_LABEL = {"manuales": "puertas manuales", "automaticas": "puertas automáticas",
               "sin_puertas": "sin puertas"}
@@ -125,7 +125,6 @@ def detalle(request: Request, inv_id: int, ok: str = "", error: str = ""):
     return request.app.state.render(
         request, "factura.html", title=f"Factura de {inv['customer'] or 'cliente'}",
         inv=_view(inv), images=core.list_invoice_images(inv_id), ok=ok, error=error,
-        max_files=MAX_UPLOAD_FILES,
     )
 
 
@@ -186,7 +185,7 @@ async def agregar_imagenes(inv_id: int, fotos: list[UploadFile] = File(default=[
         except ValueError:
             skipped.append(f"«{f.filename}» no se pudo leer como imagen")
     if len(fotos) > MAX_UPLOAD_FILES:
-        skipped.append(f"solo se aceptan {MAX_UPLOAD_FILES} imágenes a la vez")
+        skipped.append(f"se aceptan hasta {MAX_UPLOAD_FILES} imágenes a la vez")
     if new:
         try:
             core.save_invoice_images(inv_id, new)
