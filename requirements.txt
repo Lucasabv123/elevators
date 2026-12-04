@@ -1,7 +1,8 @@
-streamlit
+streamlit>=1.50
 pandas
 docxtpl
 python-docx
-sqlalchemy
+sqlalchemy>=2.0
 openpyxl
+pillow
 psycopg2-binary==2.9.9
