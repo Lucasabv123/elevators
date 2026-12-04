@@ -25,6 +25,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 
 import core
+from webapp import archivo
 
 WEB_DIR = os.path.dirname(os.path.abspath(__file__))
 FONT_DIR = os.path.join(core.HERE, "static")          # Inter, shared with the Streamlit app
@@ -84,6 +85,9 @@ def create_app() -> FastAPI:
              "has_password": bool(password), **ctx},
             status_code=status_code,
         )
+
+    app.state.render = page
+    app.include_router(archivo.router)
 
     @app.middleware("http")
     async def require_login(request: Request, call_next):
@@ -163,11 +167,6 @@ def create_app() -> FastAPI:
     def generar(request: Request):
         return page(request, "pendiente.html", title="Nueva cotización",
                     subtitle="Completa los datos del equipo, revisa la cotización y genera el documento en Word.")
-
-    @app.get("/archivo")
-    def archivo(request: Request):
-        return page(request, "pendiente.html", title="Archivo de facturas",
-                    subtitle="Consulta, descarga o elimina las cotizaciones guardadas.")
 
     @app.get("/admin")
     def admin(request: Request):

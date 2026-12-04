@@ -5,9 +5,11 @@ code can sit behind the current Streamlit screens and behind the new website.
 """
 import base64
 import io
+import json
 import math
 import os
 import re
+import unicodedata
 from math import ceil
 
 import pandas as pd
@@ -49,6 +51,16 @@ def _ensure_invoice_images_columns():
                     conn.execute(text(f"ALTER TABLE invoice_images ADD COLUMN {name} {typ}"))
     except Exception:
         # ignore if it already exists or DB doesn’t support ALTER in this context
+        pass
+
+def _ensure_invoices_columns():
+    # quote_json: the inputs and lines of the quote, so it can be reopened later
+    try:
+        with engine.begin() as conn:
+            cols = {c["name"] for c in sa.inspect(conn).get_columns("invoices")}
+            if "quote_json" not in cols:
+                conn.execute(text("ALTER TABLE invoices ADD COLUMN quote_json TEXT"))
+    except Exception:
         pass
 
 def _run_schema():
@@ -138,6 +150,7 @@ def _run_schema():
         conn.execute(text(invoices_sql))
         conn.execute(text(images_sql))
     _ensure_invoice_images_columns()
+    _ensure_invoices_columns()
 
 
 
@@ -293,21 +306,94 @@ def save_invoice_blob(
             return int(row[0])
 
 
-def list_invoices(limit=50):
-        
-        with engine.begin() as conn:
-            rows = conn.execute(
-                text("""
-                SELECT id, created_at, customer, ubicacion, persons, floors,
+INVOICE_LIST_COLS = """id, created_at, customer, ubicacion, persons, floors,
                     control_type, door_type, machine_room, hydraulic,
-                    grand_venta, grand_total, filename
-                FROM invoices
-                ORDER BY created_at DESC
-                LIMIT :limit
-                """),
-                {"limit": int(limit)}
-            ).mappings().all()
-        return list(rows)
+                    grand_venta, grand_total, filename"""
+
+
+def _fold(s) -> str:
+    """Lower-case without accents, so "alamos" finds "Álamos"."""
+    s = unicodedata.normalize("NFKD", str(s or "").casefold())
+    return "".join(ch for ch in s if not unicodedata.combining(ch))
+
+
+def list_invoices(limit=50, search: str | None = None):
+    """Newest first. `search` keeps only customers containing that text."""
+    needle = _fold(search).strip()
+    sql = f"""
+        SELECT {INVOICE_LIST_COLS},
+               (quote_json IS NOT NULL) AS has_quote
+        FROM invoices
+        ORDER BY created_at DESC, id DESC
+        """
+    with engine.begin() as conn:
+        if not needle:
+            return list(conn.execute(text(sql + " LIMIT :limit"), {"limit": int(limit)}).mappings().all())
+        # Matching is done here, not in SQL: SQLite and Postgres disagree on
+        # upper/lower case for accented letters. These rows carry no files.
+        rows = conn.execute(text(sql)).mappings().all()
+    return [r for r in rows if needle in _fold(r["customer"])][: int(limit)]
+
+
+def count_invoices() -> int:
+    with engine.connect() as conn:
+        return int(conn.execute(text("SELECT COUNT(*) FROM invoices")).scalar() or 0)
+
+
+def get_invoice(inv_id: int):
+    """One invoice without its Word file, or None."""
+    with engine.connect() as conn:
+        row = conn.execute(
+            text(f"""SELECT {INVOICE_LIST_COLS}, (quote_json IS NOT NULL) AS has_quote
+                     FROM invoices WHERE id = :id"""),
+            {"id": int(inv_id)}
+        ).mappings().one_or_none()
+    return dict(row) if row is not None else None
+
+
+def save_quote_data(inv_id: int, data: dict):
+    """Keep the quote's inputs and lines next to the Word file."""
+    with engine.begin() as conn:
+        conn.execute(text("UPDATE invoices SET quote_json = :q WHERE id = :id"),
+                     {"q": json.dumps(data, ensure_ascii=False), "id": int(inv_id)})
+
+
+def get_quote_data(inv_id: int):
+    with engine.connect() as conn:
+        row = conn.execute(text("SELECT quote_json FROM invoices WHERE id = :id"),
+                           {"id": int(inv_id)}).one_or_none()
+    if row is None or not row[0]:
+        return None
+    try:
+        return json.loads(row[0])
+    except ValueError:
+        return None
+
+
+def list_invoice_images(inv_id: int) -> list[dict]:
+    """Titles of an invoice's photos, without loading the photos themselves."""
+    with engine.connect() as conn:
+        rows = conn.execute(
+            text("""SELECT id, title, description, category FROM invoice_images
+                    WHERE invoice_id = :id AND image_bytes IS NOT NULL ORDER BY id"""),
+            {"id": int(inv_id)}
+        ).mappings().all()
+    return [{**dict(r), "category": r["category"] or "normal"} for r in rows]
+
+
+def fetch_invoice_image(inv_id: int, image_id: int):
+    """Bytes of one photo of that invoice, or None."""
+    with engine.connect() as conn:
+        row = conn.execute(
+            text("SELECT image_bytes FROM invoice_images WHERE id = :id AND invoice_id = :inv"),
+            {"id": int(image_id), "inv": int(inv_id)}
+        ).one_or_none()
+    return _blob(row[0]) if row is not None and row[0] is not None else None
+
+
+def image_mime(data: bytes) -> str:
+    return "image/png" if bytes(data[:8]) == b"\x89PNG\r\n\x1a\n" else "image/jpeg"
+
 
 def fetch_invoice_file(inv_id: int):
     with engine.begin() as conn:
