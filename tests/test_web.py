@@ -593,3 +593,14 @@ def test_admin_reloads_the_excel(site):
     r = c.post("/admin/excel")
     assert "Carga completada" in c.get(r.headers["location"]).text
     assert len(core.load_parts()) == n
+
+
+def test_no_login_setting_wins_but_admin_keeps_its_password(make_client):
+    with make_client(ALLOW_NO_LOGIN="1", SITE_PASSWORD="secreto", APP_PASSWORD="jefe") as c:
+        page = c.get("/")
+        assert page.status_code == 200 and "Nueva cotización" in page.text and "Salir" not in page.text
+        assert c.get("/archivo").status_code == 200
+        admin = c.get("/admin").text
+        assert "Password de admin" in admin and "Guardar cambios" not in admin
+        assert c.post("/admin/entrar", data={"password": "jefe"}).status_code == 303
+        assert "Guardar cambios" in c.get("/admin").text
