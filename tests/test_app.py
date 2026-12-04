@@ -173,3 +173,20 @@ def test_hidden_preview_never_exports_an_old_quote(db):
     assert not at.exception
     assert "invoice_lines" not in at.session_state
     assert "total_venta_edited" not in at.session_state
+
+
+def test_admin_password_gate(db, monkeypatch):
+    monkeypatch.setenv("APP_PASSWORD", "secreto")
+    at = _run()
+    assert not [b for b in at.button if b.key == "run_etl"]      # admin tools hidden
+
+    at.text_input(key="admin_pw").set_value("otra")
+    at.button(key="admin_login_btn").click().run()
+    assert any("incorrecto" in e.value for e in at.error)
+    assert not [b for b in at.button if b.key == "run_etl"]
+
+    at.text_input(key="admin_pw").set_value("secreto")
+    at.button(key="admin_login_btn").click().run()
+    assert not at.exception
+    assert [b for b in at.button if b.key == "run_etl"]          # admin tools shown
+    assert not [b for b in at.button if b.key == "admin_login_btn"]

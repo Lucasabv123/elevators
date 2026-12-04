@@ -1,0 +1,288 @@
+/* Look and feel borrowed from Profe Rank: Inter, slate greys, blue-600 accent,
+   white cards with rounded corners on a slate-50 page.
+   Base colours, font and corner radius are set in .streamlit/config.toml;
+   this file only adds what the theme options cannot express. */
+
+:root {
+  --slate-50: #f8fafc;
+  --slate-100: #f1f5f9;
+  --slate-200: #e2e8f0;
+  --slate-300: #cbd5e1;
+  --slate-500: #64748b;
+  --slate-700: #334155;
+  --slate-900: #0f172a;
+  --blue-50: #eff6ff;
+  --blue-300: #93c5fd;
+  --blue-600: #2563eb;
+  --blue-700: #1d4ed8;
+  --red-50: #fef2f2;
+  --red-200: #fecaca;
+  --red-700: #b91c1c;
+  --page-width: 84rem;
+  --page-gutter: 1.25rem;
+}
+
+.stApp {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: #dbeafe;
+  color: #172554;
+}
+
+/* ── Top bar: white strip with the logo, lined up with the page column ───────── */
+[data-testid="stHeader"] {
+  height: 4rem;
+  background: #fff;
+  border-bottom: 1px solid var(--slate-200);
+}
+
+[data-testid="stToolbar"] {
+  padding-inline: max(var(--page-gutter), calc((100% - var(--page-width)) / 2 + var(--page-gutter)));
+}
+
+[data-testid="stHeaderLogo"],
+[data-testid="stHeader"] .stLogo {
+  height: 2.5rem;
+  max-width: none;
+  margin: 0;
+}
+
+/* ── Page column ─────────────────────────────────────────────────────────────── */
+[data-testid="stMainBlockContainer"] {
+  max-width: var(--page-width);
+  padding: 6rem var(--page-gutter) 4rem;
+}
+
+/* ── Text ────────────────────────────────────────────────────────────────────── */
+.stApp h1,
+.stApp h2,
+.stApp h3,
+.stApp h4 {
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+/* Streamlit removes the gap under a heading, so the padding here is the whole gap */
+.stApp h2 {
+  padding: 0 0 0.75rem;
+}
+
+.stApp h3 {
+  padding: 0 0 0.75rem;
+}
+
+.stApp h4 {
+  padding: 0.75rem 0;
+}
+
+[data-testid="stCaptionContainer"],
+[data-testid="stCaptionContainer"] p {
+  color: var(--slate-500);
+  font-size: 0.875rem;
+  opacity: 1;
+}
+
+/* Grey help line sits right under its heading */
+[data-testid="stElementContainer"]:has(> [data-testid="stHeading"]) + [data-testid="stElementContainer"] [data-testid="stCaptionContainer"] {
+  margin-top: -0.5rem;
+  padding-bottom: 0.75rem;
+}
+
+[data-testid="stWidgetLabel"] p {
+  color: var(--slate-700);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* ── Tabs ────────────────────────────────────────────────────────────────────── */
+[data-testid="stTabs"] [role="tablist"] {
+  gap: 1.75rem;
+}
+
+[data-testid="stTab"] {
+  height: 3rem;
+  color: var(--slate-500);
+}
+
+[data-testid="stTab"] p {
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+[data-testid="stTab"]:hover {
+  color: var(--blue-700);
+}
+
+[data-testid="stTab"][aria-selected="true"] {
+  color: var(--blue-700);
+}
+
+[data-testid="stTab"][aria-selected="true"] p {
+  font-weight: 600;
+}
+
+[data-testid="stTabs"] [role="tabpanel"] {
+  padding-top: 1.75rem;
+}
+
+/* ── Cards: one white rounded box per step ───────────────────────────────────── */
+div[class*="st-key-card_"] {
+  padding: 1.5rem;
+  background: #fff;
+  border: 1px solid var(--slate-200);
+  border-radius: 1rem;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.016);
+}
+
+/* ── Fields ──────────────────────────────────────────────────────────────────── */
+[data-testid="stTextInputRootElement"],
+[data-testid="stNumberInputContainer"],
+[data-testid="stSelectbox"] [data-baseweb="select"] > div {
+  min-height: 2.75rem;
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────────────────── */
+[data-testid="stBaseButton-secondary"],
+[data-testid="stBaseButton-primary"],
+[data-testid="stBaseButton-secondaryFormSubmit"],
+[data-testid="stBaseButton-primaryFormSubmit"] {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  font-weight: 500;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+[data-testid="stBaseButton-secondary"],
+[data-testid="stBaseButton-secondaryFormSubmit"] {
+  background: #fff;
+  border: 1px solid var(--slate-300);
+  color: var(--slate-700);
+}
+
+[data-testid="stBaseButton-secondary"]:hover,
+[data-testid="stBaseButton-secondaryFormSubmit"]:hover {
+  background: var(--blue-50);
+  border-color: var(--blue-300);
+  color: var(--blue-700);
+}
+
+[data-testid="stBaseButton-primary"],
+[data-testid="stBaseButton-primaryFormSubmit"] {
+  background: var(--blue-600);
+  border: 1px solid var(--blue-600);
+  color: #fff;
+  font-weight: 600;
+}
+
+[data-testid="stBaseButton-primary"]:hover,
+[data-testid="stBaseButton-primaryFormSubmit"]:hover {
+  background: var(--blue-700);
+  border-color: var(--blue-700);
+  color: #fff;
+}
+
+.stApp button:focus-visible,
+[data-testid="stTab"]:focus-visible {
+  outline: 3px solid var(--blue-600);
+  outline-offset: 2px;
+}
+
+/* Delete buttons read as destructive */
+.st-key-delete_invoice button,
+div[class*="st-key-delimg_"] button {
+  border-color: var(--red-200);
+  color: var(--red-700);
+}
+
+.st-key-delete_invoice button:hover,
+div[class*="st-key-delimg_"] button:hover {
+  background: var(--red-50);
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+
+/* ── Totals ──────────────────────────────────────────────────────────────────── */
+[data-testid="stMetric"] {
+  padding: 0;
+  background: var(--slate-50);
+  border-color: var(--slate-200);
+  border-radius: 0.75rem;
+}
+
+[data-testid="stMetric"] > div {
+  padding: 0.875rem 1.125rem;
+}
+
+[data-testid="stMetricLabel"] p {
+  color: var(--slate-500);
+  font-size: 0.875rem;
+}
+
+[data-testid="stMetricValue"] {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Expanders, messages, tables ─────────────────────────────────────────────── */
+[data-testid="stExpander"] details {
+  background: #fff;
+  border-color: var(--slate-200);
+  border-radius: 0.75rem;
+}
+
+[data-testid="stExpander"] summary {
+  min-height: 2.75rem;
+  font-weight: 500;
+}
+
+[data-testid="stExpander"] summary:hover {
+  color: var(--blue-700);
+}
+
+[data-testid="stAlert"] > div,
+[data-testid="stAlertContainer"] {
+  border-radius: 0.75rem;
+}
+
+[data-testid="stImage"] img {
+  border-radius: 0.5rem;
+}
+
+/* ── Phones ──────────────────────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  :root {
+    --page-gutter: 1rem;
+  }
+
+  [data-testid="stMainBlockContainer"] {
+    padding-top: 5.25rem;
+    padding-bottom: 3rem;
+  }
+
+  div[class*="st-key-card_"] {
+    padding: 1.125rem;
+  }
+
+  [data-testid="stHeaderLogo"],
+  [data-testid="stHeader"] .stLogo {
+    height: 2rem;
+  }
+
+  [data-testid="stTabs"] [role="tablist"] {
+    gap: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
