@@ -906,3 +906,25 @@ def test_scripts_and_styles_carry_a_version(site):
             found = re.search(rf'/static/{re.escape(name)}\?v=([0-9a-f]{{10}})"', page)
             assert found, name
             assert c.get(f"/static/{name}?v={found.group(1)}").status_code == 200
+
+
+import re
+
+
+def test_browsers_keep_scripts_and_photos(site):
+    c, core = site
+    # scripts and styles carry ?v=<content>: kept for good; without it the browser asks each time
+    link = re.search(r'/static/app\.css\?v=\w+', c.get("/archivo").text).group(0)
+    assert "immutable" in c.get(link).headers["cache-control"]
+    assert c.get("/static/app.css").headers["cache-control"] == "no-cache"
+    assert "immutable" in c.get("/fonts/inter-latin-wght-normal.woff2").headers["cache-control"]
+    # pages are never kept, photos are (in that browser only)
+    assert c.get("/archivo").headers["cache-control"] == "no-store"
+    core.save_gallery_images([{"title": "cabina", "desc": "", "bytes": _photo((1200, 900)), "category": "normal"}])
+    image_id = core.gallery_images()[0][0]["id"]
+    for path in (f"/imagenes/{image_id}/miniatura", f"/galeria/{image_id}"):
+        assert c.get(path).headers["cache-control"].startswith("private, max-age=")
+    # a deleted photo is not served from the server's memory of small pictures
+    assert c.post(f"/galeria/{image_id}/eliminar").status_code == 303
+    assert c.get(f"/imagenes/{image_id}/miniatura").status_code == 404
+    assert c.get(f"/imagenes/{image_id}/miniatura").headers["cache-control"] == "no-store"
