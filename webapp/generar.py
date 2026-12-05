@@ -119,13 +119,37 @@ def parts_table() -> pd.DataFrame:
     """The parts table, read from the database at most once a minute."""
     now = time.monotonic()
     if _parts_cache["df"] is None or now - _parts_cache["at"] > PARTS_TTL:
-        _parts_cache["df"], _parts_cache["at"] = core.load_parts(), now
+        df = core.load_parts()
+        try:        # a fingerprint of the content: answers worked out for it stay good while it is the same
+            mark = (tuple(df.columns), int(pd.util.hash_pandas_object(df, index=False).sum()))
+        except Exception:
+            mark = object()
+        if mark != _parts_cache.get("mark"):
+            _answers.clear()
+        _parts_cache.update(df=df, at=now, mark=mark)
     return _parts_cache["df"]
+
+
+# Quotes already worked out for the parts table in memory ({the inputs: the answer}).
+# The same inputs always give the same quote, so asking again costs nothing.
+MAX_ANSWERS = 300
+_answers: dict[str, dict] = {}
 
 
 def forget_parts():
     """Call after the parts table changes."""
     _parts_cache["df"] = None
+
+
+_all_motors = {"df": None, "motors": []}
+
+
+def _every_motor() -> list[dict]:
+    """Every motor in the parts table, worked out once per load of the table."""
+    df = parts_table()
+    if _all_motors["df"] is not df:
+        _all_motors["motors"], _all_motors["df"] = _motors(core.get_all_motors(df)), df
+    return _all_motors["motors"]
 
 
 def _motor_view(row) -> dict:
@@ -143,7 +167,7 @@ def _motor_view(row) -> dict:
 def _motors(df) -> list[dict]:
     if df is None or df.empty:
         return []
-    return [_motor_view(r) for _, r in df.iterrows()]
+    return [_motor_view(r) for r in df.to_dict("records")]
 
 
 def _line_views(table: pd.DataFrame) -> list[dict]:
@@ -218,6 +242,17 @@ def generar(request: Request, desde: int | None = None):
 @router.post("/cotizacion")
 def cotizacion(entrada: Entrada):
     """The quote for the inputs on screen. Called every time one of them changes."""
+    parts_table()                           # reloads the parts when due, forgetting old answers
+    key = entrada.model_dump_json()
+    if key not in _answers:
+        answer = _work_out(entrada)
+        if len(_answers) >= MAX_ANSWERS:
+            _answers.clear()
+        _answers[key] = answer
+    return _answers.get(key) or _work_out(entrada)
+
+
+def _work_out(entrada: Entrada) -> dict:
     q = entrada.quote()
     ctx = q["ctx"]
     table, totals = core.finalize_quote(pd.DataFrame(q["lines"]))
@@ -233,7 +268,7 @@ def cotizacion(entrada: Entrada):
         "motor": motor,
         "motores": _motors(q["offered"]),
         "motores_cumplen": not q["eligible"].empty,
-        "todos_los_motores": _motors(core.get_all_motors(parts_table())),
+        "todos_los_motores": _every_motor(),
         "lineas": _line_views(table),
         "totales": totals,
         "capacidad": q["capacity"],
@@ -267,12 +302,8 @@ def biblioteca():
 
 @router.get("/imagenes/{image_id}/miniatura")
 def miniatura(image_id: int):
-    data = core.fetch_image_bytes([image_id]).get(image_id)
-    if not data:
-        return Response(status_code=404)
-    try:
-        thumb = core.thumb_jpeg(data)
-    except ValueError:
+    thumb = core.thumb_for(image_id)
+    if thumb is None:
         return Response(status_code=404)
     return Response(thumb, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=86400"})
 

@@ -10,7 +10,9 @@ import json
 import math
 import os
 import re
+import threading
 import unicodedata
+from collections import OrderedDict
 from datetime import datetime, timezone
 from math import ceil
 
@@ -490,11 +492,9 @@ def fetch_invoice_file(inv_id: int):
     return fname, _blob(fbytes)
 
 def delete_invoice(inv_id: int):
-        with engine.begin() as conn:
-            conn.execute(
-                text("DELETE FROM invoices WHERE id = :id"),
-                {"id": int(inv_id)}
-            )
+    with engine.begin() as conn:
+        conn.execute(text("DELETE FROM invoices WHERE id = :id"), {"id": int(inv_id)})
+    forget_thumbs()
 
 def save_invoice_images(inv_id: int, imgs: list[dict]):
     rows = [
@@ -597,6 +597,7 @@ def get_db_categories() -> list[str]:
 def delete_invoice_image(image_id: int):
     with engine.begin() as conn:
         conn.execute(text("DELETE FROM invoice_images WHERE id = :id"), {"id": int(image_id)})
+    forget_thumbs()
 
 #cuarto de maquinas la mano de obra cuesta valor adicional de 350|
 def parse_money(x):
@@ -710,7 +711,7 @@ def _branch_split(parts_df: pd.DataFrame, ctx: dict):
     allowed["description"] = allowed["description"].fillna("").astype(str)
 
     # 2) capacity for all rows (list form also works when no row matches)
-    allowed["cap_kg"] = [_cap_kg(r) for _, r in allowed.iterrows()]
+    allowed["cap_kg"] = [_cap_kg(r) for r in allowed.to_dict("records")]
 
     # 3) motors = has "motor" and cap > 0, excluding accessories
     is_motor = (
@@ -738,14 +739,14 @@ def _branch_split(parts_df: pd.DataFrame, ctx: dict):
         desc = str(r.get("description", "")).strip()
         return f"{pid} — {cap_i} kg — {venta_f} VTA / {costo_f} Costo — {desc}"
 
-    motors["__label__"] = [_fmt(r) for _, r in motors.iterrows()]
+    motors["__label__"] = [_fmt(r) for r in motors.to_dict("records")]
     return allowed, motors
 
 def get_all_motors(parts_df: pd.DataFrame) -> pd.DataFrame:
     """Every motor in DB (any branch) with cap_kg parsed, accessories excluded."""
     df = parts_df.copy()
     df["description"] = df["description"].fillna("").astype(str)
-    df["cap_kg"] = [_cap_kg(r) for _, r in df.iterrows()]
+    df["cap_kg"] = [_cap_kg(r) for r in df.to_dict("records")]
     is_motor = df["description"].str.contains(r"\bmotor\b", case=False, na=False) & (df["cap_kg"] > 0)
     exclude  = df["description"].str.contains(BAD_WORDS_RE, na=False)
     return df.loc[is_motor & ~exclude].copy()
@@ -783,7 +784,7 @@ def compute_lines(ctx, parts_df, cabina_price, shipping_cost, cabina_cost):
 
     lines, total_iva, total_venta, caps = [], 0.0, 0.0, []
 
-    for _, part in rules.iterrows():
+    for part in rules.to_dict("records"):     # plain dicts: much quicker than iterrows()
         raw_qty = safe_eval(part.get("qty_formula", 0), ctx)
 
         # explicit boolean handling (True->1, False->0)
@@ -1251,8 +1252,17 @@ def build_quote(parts_df_full: pd.DataFrame, ctx: dict, *, cabina_price: float =
 GALLERY_INVOICE_ID = 0          # photos added in the gallery belong to no invoice
 
 
+_hashes_filled = False
+
+
 def _fill_image_hashes():
-    """Give older photos their sha1 (one at a time, so memory stays low)."""
+    """Give older photos their sha1 (one at a time, so memory stays low).
+
+    Only the first call does anything: photos saved since then already carry theirs.
+    """
+    global _hashes_filled
+    if _hashes_filled:
+        return
     with engine.connect() as conn:
         ids = [r[0] for r in conn.execute(text(
             "SELECT id FROM invoice_images WHERE sha1 IS NULL AND image_bytes IS NOT NULL")).all()]
@@ -1263,6 +1273,7 @@ def _fill_image_hashes():
             if row is not None and row[0] is not None:
                 conn.execute(text("UPDATE invoice_images SET sha1 = :s WHERE id = :id"),
                              {"s": hashlib.sha1(bytes(_blob(row[0]))).hexdigest(), "id": image_id})
+    _hashes_filled = True
 
 
 def gallery_images(limit: int = 48, offset: int = 0, category: str | None = None) -> tuple[list[dict], int]:
@@ -1297,6 +1308,7 @@ def save_gallery_images(imgs: list[dict]):
 
 def delete_photo_everywhere(image_id: int) -> int:
     """Remove a photo and every stored copy of it. Word files already made keep theirs."""
+    forget_thumbs()
     with engine.begin() as conn:
         row = conn.execute(text("SELECT sha1 FROM invoice_images WHERE id = :id"), {"id": int(image_id)}).one_or_none()
         if row is None:
@@ -1317,6 +1329,39 @@ def thumb_jpeg(data: bytes, side: int = 320) -> bytes:
         return out.getvalue()
     except Exception as e:
         raise ValueError(f"No se pudo leer la imagen: {e}") from e
+
+
+# Small pictures of the photos, kept in memory: making one means reading the whole
+# photo from the database and shrinking it. About 15 KB each.
+MAX_THUMBS = 600
+_thumbs: OrderedDict[int, bytes] = OrderedDict()
+_thumbs_lock = threading.Lock()
+
+
+def thumb_for(image_id: int):
+    """The small picture of a saved photo, or None if there is no such photo."""
+    with _thumbs_lock:
+        if image_id in _thumbs:
+            _thumbs.move_to_end(image_id)
+            return _thumbs[image_id]
+    data = fetch_image_bytes([image_id]).get(image_id)
+    if not data:
+        return None
+    try:
+        thumb = thumb_jpeg(data)
+    except ValueError:
+        return None
+    with _thumbs_lock:
+        _thumbs[image_id] = thumb
+        while len(_thumbs) > MAX_THUMBS:
+            _thumbs.popitem(last=False)
+    return thumb
+
+
+def forget_thumbs():
+    """Called when photos are deleted, so a deleted photo is not shown from memory."""
+    with _thumbs_lock:
+        _thumbs.clear()
 
 
 def add_part(row: dict):

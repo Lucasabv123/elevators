@@ -148,8 +148,16 @@ def create_app() -> FastAPI:
             target = path + (f"?{request.url.query}" if request.url.query else "")
             return RedirectResponse("/login" + ("" if target == "/" else f"?next={quote(target)}"), 303)
         response = await call_next(request)
-        if not path.startswith(("/static/", "/fonts/", "/logo.png")):
-            response.headers["Cache-Control"] = "no-store"      # pages hold customer data
+        if path.startswith(("/static/", "/fonts/")):
+            # Scripts and styles are linked with ?v=<their content>, and the font never
+            # changes: the browser keeps them instead of asking again on every page.
+            if response.status_code == 200:
+                versioned = path.startswith("/fonts/") or request.query_params.get("v") == static_version
+                response.headers["Cache-Control"] = (
+                    "public, max-age=31536000, immutable" if versioned else "no-cache")
+        elif "cache-control" not in response.headers:
+            # Pages hold customer data. Photos say for themselves how long they may be kept.
+            response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "same-origin"
